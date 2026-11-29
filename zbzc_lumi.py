@@ -14,7 +14,7 @@ full; checked in DAS for three 2022F lumisections, each sits in a single file.
 Writes hists_zbzc_run3/<campaign>/lumi.json: {"Zee": pb, "Zmm": pb, "datasets": {...}}.
 
 Usage:
-    python zbzc_lumi.py [campaign ...]
+    [ZBZC_RUN=<run>] python zbzc_lumi.py [campaign ...]
 """
 import glob
 import json
@@ -65,7 +65,8 @@ def brilcalc(pairs, fname):
 
 
 for camp in sys.argv[1:] or CAMPAIGNS:
-    d = f"hists_zbzc_run3/{camp}"
+    # ZBZC_RUN=<run>: hists_<run>/<campaign>/ instead of hists_zbzc_run3/ (e.g. zbzc_run3_full)
+    d = f"hists_{os.environ.get('ZBZC_RUN', 'zbzc_run3')}/{camp}"
     result = {"Zee": 0.0, "Zmm": 0.0, "datasets": {}}
     for f in sorted(glob.glob(f"{d}/zbzc_run3/zbzc_run3_*.coffea")):
         for ds, o in load(f).items():
