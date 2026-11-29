@@ -14,8 +14,14 @@ brilcalc lumi must be scaled by 0.5 (done in zbzc_lumi.py).
 
 Writes metadata/Zb_Zc_ratio_run3_<campaign>.json. Needs a VOMS proxy.
 
+--full (full run on condor, 2026-11-29): every data file too, and every file that
+is on T1_US_FNAL_Disk is read through root://cmsdcadisk.fnal.gov//dcache/uscmsdisk
+(cmsxrootd sometimes sends reads to far sites that hang); samples in EOS_COPIES
+are read from our EOS copy (not on FNAL disk, remote reads stalled). Writes
+metadata/Zb_Zc_ratio_run3_<campaign>_full.json.
+
 Usage:
-    python3 make_zbzc_run3_fileset.py [campaign ...]
+    python3 make_zbzc_run3_fileset.py [--full] [campaign ...]
 """
 import json
 import subprocess
@@ -24,6 +30,13 @@ import sys
 DAS = "/cvmfs/cms.cern.ch/common/dasgoclient"
 XROOTD = "root://cmsxrootd.fnal.gov//"
 NFILES_DATA = 20
+FULL = "--full" in sys.argv
+FNAL_DISK = "root://cmsdcadisk.fnal.gov//dcache/uscmsdisk"
+# (campaign, sample) -> EOS directory with a copy of every file (same basenames)
+EOS_COPIES = {
+    ("Summer22", "WW_TuneCP5_13p6TeV_pythia8"): "/store/user/psrivast/zbzc_inputs/WW_Summer22",
+}
+EOS = "root://cmseos.fnal.gov/"
 
 MC_TIER = {
     "Summer22": "Run3Summer22NanoAODv12",
@@ -68,6 +81,17 @@ def spread(files, n):
     return [files[int(i * len(files) / n)] for i in range(n)]
 
 
+def urls(dataset, files, campaign=None, sample=None):
+    """xrootd URLs: --full prefers FNAL disk (or our EOS copy), else cmsxrootd."""
+    if not FULL:
+        return [XROOTD + f for f in files]
+    if (campaign, sample) in EOS_COPIES:
+        d = EOS_COPIES[(campaign, sample)]
+        return [f"{EOS}{d}/{f.rsplit('/', 1)[1]}" for f in files]
+    disk = set(das(f"file dataset={dataset} site=T1_US_FNAL_Disk"))
+    return [FNAL_DISK + f if f in disk else XROOTD + f for f in files]
+
+
 def build(campaign):
     fileset = {}
     for sample in MC_SAMPLES:
@@ -79,13 +103,19 @@ def build(campaign):
         if len(dsets) != 1:
             sys.exit(f"{campaign} {sample}: expected one dataset, got {dsets}")
         files = das(f"file dataset={dsets[0]}")
-        fileset[sample] = [XROOTD + f for f in sorted(files)]
+        fileset[sample] = urls(dsets[0], sorted(files), campaign, sample)
         print(f"{campaign:13s} {len(files):5d} files  {dsets[0]}")
 
     for pd, eras in DATA[campaign].items():
         per_era = {}
         for era in eras:
             dsets = das(f"dataset=/{pd}/{era}-22Sep2023*/NANOAOD")
+            if FULL:
+                fileset[f"{pd}_{era}"] = sorted(
+                    u for d in dsets for u in urls(d, das(f"file dataset={d}"))
+                )
+                print(f"{campaign:13s} {len(fileset[f'{pd}_{era}']):5d} files  /{pd}/{era} (all)")
+                continue
             per_era[era] = sorted(f for d in dsets for f in das(f"file dataset={d}"))
             print(f"{campaign:13s} {len(per_era[era]):5d} files  /{pd}/{era} ({len(dsets)} datasets)")
         ntot = sum(len(f) for f in per_era.values())
@@ -94,11 +124,11 @@ def build(campaign):
             fileset[f"{pd}_{era}"] = [XROOTD + f for f in spread(files, n)]
             print(f"{'':13s} -> {n} files for {pd}_{era}")
 
-    out = f"metadata/Zb_Zc_ratio_run3_{campaign}.json"
+    out = f"metadata/Zb_Zc_ratio_run3_{campaign}{'_full' if FULL else ''}.json"
     with open(out, "w") as f:
         json.dump(fileset, f, indent=4)
     print("wrote", out)
 
 
-for c in sys.argv[1:] or list(MC_TIER):
+for c in [a for a in sys.argv[1:] if not a.startswith("--")] or list(MC_TIER):
     build(c)

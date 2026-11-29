@@ -89,6 +89,11 @@ POG correction): per campaign, in bins of reco
 pT(ll), from Z->mumu data/MC before the MET and jet cuts, normalised so that the
 total DY yield is unchanged (data/ZbZc/zpt_weights_run3.json, made by
 derive_zbzc_zpt_weights.py from an unweighted run). Applied to both channels.
+
+syst_sf=True (workflow "Zb_Zc_ratio_full", 2026-11-29): MC SF up/down variations
+(SYST_NAMES: pileup, lepton ID/iso/reco, trigger, Z pT weight, b/c/light tag SFs),
+weight-only, on the sys_* histograms (jet pT / eta, Z pT, leading-lepton pT, MET)
+with the axes channel x flav x tag x syst. No JES/JER shape variations.
 """
 
 import json
@@ -156,6 +161,21 @@ TAG_SFS = {
 def tag_name(kind, tagger, wp):
     """Region name: PNet keeps the original "btag_L"; others "btagDeepJet_L"."""
     return f"{kind}_{wp}" if tagger == "PNet" else f"{kind}{tagger}_{wp}"
+
+
+# syst_sf=True: MC SF up/down variations (weight-only), filled on the sys_* histograms
+# (axis "syst"). pu: pileup; muID / muIso / eleID / eleReco: lepton SFs, both Z leptons
+# varied together; trig: single-lepton trigger SF (Zee: EGM data efficiency up/down
+# in the two-electron formula; Zmm: relative MUO systup/systdown of the leading-muon
+# SF on the pair SF); zpt: DY Z pT weight doubled (Up: w^2) / removed (Down: 1);
+# tagB / tagC / tagL: BTV fixed-WP tag SF of b / c / light leading jets (b-tag region:
+# <t>_comb for b and c, <t>_light; c-tag region: <t>_tnp for b, <t>_wc for c with stat
+# and syst added in quadrature, <t>_light). Data: "nominal" only.
+SF_SYSTS = ["pu", "muID", "muIso", "eleID", "eleReco", "trig", "zpt", "tagB", "tagC", "tagL"]
+SYST_NAMES = ["nominal"] + [f"{s}{v}" for s in SF_SYSTS for v in ("Up", "Down")]
+# framework Weights names (MUO_cfg / EGM_cfg keys) -> our names
+LEP_SYST = {"mu_ID": "muID", "mu_Iso": "muIso", "ele_ID": "eleID", "ele_Reco": "eleReco"}
+TAG_FLAV_SYST = {5: "tagB", 4: "tagC", 0: "tagL"}
 
 
 # Zmm muon-selection study (mu_variants=True): each variant changes one setting
@@ -304,6 +324,7 @@ class NanoProcessor(processor.ProcessorABC):
         met_xy=False,
         jer_met="all",
         met_variants=False,
+        syst_sf=False,
     ):
         if campaign not in self.trigger_config:
             raise KeyError(
@@ -343,6 +364,8 @@ class NanoProcessor(processor.ProcessorABC):
         self.jer_met = jer_met
         # met_variants=True: MET_VARIANTS filled side by side (MC; data = nominal MET)
         self.met_variants = bool(met_variants)
+        # syst_sf=True: SF up/down variations on the sys_* histograms (SYST_NAMES)
+        self.syst_sf = bool(syst_sf)
         # met_xy=True: JME PuppiMET XY correction (data and MC) on the type-1 MET
         self.met_xy = None
         if met_xy:
@@ -578,6 +601,20 @@ class NanoProcessor(processor.ProcessorABC):
                     ),
                 }
             )
+        if self.syst_sf and self.jet == "AK4":
+            sy = hist.axis.StrCategory(SYST_NAMES, name="syst")
+            tg = hist.axis.StrCategory(self.tags, name="tag")
+
+            def hs(axis):
+                return hist.Hist(ch, fl[0], tg, sy, axis, storage=hist.storage.Weight())
+
+            hists.update({
+                "sys_jet_pt": hs(Reg(50, 30, 530, name="pt", label="AK4 jet $p_T$ [GeV]")),
+                "sys_jet_eta": hs(Reg(25, -2.5, 2.5, name="eta", label=r"AK4 jet $\eta$")),
+                "sys_z_pt": hs(Reg(100, 0, 1000, name="pt", label="$p_T^{\\ell\\ell}$ [GeV]")),
+                "sys_lep0_pt": hs(Reg(100, 0, 1000, name="pt", label="Leading lepton $p_T$ [GeV]")),
+                "sys_met_pt": hs(Reg(25, 0, 50, name="pt", label="PUPPI $p_T^{miss}$ [GeV]")),
+            })
         return hists
 
     @property
@@ -804,11 +841,16 @@ class NanoProcessor(processor.ProcessorABC):
             if self.noHist or not zpre.any():
                 continue
             preweight = genw[zpre]
+            sysr = None
             if not isRealData:
                 sf, sf_lead = self.mc_sf(events[zpre], l0[zpre], l1[zpre], channel)
+                zw = None
                 if self.zpt_weights is not None and dataset.startswith("DYto2L"):
                     zw = self.zpt_weight(ak.to_numpy(zcand[zpre].pt))
                     sf, sf_lead = sf * zw, sf_lead * zw
+                if self.syst_sf:
+                    # {variation: weight / nominal weight} of the Z events
+                    sysr = self.mc_sf_variations(events[zpre], l0[zpre], l1[zpre], channel, zw)
                 preweight_lead = preweight * sf_lead
                 preweight = preweight * sf
             self.fill_stage(
@@ -922,6 +964,15 @@ class NanoProcessor(processor.ProcessorABC):
                         both = regions[bt][0] & regions[ct][0]
                         for f, n in zip(*np.unique(flav[both], return_counts=True)):
                             output["nevt_tag"][channel][f"{bt}&{ct}|{f}"] += int(n)
+
+            if self.syst_sf and regions is not None:
+                self.fill_syst(
+                    output, channel, isRealData, regions, flav, weight,
+                    None if sysr is None else {
+                        k: v[req_met[zpre]][req_jet[zmask]] for k, v in sysr.items()
+                    },
+                    jet, z, l0m, ev,
+                )
 
             def fill(name, sel=None, **values):
                 # sel: optional event mask (e.g. events with >= 2 jets); values
@@ -1200,6 +1251,135 @@ class NanoProcessor(processor.ProcessorABC):
         output["stage_met_pt"].fill(pt=ak.to_numpy(ev.MET.pt), **common)
         if not isRealData and "LHE" in ev.fields:
             output["stage_lhe_vpt"].fill(pt=ak.to_numpy(ev.LHE.Vpt), **common)
+
+    def mc_sf_variations(self, ev, l0, l1, channel, zw):
+        """
+        SF up/down variations of the MC event weight, as {name: varied / nominal}
+        for every name in SYST_NAMES except nominal and the tag SFs (those are
+        per region, tag_sf_variations). Same ingredients as mc_sf.
+        """
+        n = len(ev)
+        ones = np.ones(n)
+
+        def ratio(a, b):
+            return np.where(b != 0, a / np.where(b != 0, b, 1.0), 1.0)
+
+        r = {f"{s}{v}": ones for s in SF_SYSTS[:7] for v in ("Up", "Down")}
+        w = Weights(n)
+        puwei(ev.Pileup.nTrueInt, self.SF_map, w, True)
+        for v in ("Up", "Down"):
+            r[f"pu{v}"] = ratio(w.weight(f"puweight{v}"), w.weight())
+        # lepton SFs: per lepton (see mc_sf), the two leptons varied together
+        for lep in (l0, l1):
+            wl = Weights(n)
+            if channel == "Zee":
+                eleSFs(lep, self.SF_map, wl, True, False)
+            else:
+                muSFs(lep, self.SF_map, wl, True, False)
+            for name in wl.variations:
+                base = name[:-2] if name.endswith("Up") else name[:-4]
+                v = name[len(base):]
+                if base not in LEP_SYST:
+                    raise KeyError(f"Zb_Zc_ratio: unexpected lepton SF variation {name}")
+                r[f"{LEP_SYST[base]}{v}"] = r[f"{LEP_SYST[base]}{v}"] * ratio(
+                    wl.weight(name), wl.weight()
+                )
+        # trigger SF
+        if channel == "Zee":
+            year = next(iter(self.SF_map["EGM_cfg"])).split(" ")[1]
+            hlt = self.SF_map["EGM_HLT"]
+
+            def eff(name, valtype, lep):
+                return hlt[name].evaluate(
+                    year, valtype, "HLT_SF_Ele30_TightID",
+                    np.clip(ak.to_numpy(lep.eta + lep.deltaEtaSC), -2.5, 2.5),
+                    np.clip(ak.to_numpy(lep.pt), 25.0, None),
+                )
+
+            e_mc = 1 - (1 - eff("Electron-HLT-McEff", "nom", l0)) * (1 - eff("Electron-HLT-McEff", "nom", l1))
+            e_dn = 1 - (1 - eff("Electron-HLT-DataEff", "nom", l0)) * (1 - eff("Electron-HLT-DataEff", "nom", l1))
+            for v, vt in (("Up", "up"), ("Down", "down")):
+                e_dv = 1 - (1 - eff("Electron-HLT-DataEff", vt, l0)) * (
+                    1 - eff("Electron-HLT-DataEff", vt, l1)
+                )
+                r[f"trig{v}"] = np.where(e_mc > 0, ratio(e_dv, e_dn), 1.0)
+        else:
+            corr = self.SF_map["MUO"][self.MU_HLT]
+            eta = np.clip(ak.to_numpy(l0.eta), -2.4, 2.399999)
+            pt = np.clip(ak.to_numpy(l0.pt), 26.0, None)
+            nom = corr.evaluate(eta, pt, "nominal")
+            for v, vt in (("Up", "systup"), ("Down", "systdown")):
+                r[f"trig{v}"] = ratio(corr.evaluate(eta, pt, vt), nom)
+        # DY Z pT weights: doubled / removed
+        if zw is not None:
+            r["zptUp"] = np.asarray(zw, dtype=float)
+            r["zptDown"] = ratio(ones, np.asarray(zw, dtype=float))
+        return r
+
+    def tag_sf_variations(self, jet, regions):
+        """
+        {region: {tagB/tagC/tagL Up/Down: SF}} for the MC tag regions: the nominal
+        SF of tag_regions with the jets of one hadron flavour moved to the BTV
+        up / down value (TAG_FLAV_SYST; <t>_wc: stat and syst in quadrature).
+        """
+        hf = ak.to_numpy(ak.fill_none(jet.hadronFlavour, 0)).astype(int)
+        pt = ak.to_numpy(ak.fill_none(jet.pt, 30.0))
+        aeta = np.abs(ak.to_numpy(ak.fill_none(jet.eta, 0.0)))
+        out = {}
+        for t, (m, sf) in regions.items():
+            out[t] = {f"{s}{v}": sf for s in SF_SYSTS[7:] for v in ("Up", "Down")}
+            if t == "incl":
+                continue
+            kind, tagger, wp, _ = self.tag_defs[t]
+            for cset, name, flavours, etamax, ptmax in TAG_SFS[kind]:
+                name = name.format(TAGGERS[tagger][1])
+                corr = self.btv[cset][name]
+                for f in flavours:
+                    k = m & (hf == f)
+                    if not k.any():
+                        continue
+                    args = (wp, hf[k], np.clip(aeta[k], 0.0, etamax - 1e-3),
+                            np.clip(pt[k], 20.0, ptmax - 1e-3))
+                    if name.endswith("_wc"):
+                        c = corr.evaluate("central", *args)
+                        d = {v: np.hypot(corr.evaluate(f"{v}_stat", *args) - c,
+                                         corr.evaluate(f"{v}_syst", *args) - c) for v in ("up", "down")}
+                        vals = {"Up": c + d["up"], "Down": c - d["down"]}
+                    else:
+                        vals = {"Up": corr.evaluate("up", *args), "Down": corr.evaluate("down", *args)}
+                    for v, x in vals.items():
+                        key = f"{TAG_FLAV_SYST[f]}{v}"
+                        arr = out[t][key].copy()
+                        arr[k] = x
+                        out[t][key] = arr
+        return out
+
+    def fill_syst(self, output, channel, isRealData, regions, flav, weight, sysr, jet, z, l0, ev):
+        """sys_* histograms: every tag region x SYST_NAMES (data: nominal only)."""
+        values = {
+            "sys_jet_pt": ("pt", ak.to_numpy(jet.pt)),
+            "sys_jet_eta": ("eta", ak.to_numpy(jet.eta)),
+            "sys_z_pt": ("pt", ak.to_numpy(z.pt)),
+            "sys_lep0_pt": ("pt", ak.to_numpy(l0.pt)),
+            "sys_met_pt": ("pt", ak.to_numpy(ev.MET.pt)),
+        }
+        tvar = None if isRealData else self.tag_sf_variations(jet, regions)
+        for t, (tmask, sf) in regions.items():
+            if not tmask.any():
+                continue
+            ws = {"nominal": weight * sf}
+            if not isRealData:
+                for s in SYST_NAMES[1:]:
+                    if s.startswith("tag"):
+                        ws[s] = weight * tvar[t][s]
+                    else:
+                        ws[s] = weight * sf * sysr[s]
+            for s, w in ws.items():
+                for hname, (ax, x) in values.items():
+                    output[hname].fill(
+                        channel=channel, flav=flav[tmask], tag=t, syst=s,
+                        **{ax: x[tmask]}, weight=w[tmask],
+                    )
 
     def mc_sf(self, ev, l0, l1, channel):
         """

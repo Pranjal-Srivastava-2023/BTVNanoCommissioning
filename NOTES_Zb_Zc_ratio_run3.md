@@ -2,6 +2,46 @@
 
 Run 2 QCD_sf work is in `SESSION_NOTES.md`; this file is only the Run 3 ratio measurement.
 
+## RESUME HERE (2026-11-29): FULL Summer22 run on condor (all files), with SF up/down variations
+
+User decisions 2026-11-29: advisor wants the full run now; Summer22 only; nominal = official recommendations
+with muon pT > 26, DY Z pT weights ON (= run A: metxy + zpt), JER applied (jets and MET, recipe), tagger
+RobustParT, WP L; SF up/down variations implemented. Condor in chunks (a bad chunk must not ruin the run).
+
+Workflow `Zb_Zc_ratio_full` = Zb_Zc_ratio_metxy + taggers=("RobustParT",) tag_wps=("L",) + syst_sf=True.
+Tag regions: incl, btagRobustParT_L, ctagRobustParT_L. New sys_* hists (sys_jet_pt, sys_jet_eta, sys_z_pt,
+sys_lep0_pt, sys_met_pt; axes channel x flav x tag x syst) with SYST_NAMES = nominal + Up/Down of pu, muID,
+muIso, eleID, eleReco, trig, zpt, tagB, tagC, tagL (definitions in the workflow, near SF_SYSTS). Weight-only;
+NO JES/JER shape variations. Checks (1-file DY PTLL-100 + data): sys nominal == jet_pt per channel x tag
+(diff <1e-7 rel), data only nominal filled; framework eleSFs up/down == EGM file directly (8 test electrons).
+1-file sizes (Zee/Zmm, incl): pu ~1 %, eleID 2.5 %, eleReco 3.3 % (EGM RecoAbove75 unc. 1-4 %/electron),
+muID 0.3 %, muIso 0.4 %, trig 0.2 %, zpt ~5 %, tag (btag region) B 0.3-0.4 %, C 0.6-0.9 %, L 2.3-2.8 %.
+
+Fileset `metadata/Zb_Zc_ratio_run3_Summer22_full.json` (make_zbzc_run3_fileset.py --full): all 2711 files;
+files on T1_US_FNAL_Disk via root://cmsdcadisk.fnal.gov//dcache/uscmsdisk (all DY incl/200/600, EGamma),
+others cmsxrootd; WW (63 files, not on FNAL disk; the 20-file runs used only 20 local copies) copied to
+EOS /store/user/psrivast/zbzc_inputs/WW_Summer22/ (root://cmseos.fnal.gov/). Data: Muon C 124 + D 82,
+EGamma C 313 + D 109 files (20-file runs: 20 per channel).
+
+Condor: `zbzc_condor_chunks.py` (split / run / status / merge) + `launch_zbzc_full.sh` (detached, inside the
+coffea 0.7.30 Apptainer image like launch_era_run.sh). 98 chunks of <= 30 files; each chunk = one runner.py
+--executor dask/lpc call (own LPCCondorCluster), 3 lanes in parallel, scaleout 12, timeout 2 h/try, 3 tries;
+NO --skipbadfiles and --skip-structure-validation (that validation silently drops files) -> rc 0 means every
+file read. Markers hists_zbzc_run3_full/Summer22/status/<chunk>.{done,failed}; chunk outputs
+.../chunk_out/<chunk>/; logs logs_zbzc_run3_full/Summer22/chunks/<chunk>.try<N>.log + summary.log
+(ends "ALL DONE"); driver log logs_zbzc_full_driver_<host>_<time>.log. Rerun = same launch command (skips
+.done chunks). Merge (zbb-btv env): python zbzc_condor_chunks.py merge --run zbzc_run3_full ->
+hists_zbzc_run3_full/Summer22/zbzc_run3/zbzc_run3_<dataset>.coffea (same layout as the 20-file runs) +
+event_check.txt (processed events vs DAS nevents of the same files; must be equal).
+Validation 2026-11-29 (hists_zbzc_run3_fulltest, ZZ in 3 chunks of 10): condor chunk == local iterative run
+of the same file in every hist and counter (0 differences, container coffea 0.7.30 vs env 0.7.31); merged
+events 1181750 == DAS.
+Launched 2026-11-29 11:57 on cmslpc319: ./launch_zbzc_full.sh --run zbzc_run3_full --lanes 3 --scaleout 12
+--timeout 7200. Status: python zbzc_condor_chunks.py status --run zbzc_run3_full.
+To do after: merge + event check; lumi (brilcalc, zbzc_lumi.py) for the full data; plots
+(ZBZC_RUN=zbzc_run3_full ZBZC_TAG=btagRobustParT_L / ctagRobustParT_L plot_zbzc_run3.py) + new SF-band plots /
+syst table from sys_*; deck (PDF) + commit + push.
+
 ## 2026-11-23: "is JER already in NanoAOD -> double counting?" -- re-checked, answer NO (study_zbzc_jer_in_nano.py)
 
 Out: hists_zbzc_run3_jerinnano/Summer22/{jerinnano.txt,.json, jerinnano_<sample>.png}; DY incl. 150k, DY PTLL-200 97k, TT 33k ev.

@@ -121,6 +121,11 @@ workflows["Zb_Zc_ratio_metxy"] = partial(ZbZcRatioProcessor, met_xy=True, **_zpt
 workflows["Zb_Zc_ratio_metxy_nojer"] = partial(ZbZcRatioProcessor, met_xy=True, jer_smear=False, **_zpt)
 workflows["Zb_Zc_ratio_metxy_jermatched"] = partial(ZbZcRatioProcessor, met_xy=True, jer_met="matched", **_zpt)
 workflows["Zb_Zc_ratio_metvar"] = partial(ZbZcRatioProcessor, met_xy=True, met_variants=True, **_zpt)  # MET > 50 Phase 2
+# full Summer22 run (2026-11-29): run A setup (official recommendations, muon pT > 26, MET XY, JER in jets and
+# MET, DY Z pT weights) with RobustParT L only + SF up/down variations (sys_* histograms)
+workflows["Zb_Zc_ratio_full"] = partial(
+    ZbZcRatioProcessor, met_xy=True, taggers=("RobustParT",), tag_wps=("L",), syst_sf=True, **_zpt
+)
 
 # W+c
 workflows["ctag_Wc_sf"] = partial(CTAGWcTTValidSFProcessor, selectionModifier="WcM")
