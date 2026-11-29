@@ -89,6 +89,9 @@ POG correction): per campaign, in bins of reco
 pT(ll), from Z->mumu data/MC before the MET and jet cuts, normalised so that the
 total DY yield is unchanged (data/ZbZc/zpt_weights_run3.json, made by
 derive_zbzc_zpt_weights.py from an unweighted run). Applied to both channels.
+zpt_file=ZPT_WEIGHTS_ZJET (workflow "Zb_Zc_ratio_full_v2", 2026-11-29, Summer22 only):
+weights derived where they are used, Z->mumu after all cuts (MET < 50 and >= 1 jet),
+from the full run (derive_zbzc_zpt_weights_zjet.py), DY yield after all cuts unchanged.
 
 syst_sf=True (workflow "Zb_Zc_ratio_full", 2026-11-29): MC SF up/down variations
 (SYST_NAMES: pileup, lepton ID/iso/reco, trigger, Z pT weight, b/c/light tag SFs),
@@ -285,6 +288,9 @@ MU_STAGES = ["Z", "final"]
 ZPT_WEIGHTS = os.path.join(
     os.path.dirname(__file__), "..", "data", "ZbZc", "zpt_weights_run3.json"
 )
+ZPT_WEIGHTS_ZJET = os.path.join(
+    os.path.dirname(__file__), "..", "data", "ZbZc", "zpt_weights_run3_zjet.json"
+)
 
 
 class NanoProcessor(processor.ProcessorABC):
@@ -312,6 +318,7 @@ class NanoProcessor(processor.ProcessorABC):
         chunksize=75000,
         jet="AK4",
         zpt_reweight=False,
+        zpt_file=None,
         njet_exact=None,
         tag_wps=("L", "M", "T"),
         taggers=("PNet", "DeepJet", "RobustParT"),
@@ -382,7 +389,7 @@ class NanoProcessor(processor.ProcessorABC):
         # DY MC: Z pT shape weights from Z->mumu (derive_zbzc_zpt_weights.py)
         self.zpt_weights = None
         if zpt_reweight:
-            with open(ZPT_WEIGHTS) as f:
+            with open(zpt_file or ZPT_WEIGHTS) as f:
                 w = json.load(f)[campaign]
             self.zpt_weights = (np.array(w["edges"], dtype=float), np.array(w["weights"]))
         # AK4 b/c tagging: PNet working points and fixed-WP SFs (BTV, cvmfs)

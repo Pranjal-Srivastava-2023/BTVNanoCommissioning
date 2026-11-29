@@ -48,7 +48,7 @@ for f in sorted(glob.glob(f"{D}/zbzc_run3/zbzc_run3_*.coffea")):
     OUT.update(load(f))
 if not OUT:
     sys.exit(f"no outputs in {D}/zbzc_run3")
-h0 = next(o["sys_jet_pt"] for ds, o in OUT.items() if not ds.startswith(("Muon", "EGamma")))
+h0 = next(o["sys_jet_pt"] for ds, o in OUT.items() if not ds.startswith(("Muon", "SingleMuon", "EGamma")))
 SYSTS = list(h0.axes["syst"])
 SOURCES = sorted({s[:-2] for s in SYSTS if s.endswith("Up")}, key=list(SOURCE_LABEL).index)
 REGIONS = list(h0.axes["tag"])
@@ -63,7 +63,7 @@ def kind(ds):
         return "tt"
     if ds.split("_")[0] in ("WW", "WZ", "ZZ"):
         return "VV"
-    if ds.startswith("Muon"):
+    if ds.startswith(("Muon", "SingleMuon")):
         return "data_Zmm"
     if ds.startswith("EGamma"):
         return "data_Zee"

@@ -126,6 +126,14 @@ workflows["Zb_Zc_ratio_metvar"] = partial(ZbZcRatioProcessor, met_xy=True, met_v
 workflows["Zb_Zc_ratio_full"] = partial(
     ZbZcRatioProcessor, met_xy=True, taggers=("RobustParT",), tag_wps=("L",), syst_sf=True, **_zpt
 )
+# full Summer22 run v2 (2026-11-29): as Zb_Zc_ratio_full, + RobustParT M and T, + DY Z pT weights derived after
+# all cuts from the full run (data/ZbZc/zpt_weights_run3_zjet.json, Summer22 only)
+from BTVNanoCommissioning.workflows.Zb_Zc_ratio import ZPT_WEIGHTS_ZJET as _ZPT_ZJET
+
+workflows["Zb_Zc_ratio_full_v2"] = partial(
+    ZbZcRatioProcessor, met_xy=True, taggers=("RobustParT",), tag_wps=("L", "M", "T"), syst_sf=True,
+    zpt_file=_ZPT_ZJET, **_zpt
+)
 
 # W+c
 workflows["ctag_Wc_sf"] = partial(CTAGWcTTValidSFProcessor, selectionModifier="WcM")

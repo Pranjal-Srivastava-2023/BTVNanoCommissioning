@@ -31,7 +31,7 @@ def kind(ds):
         return "DY"
     if ds.startswith(("TTto", "WW", "WZ", "ZZ")):
         return "bkg"
-    return "data_Zmm" if ds.startswith("Muon") else "data_Zee"
+    return "data_Zmm" if ds.startswith(("Muon", "SingleMuon")) else "data_Zee"
 
 
 def yields(d):

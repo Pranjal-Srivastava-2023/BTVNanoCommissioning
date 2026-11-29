@@ -352,7 +352,7 @@ def read_yields(fn):
         p = l.split()
         if ch and len(p) == 9 and not p[0].startswith("dataset"):
             sf[ch][p[0]] = tuple(map(float, p[1:]))
-        elif ch and len(p) == 6 and p[0].startswith(("Muon", "EGamma")):
+        elif ch and len(p) == 6 and p[0].startswith(("Muon", "SingleMuon", "EGamma")):
             sf[ch][p[0]] = (float(p[4]), float(p[5]))
     return fl, sf
 

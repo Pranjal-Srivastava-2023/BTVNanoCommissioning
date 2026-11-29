@@ -31,7 +31,7 @@ CAMPAIGNS = ["Summer22", "Summer22EE", "Summer23", "Summer23BPix"]
 
 
 def channel(ds):
-    return "Zmm" if ds.startswith("Muon") else "Zee" if ds.startswith("EGamma") else None
+    return "Zmm" if ds.startswith(("Muon", "SingleMuon")) else "Zee" if ds.startswith("EGamma") else None
 
 
 def brilcalc(pairs, fname):

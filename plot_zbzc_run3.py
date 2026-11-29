@@ -89,7 +89,7 @@ def kind(ds):
         return "tt"
     if ds.split("_")[0] in ("WW", "WZ", "ZZ"):
         return "VV"
-    if ds.startswith("Muon"):
+    if ds.startswith(("Muon", "SingleMuon")):  # SingleMuon: start of 2022C (full run v2)
         return "data_Zmm"
     if ds.startswith("EGamma"):
         return "data_Zee"
