@@ -2,7 +2,35 @@
 
 Run 2 QCD_sf work is in `SESSION_NOTES.md`; this file is only the Run 3 ratio measurement.
 
-## RESUME HERE (2026-11-29): FULL Summer22 run on condor (all files), with SF up/down variations
+## RESUME HERE (2026-11-29 evening): FULL Summer22 run DONE, deck made, nothing running
+
+Deck: hists_zbzc_run3_full/Summer22/slides_zbzc_full_Summer22.pdf (+ .pptx), 25 p., builder
+make_zbzc_full_slides_pdf.py (findings written in the script; SETUP["full"]=True mode in zbzc_slides_common).
+Run: 98/98 chunks done 11:57-15:44 (85 first try, Muon D c002 2nd try after dask start-up failure). 12 chunks failed
+3x on one file each timing out on root://cmsdcadisk (FNAL disk door; "Socket timeout"/"Operation expired"); those
+13 files + later a 14th (DY incl c000, whole chunk switched) read fine via root://cmsxrootd.fnal.gov -> chunk lists
+edited (originals chunks_orig/, list rerouted_files.txt), reruns all OK. Lesson: if a chunk fails 3x on one file,
+test xrdcp via cmsxrootd and reroute; maybe default to cmsxrootd for DY incl.
+Merge: event_check.txt processed == DAS for all 13 datasets (860,629,459 events). Lumi: Zee 7986.7 /pb (EGamma C 5019
++ D 2967), Zmm 7438.1 /pb (Muon C 4472 + D 2966). Muon_Run2022C starts at run 356426; runs 355862-356386 (~0.55 /fb)
+are only in /SingleMuon/Run2022C-22Sep2023-v1/NANOAOD -> NOT in the fileset (MC normalised to the lumi read, so
+unbiased, but 7% of mumu missing). Not added (out of scope); proposed on the slides.
+Outputs: yields*.txt, plots{,_btagRobustParT_L,_ctagRobustParT_L}/, syst/ (plot_zbzc_syst.py; fixed: now sums
+under/overflow, before it lost jets > 530 GeV, 131 Zee data events), compare_20files.{txt,json,png}
+(compare_zbzc_full.py, full vs 20-file run A = hists_zbzc_run3_metxy).
+Results (all cuts, data/MC +- stat; SF unc. of MC):
+  Zee incl 0.971+-0.003 (+4.1/-3.9 %), btag L 0.998+-0.006 (+4.4/-4.6), ctag L 0.987+-0.003 (+5.5/-5.3)
+  Zmm incl 0.958+-0.002 (+2.2/-2.0),   btag L 0.979+-0.005 (+2.9/-3.2), ctag L 0.974+-0.002 (+4.3/-4.2)
+  b-tag/c-tag yield ratio: data 0.2003 vs MC 0.1980 (ee), 0.2013 vs 0.2003 (mumu); MC SF unc. +1.5/-2.0 % (light
+  mistag SF -1.8/+1.2 first, c SF +0.7/-0.6, pu +0.5/-0.5; lepton/zpt cancel).
+  Fractions: btag L = 21 % DY+b, 22 % DY+c, 55 % DY+l; ctag L keeps 88 % of events, DY+c 9.4 % (vs 8.4 % no tag)
+  -> RobustParT L c-tag hardly enriches charm. Slopes (stat): jet pT +2.4+-0.5 (ee) / +1.9+-0.4 (mumu) %/100 GeV,
+  pT(ll) +7.6+-0.4 / +6.6+-0.4 %/100 GeV (Z pT weights from 20-file stage run, before MET/jet cuts).
+  MET 50-100 data/MC ~0.65 (known JER effect). BTV _comb c-jet SF unc. jumps 5 % -> 38 % above 300 GeV.
+Proposed next (none started, wait for user/advisor): SingleMuon 2022C; M/T WPs or CvL/CvB template fit; JES/JER
+variations (separate runs); re-derive Z pT weights with full stats after jet cut; then other 3 campaigns.
+
+## (earlier) RESUME HERE (2026-11-29): FULL Summer22 run on condor (all files), with SF up/down variations
 
 User decisions 2026-11-29: advisor wants the full run now; Summer22 only; nominal = official recommendations
 with muon pT > 26, DY Z pT weights ON (= run A: metxy + zpt), JER applied (jets and MET, recipe), tagger

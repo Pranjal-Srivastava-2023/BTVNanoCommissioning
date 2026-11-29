@@ -404,8 +404,9 @@ if all("lep_eta_phi" in o for c in camps for o in OUT[c].values()):
     plt.close(fig)
 
 # ---------------------------------------------------------------- tables
-L = [f"Zb_Zc_ratio Run 3, AK4, {which} ({ERAS[which]}), 13.6 TeV, 20 files per MC sample "
-     "and per data channel", ""]
+NFILES = ("all files of every MC sample and data PD" if "full" in RUN
+          else "20 files per MC sample and per data channel")
+L = [f"Zb_Zc_ratio Run 3, AK4, {which} ({ERAS[which]}), 13.6 TeV, {NFILES}", ""]
 L.append("== processed lumi [/pb] (brilcalc on the golden-JSON lumisections seen; 2023 x0.5 for the half PDs)")
 L.append(f"{'campaign':14s}{'Zee':>10s}{'Zmm':>10s}")
 for c in camps:

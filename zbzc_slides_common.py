@@ -422,7 +422,8 @@ def working_points():
 
 
 def lumi():
-    return json.load(open("hists_zbzc_run3/Summer22/lumi.json"))
+    # full run (SETUP["full"], 2026-11-29): lumi of all data files, in the run directory itself
+    return json.load(open(f"{D}/lumi.json" if SETUP.get("full") else "hists_zbzc_run3/Summer22/lumi.json"))
 
 
 # ------------------------------------------------------------------ shared slides
@@ -435,14 +436,18 @@ def setup_slides(deck):
     y = bullets(fig, xl, top, cw, "Data", [
         "2022 runs C–D, EGamma and Muon datasets, 22Sep2023 reprocessing, NanoAODv12.",
         "Certified lumisections only (golden JSON Cert_Collisions2022_355100_362760).",
-        f"Test sample: 20 files per channel = {L['Zee']:.0f} pb⁻¹ (ee) and {L['Zmm']:.0f} pb⁻¹ (μμ), "
-        "measured with brilcalc (normtag_PHYSICS) on the lumisections actually read.",
+        (f"All files: {L['Zee'] / 1000:.2f} fb⁻¹ (ee) and {L['Zmm'] / 1000:.2f} fb⁻¹ (μμ), "
+         if SETUP.get("full") else
+         f"Test sample: 20 files per channel = {L['Zee']:.0f} pb⁻¹ (ee) and {L['Zmm']:.0f} pb⁻¹ (μμ), ")
+        + "measured with brilcalc (normtag_PHYSICS) on the lumisections actually read.",
     ])
     y = bullets(fig, xl, y + 14, cw, "Simulation (Run3Summer22, NanoAODv12)", [
         "Drell–Yan: DYto2L-2Jets, MadGraph5_aMC@NLO with FxFx merging (0, 1, 2 partons at NLO), m(ℓℓ) > 50 GeV. "
         "Inclusive sample used for generator pT(ℓℓ) < 100 GeV, pT(ℓℓ)-binned samples above (100–200, 200–400, 400–600, > 600).",
         "Backgrounds: tt̄ → 2ℓ2ν (POWHEG), WW, WZ, ZZ (Pythia8).",
-        "Each sample scaled to cross section × luminosity / sum of generator weights. 20 files per sample.",
+        "Each sample scaled to cross section × luminosity / sum of generator weights. "
+        + ("All files of every sample; the number of events read was checked against DAS for every sample."
+           if SETUP.get("full") else "20 files per sample."),
     ])
     y = bullets(fig, xl, y + 14, cw, "Jet flavour in MC", [
         "Leading jet's hadronFlavour: b (a B hadron in the jet), c (a C hadron, no B), light (neither).",
@@ -511,14 +516,20 @@ def setup_slides(deck):
         "Not applied: L1 prefiring weight (not needed in Run 3), DY Z pT reweighting (switched off).",
     ]))
     y = bullets(fig, xr, y + 14, cw, "b and c tagging (leading jet only)", [
-        "Taggers: ParticleNet, DeepJet, RobustParT. Official BTV Summer22 Loose/Medium/Tight working points.",
+        ("Tagger: RobustParT (robustParticleTransformer), official BTV Summer22 Loose working point."
+         if SETUP.get("full") else
+         "Taggers: ParticleNet, DeepJet, RobustParT. Official BTV Summer22 Loose/Medium/Tight working points."),
         "b-tag: B score > cut. c-tag: CvL > cut and CvB > cut. b-tag and c-tag are separate selections.",
         "MC: the tagged jet is weighted by the BTV SF for its true flavour (b-tag: _comb for b and c, _light for light; "
         "c-tag: _wc for c, _tnp for b, _light for light). Outside the SF range the SF at the edge is used.",
     ])
-    y = bullets(fig, xr, y + 14, cw, "Uncertainties and software", [
+    y = bullets(fig, xr, y + 14, cw, "Uncertainties and software", ([
+        "Statistical (data and MC) and the up/down variations of every scale factor above (one at a time, see the "
+        "systematics pages). Not included yet: jet energy scale and resolution variations, luminosity, cross sections.",
+    ] if SETUP.get("full") else [
         "Statistical only (data and MC). All SFs are applied with their central values; their uncertainties and the other "
         "systematic uncertainties are not included yet.",
+    ]) + [
         "coffea 0.7, BTVNanoCommissioning (Zb_Zc_ratio workflow), correctionlib.",
     ])
     deck.save(fig)

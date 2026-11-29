@@ -76,6 +76,18 @@ LABEL = {"DY_l": "DY + light", "DY_c": "DY + c", "DY_b": "DY + b", "tt": r"$t\ba
 COLOR = {"DY_l": "#9e9e9e", "DY_c": "#7fb3e6", "DY_b": "#f2a65a", "tt": "#8e44ad", "VV": "#16a085"}
 
 
+def vals(x):
+    """(values, variances) with the underflow added to the first and the overflow to the last bin,
+    so the yields count every selected event (jets above the last edge included)."""
+    out = []
+    for a in (x.values(flow=True), x.variances(flow=True)):
+        a = a.copy()
+        a[1] += a[0]
+        a[-2] += a[-1]
+        out.append(a[1:-1])
+    return tuple(out)
+
+
 def get(var, ch, reg):
     """{component: {syst: (values, variances)}} for MC, data: (values, variances); edges."""
     mc, data, edges = {}, None, None
@@ -85,8 +97,7 @@ def get(var, ch, reg):
         edges = h.axes[-1].edges
         if k.startswith("data"):
             if k == f"data_{ch}":
-                x = h[{"flav": sum, "syst": "nominal"}]
-                v = (x.values(), x.variances())
+                v = vals(h[{"flav": sum, "syst": "nominal"}])
                 data = v if data is None else (data[0] + v[0], data[1] + v[1])
             continue
         sc = XS[ds] * LUMI[ch] / o["sumw"]
@@ -94,8 +105,8 @@ def get(var, ch, reg):
         for comp, hh in parts.items():
             d = mc.setdefault(comp, {})
             for s in SYSTS:
-                x = hh[{"syst": s}]
-                v, w2 = x.values() * sc, x.variances() * sc * sc
+                v, w2 = vals(hh[{"syst": s}])
+                v, w2 = v * sc, w2 * sc * sc
                 d[s] = (v, w2) if s not in d else (d[s][0] + v, d[s][1] + w2)
     return mc, data, edges
 
@@ -123,7 +134,8 @@ L, J = [], {}
 L.append(f"SF up/down uncertainties, {CAMP}, run {RUN}, all selection cuts, leading-jet tag regions.")
 L.append("Numbers: relative change in % of the scaled MC yield (Up / Down) per source; data/MC column = change of")
 L.append("data/MC (= -MC change). 'total' = quadrature sum of the larger upward / downward shift per source.")
-L.append("MC yields integrate sys_jet_pt with under/overflow (every selected event).")
+L.append("MC yields integrate sys_jet_pt with under/overflow (every selected event); in the plots the")
+L.append("overflow is added to the last bin.")
 for ch in CHANNELS:
     for reg in REGIONS:
         mc, data, _ = get("sys_jet_pt", ch, reg)

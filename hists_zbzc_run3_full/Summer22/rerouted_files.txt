@@ -1,0 +1,17 @@
+Files that timed out 3x on root://cmsdcadisk.fnal.gov (FNAL disk door) and were switched to
+root://cmsxrootd.fnal.gov (redirector, falls back to other sites); all 13 tested readable with xrdcp.
+Original chunk lists in chunks_orig/.
+DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000: 25afad1e-afaf-4121-ab09-8c9b3bf7ce93.root -> cmsxrootd.fnal.gov
+DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c004: b8654b9a-c0fb-4118-9068-473d70b54c7b.root -> cmsxrootd.fnal.gov
+DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c006: 1a25b3dd-34a9-4437-acd1-0146964b8139.root -> cmsxrootd.fnal.gov
+DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c008: fb8ca455-6aec-485f-ba37-2ad4c785cfbf.root -> cmsxrootd.fnal.gov
+DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000: 0ce05172-85dd-4f8e-bb1f-f6ccf9c72df1.root -> cmsxrootd.fnal.gov
+DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000: 19d4cefd-22f6-44eb-a4e4-2f6c82b4cedc.root -> cmsxrootd.fnal.gov
+DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c002: 9703a9bc-7fc1-4627-b915-8904a23d5882.root -> cmsxrootd.fnal.gov
+DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c007: d711d65f-8a48-41bd-8b51-1a297dc71a97.root -> cmsxrootd.fnal.gov
+DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c008: 20751553-86ea-4586-b65f-f916a55b63f7.root -> cmsxrootd.fnal.gov
+EGamma_Run2022C__c000: 21045470-94a3-417d-8e4e-483eca3ab939.root -> cmsxrootd.fnal.gov
+EGamma_Run2022C__c001: 4e05992f-fc60-4348-a53d-ba93672d2eaf.root -> cmsxrootd.fnal.gov
+EGamma_Run2022C__c005: 5861a96d-29e8-4927-b698-890e5cf1bc02.root -> cmsxrootd.fnal.gov
+EGamma_Run2022C__c007: b45a8ff9-def1-41e6-975a-98875d0ee52f.root -> cmsxrootd.fnal.gov
+DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000: whole chunk (all 30 files) -> cmsxrootd.fnal.gov after a 3rd file (4218ec24-0dd0-4a7c-b200-b0f9241f1ca2.root) timed out on cmsdcadisk

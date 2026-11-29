@@ -1,0 +1,43 @@
+full: hists_zbzc_run3_full/Summer22, lumi Zee 7986.7 /pb, Zmm 7438.1 /pb
+20 files (run A): hists_zbzc_run3_metxy/Summer22, lumi Zee 389.5 /pb, Zmm 741.8 /pb
+
+== Zee no tag (incl); fractions of the MC yield
+                                data          MC          data/MC    DY+b    DY+c    DY+l   tt+VV
+full                          385207    396738.9    0.9709+-0.0026   0.041   0.084   0.868   0.007
+20 files (run A)               18836     19405.7    0.9706+-0.0126   0.038   0.080   0.875   0.007
+
+== Zee b-tag L (btagRobustParT_L); fractions of the MC yield
+                                data          MC          data/MC    DY+b    DY+c    DY+l   tt+VV
+full                           67863     67972.4    0.9984+-0.0064   0.215   0.223   0.541   0.022
+20 files (run A)                3287      3334.1    0.9859+-0.0314   0.200   0.222   0.556   0.022
+
+== Zee c-tag L (ctagRobustParT_L); fractions of the MC yield
+                                data          MC          data/MC    DY+b    DY+c    DY+l   tt+VV
+full                          338812    343234.0    0.9871+-0.0028   0.015   0.094   0.886   0.005
+20 files (run A)               16555     16838.9    0.9831+-0.0137   0.013   0.088   0.894   0.005
+
+== Zee: b-tag L / c-tag L yield ratio
+full                       data 0.2003+-0.0008   MC 0.1980   data/MC 1.0114
+20 files (run A)           data 0.1986+-0.0038   MC 0.1980   data/MC 1.0028
+   (error: from both counts as if independent; the regions overlap, so it is only indicative)
+
+== Zmm no tag (incl); fractions of the MC yield
+                                data          MC          data/MC    DY+b    DY+c    DY+l   tt+VV
+full                          628722    656152.3    0.9582+-0.0020   0.040   0.083   0.870   0.007
+20 files (run A)               62877     65257.2    0.9635+-0.0091   0.043   0.080   0.870   0.007
+
+== Zmm b-tag L (btagRobustParT_L); fractions of the MC yield
+                                data          MC          data/MC    DY+b    DY+c    DY+l   tt+VV
+full                          111881    114282.6    0.9790+-0.0049   0.205   0.221   0.554   0.021
+20 files (run A)               11259     11254.5    1.0004+-0.0236   0.223   0.213   0.543   0.021
+
+== Zmm c-tag L (ctagRobustParT_L); fractions of the MC yield
+                                data          MC          data/MC    DY+b    DY+c    DY+l   tt+VV
+full                          555882    570620.7    0.9742+-0.0022   0.014   0.092   0.888   0.005
+20 files (run A)               55582     56674.9    0.9807+-0.0099   0.015   0.089   0.891   0.005
+
+== Zmm: b-tag L / c-tag L yield ratio
+full                       data 0.2013+-0.0007   MC 0.2003   data/MC 1.0049
+20 files (run A)           data 0.2026+-0.0021   MC 0.1986   data/MC 1.0201
+   (error: from both counts as if independent; the regions overlap, so it is only indicative)
+
