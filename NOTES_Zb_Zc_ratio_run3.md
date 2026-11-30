@@ -2,7 +2,21 @@
 
 Run 2 QCD_sf work is in `SESSION_NOTES.md`; this file is only the Run 3 ratio measurement.
 
-## RESUME HERE (2026-11-29 late night): full run v2 DONE, deck made, nothing running
+## RESUME HERE (2026-11-29, end of day): v2 DONE, results + kinematics decks pushed, PAUSED, nothing running
+
+User said 'we will continue from here later' (2026-11-29). No new runs unless asked. State at pause:
+- Results deck: hists_zbzc_run3_full_v2/Summer22/slides_zbzc_full_v2_Summer22.pdf (27 p., a0af9df).
+- Kinematics deck: hists_zbzc_run3_full_v2/Summer22/slides_zbzc_full_v2_kinematics_Summer22.pdf (343 p., d6bf669,
+  builder make_zbzc_full_v2_kin_slides_pdf.py, ~45 s): intro 1-6 (setup 3-4, regions overview 6), no tag 7-54,
+  btag L/M/T 55-102/103-150/151-198, ctag L/M/T 199-246/247-294/295-342, summary 343. Per region: cover, 38 kinematic
+  vars, 3 RobustParT scores, lepton eta-phi map, 5 SF-band pages. MET 50-100 data/MC per region on the summary page.
+- Rule (memory): every finished run gets a results deck AND a full kinematics deck.
+- Last files the user had open: compare_zbzc_full_v2.py, compare_zbzc_full.py, make_zbzc_full_v2_fileset.py
+  (no request about them yet).
+- Open choices for the user (none started): JES/JER variation runs; nominal Z pT weights (old/new/none+unc);
+  per-flavour Z pT in Tight regions; other 3 campaigns (22EE, 23, 23BPix).
+
+### v2 details (2026-11-29 late night): full run v2 DONE, deck made, nothing running
 
 Deck: hists_zbzc_run3_full_v2/Summer22/slides_zbzc_full_v2_Summer22.pdf (+ .pptx), 27 p., builder
 make_zbzc_full_v2_slides_pdf.py (findings written in the script; SETUP full=True, v2=True in zbzc_slides_common:
