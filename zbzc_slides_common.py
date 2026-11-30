@@ -434,7 +434,9 @@ def setup_slides(deck):
     top = heading(fig, "Analysis setup 1/2: data, simulation, event selection") + 10
     xl, xr, cw = 110, 1000, 820
     y = bullets(fig, xl, top, cw, "Data", [
-        "2022 runs C–D, EGamma and Muon datasets, 22Sep2023 reprocessing, NanoAODv12.",
+        ("2022 runs C–D, EGamma, Muon and (start of 2022C, runs 355862–356386, before the Muon dataset existed) SingleMuon "
+         "datasets, 22Sep2023 reprocessing, NanoAODv12." if SETUP.get("v2") else
+         "2022 runs C–D, EGamma and Muon datasets, 22Sep2023 reprocessing, NanoAODv12."),
         "Certified lumisections only (golden JSON Cert_Collisions2022_355100_362760).",
         (f"All files: {L['Zee'] / 1000:.2f} fb⁻¹ (ee) and {L['Zmm'] / 1000:.2f} fb⁻¹ (μμ), "
          if SETUP.get("full") else
@@ -509,14 +511,19 @@ def setup_slides(deck):
         "Trigger: either lepton can fire, so SF = [1 − (1−ε¹data)(1−ε²data)] / [1 − (1−ε¹MC)(1−ε²MC)] with the POG "
         "data and MC efficiencies of both leptons (EGM Ele30 Tight ID; MUO IsoMu24 for Tight ID + Tight isolation).",
     ] + ([
-        "DY Z pT weights (not a POG correction): DY MC reweighted in bins of reconstructed pT(ℓℓ), weights from Z→μμ "
-        "data/MC before the MET and jet cuts, total DY yield unchanged; applied in both channels.",
+        ("DY Z pT weights (not a POG correction): DY MC reweighted in bins of reconstructed pT(ℓℓ), weights from Z→μμ "
+         "data/MC after all cuts (MET and jet) in the first full run, DY yield after all cuts unchanged; applied in both "
+         "channels (Z→ee is the independent check)." if SETUP.get("v2") else
+         "DY Z pT weights (not a POG correction): DY MC reweighted in bins of reconstructed pT(ℓℓ), weights from Z→μμ "
+         "data/MC before the MET and jet cuts, total DY yield unchanged; applied in both channels."),
         "Not applied: L1 prefiring weight (not needed in Run 3).",
     ] if SETUP["zpt"] else [
         "Not applied: L1 prefiring weight (not needed in Run 3), DY Z pT reweighting (switched off).",
     ]))
     y = bullets(fig, xr, y + 14, cw, "b and c tagging (leading jet only)", [
-        ("Tagger: RobustParT (robustParticleTransformer), official BTV Summer22 Loose working point."
+        ("Tagger: RobustParT (robustParticleTransformer), official BTV Summer22 Loose, Medium and Tight working points "
+         "(each a separate region)." if SETUP.get("v2") else
+         "Tagger: RobustParT (robustParticleTransformer), official BTV Summer22 Loose working point."
          if SETUP.get("full") else
          "Taggers: ParticleNet, DeepJet, RobustParT. Official BTV Summer22 Loose/Medium/Tight working points."),
         "b-tag: B score > cut. c-tag: CvL > cut and CvB > cut. b-tag and c-tag are separate selections.",

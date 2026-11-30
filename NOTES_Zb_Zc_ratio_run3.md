@@ -2,7 +2,46 @@
 
 Run 2 QCD_sf work is in `SESSION_NOTES.md`; this file is only the Run 3 ratio measurement.
 
-## RESUME HERE (2026-11-29 evening): FULL Summer22 run DONE, deck made, nothing running
+## RESUME HERE (2026-11-29 late night): full run v2 DONE, deck made, nothing running
+
+Deck: hists_zbzc_run3_full_v2/Summer22/slides_zbzc_full_v2_Summer22.pdf (+ .pptx), 27 p., builder
+make_zbzc_full_v2_slides_pdf.py (findings written in the script; SETUP full=True, v2=True in zbzc_slides_common:
+setup text = SingleMuon, L/M/T, Z pT weights after all cuts). BAL numbers in the script are by hand (pt_balance
+data/MC / total, bins <0.5, 0.5-0.75, 0.9-1.1; computed inline 2026-11-29, not in a script).
+Run: 100/100 chunks 16:22-20:01 (99 first try, EGamma D c002 2nd try after 21 s start-up failure), no rerouting
+needed. event_check == DAS for all 14 datasets (880,791,900 ev). Lumi Zee 7986.7 /pb, Zmm 7979.0 /pb (SingleMuon C
+540.9 + Muon C 4472.0 + D 2966.1).
+compare_v1/ (compare_zbzc_full_v2.py): compare_v1.{txt,json}, ratio_vs_pt.png, zpt_weights_old_new.png.
+Results (all cuts, slopes in %/100 GeV):
+  pT(ll) slope no tag: Zee +7.6+-0.4 -> +0.9+-0.4 (independent check), Zmm +6.6 -> +0.2. FIXED.
+  jet pT slope no tag: Zee +2.4 -> -3.4+-0.5, Zmm +1.9 -> -3.7+-0.4. WORSE (sign flipped).
+  pt_balance pT(j)/pT(ll) data/MC (/total): <0.5 1.34 (v1) -> 1.26 (v2), 0.9-1.1 0.95 -> 0.94: pre-existing,
+  data has more events with a jet much softer than the Z -> points at jets (JES/JER/extra jets), not the Z.
+  pT(ll) slope left in all b-tag regions (L +3/+4, M/T +4..+8) and c-tag M/T (+2..+8).
+  Purities (Zee): btag L/M/T DY+b 22/58/84 %, ctag L/M/T DY+c 9/21/53 % (kept 88/27/6.6 %).
+  data/MC: incl 0.969 (ee) / 0.960 (mm); tagged regions 0.96-1.02, inside SF unc.; btag T 30-50 GeV bins 6-8 % low,
+  outside the +-4 % band. ctag T CvL last bin 0.95/0.93.
+  b/c ratio data/MC: L 1.011/1.003, M 0.966/0.981, T 0.946/0.956; MC SF unc L +1.5/-2.0, M +6.2/-5.3,
+  T +9.7/-6.4 % (T: c SF -3.9/+7.8, light SF -5.0/+5.7).
+Proposed next (none started): JES/JER variation runs; decide nominal Z pT weights (old/new/none+unc); per-flavour
+Z pT in Tight regions; other 3 campaigns.
+
+## (earlier) RESUME HERE (2026-11-29 night): full run v2 RUNNING (user said go ahead with all three fixes)
+
+v2 = workflow Zb_Zc_ratio_full_v2 (code 32bd351): Zb_Zc_ratio_full + RobustParT L/M/T + DY Z pT weights derived
+after ALL cuts from the first full run (derive_zbzc_zpt_weights_zjet.py -> data/ZbZc/zpt_weights_run3_zjet.json,
+Zmm, w_new = w_old x (data-bkg)/DY normalised; finer bins 200/250/300/400/1000; Zee check: rms of data/MC over pT(ll)
+bins 7.0 % -> 2.3 %, printout hists_zbzc_run3_full/Summer22/zpt_weights_zjet.txt) + SingleMuon_Run2022C (35 files,
+20.16M ev, cmsxrootd) in fileset metadata/Zb_Zc_ratio_run3_Summer22_full_v2.json (make_zbzc_full_v2_fileset.py;
+the 14 bad cmsdcadisk files pre-routed to cmsxrootd). 2746 files -> 100 chunks.
+Launched 16:22 cmslpc319: ./launch_zbzc_full.sh --run zbzc_run3_full_v2 --wf Zb_Zc_ratio_full_v2 --lanes 3
+--scaleout 12 --timeout 7200. Local 1-file test OK (7 regions, sys nominal == jet_pt, SingleMuon -> Zmm data).
+After: python zbzc_condor_chunks.py status/merge --run zbzc_run3_full_v2; ZBZC_RUN=zbzc_run3_full_v2 zbzc_lumi.py
+(expect Zmm ~7.99 /fb); plot_zbzc_run3.py for the 7 regions (<= 4 in parallel); plot_zbzc_syst.py (b/c ratio per WP
+now); compare_zbzc_full_v2.py (v1 vs v2: data/MC, purities, kept fraction, slopes pT(ll) and jet pT, b/c per WP ->
+hists_zbzc_run3_full_v2/Summer22/compare_v1/); then a deck (new builder, model make_zbzc_full_slides_pdf.py).
+
+## (earlier) RESUME HERE (2026-11-29 evening): FULL Summer22 run DONE, deck made, nothing running
 
 Deck: hists_zbzc_run3_full/Summer22/slides_zbzc_full_Summer22.pdf (+ .pptx), 25 p., builder
 make_zbzc_full_slides_pdf.py (findings written in the script; SETUP["full"]=True mode in zbzc_slides_common).

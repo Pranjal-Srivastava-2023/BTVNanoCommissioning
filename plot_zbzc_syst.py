@@ -169,13 +169,19 @@ for ch in CHANNELS:
         L.append(f"   {'total':18s}" + "".join(f"   {100 * np.sqrt(tot_u[c]):+6.2f}/{-100 * np.sqrt(tot_d[c]):+6.2f}"
                                              for c in cols))
         J[ch][reg]["total"] = {c: [np.sqrt(tot_u[c]), -np.sqrt(tot_d[c])] for c in cols}
-    if BREG and CREG:
-        mb, _, _ = get("sys_jet_pt", ch, BREG)
-        mcc, _, _ = get("sys_jet_pt", ch, CREG)
+    # b-tag / c-tag MC yield ratio per WP (key "ratio_b_over_c" = the first WP, e.g. L; "ratio_b_over_c_<WP>")
+    for breg in [r for r in REGIONS if r.startswith("btag")]:
+        creg = "c" + breg[1:]
+        if creg not in REGIONS:
+            continue
+        wp = breg.split("_")[-1]
+        key = "ratio_b_over_c" if breg == BREG else f"ratio_b_over_c_{wp}"
+        mb, _, _ = get("sys_jet_pt", ch, breg)
+        mcc, _, _ = get("sys_jet_pt", ch, creg)
         r0 = total(mb, "nominal").sum() / total(mcc, "nominal").sum()
         L.append("")
-        L.append(f"== {ch}: MC yield ratio {BREG} / {CREG} = {r0:.4f}; change in % per source (Up / Down):")
-        J[ch]["ratio_b_over_c"] = {"nominal": r0}
+        L.append(f"== {ch}: MC yield ratio {breg} / {creg} = {r0:.4f}; change in % per source (Up / Down):")
+        J[ch][key] = {"nominal": r0}
         tu = td = 0.0
         for src in SOURCES:
             u = (total(mb, src + "Up").sum() / total(mcc, src + "Up").sum()) / r0 - 1
@@ -183,9 +189,9 @@ for ch in CHANNELS:
             tu += max(u, d, 0) ** 2
             td += min(u, d, 0) ** 2
             L.append(f"   {SOURCE_LABEL[src]:18s}   {100 * u:+6.2f}/{100 * d:+6.2f}")
-            J[ch]["ratio_b_over_c"][src] = [u, d]
+            J[ch][key][src] = [u, d]
         L.append(f"   {'total':18s}   {100 * np.sqrt(tu):+6.2f}/{-100 * np.sqrt(td):+6.2f}")
-        J[ch]["ratio_b_over_c"]["total"] = [np.sqrt(tu), -np.sqrt(td)]
+        J[ch][key]["total"] = [np.sqrt(tu), -np.sqrt(td)]
 open(f"{OD}/syst_table.txt", "w").write("\n".join(L) + "\n")
 json.dump(J, open(f"{OD}/syst.json", "w"), indent=1)
 print("\n".join(L))
