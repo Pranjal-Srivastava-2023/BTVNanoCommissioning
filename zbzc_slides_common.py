@@ -423,7 +423,9 @@ def working_points():
 
 def lumi():
     # full run (SETUP["full"], 2026-11-29): lumi of all data files, in the run directory itself
-    return json.load(open(f"{D}/lumi.json" if SETUP.get("full") else "hists_zbzc_run3/Summer22/lumi.json"))
+    # lumi_here (JME forward-jet deck, 2026-12-06): 20-file run with its own lumi.json
+    return json.load(open(f"{D}/lumi.json" if SETUP.get("full") or SETUP.get("lumi_here")
+                          else "hists_zbzc_run3/Summer22/lumi.json"))
 
 
 # ------------------------------------------------------------------ shared slides
@@ -435,7 +437,7 @@ def setup_slides(deck):
     xl, xr, cw = 110, 1000, 820
     y = bullets(fig, xl, top, cw, "Data", [
         ("2022 runs C–D, EGamma, Muon and (start of 2022C, runs 355862–356386, before the Muon dataset existed) SingleMuon "
-         "datasets, 22Sep2023 reprocessing, NanoAODv12." if SETUP.get("v2") else
+         "datasets, 22Sep2023 reprocessing, NanoAODv12." if SETUP.get("v2") and not SETUP.get("no_singlemu") else
          "2022 runs C–D, EGamma and Muon datasets, 22Sep2023 reprocessing, NanoAODv12."),
         "Certified lumisections only (golden JSON Cert_Collisions2022_355100_362760).",
         (f"All files: {L['Zee'] / 1000:.2f} fb⁻¹ (ee) and {L['Zmm'] / 1000:.2f} fb⁻¹ (μμ), "
@@ -487,7 +489,11 @@ def setup_slides(deck):
                                           ". MC: all jets smeared (nominal). The type-1 MET is in addition filled in six "
                                           "versions where the JER factor of one class of jets in the MET sum is set to 1 "
                                           "(see the table of versions); the selected jets are smeared in every version."
-                                          if SETUP.get("jer") == "metvar" else "."),
+                                          if SETUP.get("jer") == "metvar" else
+                                          ". Three runs: (1) v2 baseline, all jets smeared; (2) JME rule 1: jets in "
+                                          "2.5 ≤ |η| < 3 smeared only if gen-matched (jets and MET); (3) JME full recipe: "
+                                          "(2) + jets with pT < 50 GeV in 2.5 ≤ |η| < 5 removed from the jets and the MET."
+                                          if SETUP.get("jer") == "jmefwd" else "."),
         "Type-1 PUPPI MET recomputed with the corrected jets.",
     ] + ([
         "PUPPI MET XY correction (JME met_xyCorrections_2022, epoch 2022, data and MC versions): removes the "

@@ -1,0 +1,29 @@
+2026-12-06 14:41:57 split metadata/Zb_Zc_ratio_run3_Summer22_20files_v2.json: 220 files of 13 datasets -> 24 chunks of <= 10 files in hists_zbzc_run3_20f_v2jmefull/Summer22/chunks
+2026-12-06 14:42:09 run: 24 chunks to do, 3 lanes, scaleout 6, timeout 3600s, 3 tries, workflow Zb_Zc_ratio_v2_jmefull
+2026-12-06 14:47:14 DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000 try 1 rc=0 OK 304s
+2026-12-06 14:48:34 DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c001 try 1 rc=0 OK 385s
+2026-12-06 14:48:46 DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000 try 1 rc=0 OK 396s
+2026-12-06 14:50:11 DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c001 try 1 rc=0 OK 176s
+2026-12-06 14:53:19 DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000 try 1 rc=0 OK 284s
+2026-12-06 14:54:13 DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000 try 1 rc=0 OK 241s
+2026-12-06 14:54:53 DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c001 try 1 rc=0 OK 366s
+2026-12-06 14:58:30 DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c001 try 1 rc=0 OK 217s
+2026-12-06 14:58:30 DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c001 try 1 rc=0 OK 310s
+2026-12-06 14:58:45 DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000 try 1 rc=0 OK 272s
+2026-12-06 15:03:28 EGamma_Run2022C__c001 try 1 rc=0 OK 298s
+2026-12-06 15:03:38 EGamma_Run2022D__c000 try 1 rc=0 OK 293s
+2026-12-06 15:05:11 EGamma_Run2022C__c000 try 1 rc=0 OK 401s
+2026-12-06 15:06:46 Muon_Run2022C__c001 try 1 rc=0 OK 186s
+2026-12-06 15:08:37 Muon_Run2022C__c000 try 1 rc=0 OK 308s
+2026-12-06 15:08:58 TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8__c001 try 1 rc=1 FAILED 21s
+2026-12-06 15:11:16 TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8__c000 try 1 rc=0 OK 270s
+2026-12-06 15:11:20 Muon_Run2022D__c000 try 1 rc=0 OK 368s
+2026-12-06 15:13:53 TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8__c001 try 2 rc=0 OK 295s
+2026-12-06 15:15:40 WW_TuneCP5_13p6TeV_pythia8__c000 try 1 rc=0 OK 263s
+2026-12-06 15:16:07 WW_TuneCP5_13p6TeV_pythia8__c001 try 1 rc=0 OK 286s
+2026-12-06 15:17:58 WZ_TuneCP5_13p6TeV_pythia8__c000 try 1 rc=0 OK 244s
+2026-12-06 15:18:59 ZZ_TuneCP5_13p6TeV_pythia8__c000 try 1 rc=0 OK 171s
+2026-12-06 15:19:12 WZ_TuneCP5_13p6TeV_pythia8__c001 try 1 rc=0 OK 212s
+2026-12-06 15:20:55 ZZ_TuneCP5_13p6TeV_pythia8__c001 try 1 rc=0 OK 177s
+2026-12-06 15:20:55 run finished: 24 OK, 0 FAILED of 24
+2026-12-06 15:20:55 ALL DONE

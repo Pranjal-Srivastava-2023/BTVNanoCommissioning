@@ -1,0 +1,14 @@
+{
+ "WW_TuneCP5_13p6TeV_pythia8": [
+  "root://cmseos.fnal.gov//store/user/psrivast/zbzc_inputs/WW_Summer22/0601fbc4-d9ec-419e-95ec-3a2de0488bcd.root",
+  "root://cmseos.fnal.gov//store/user/psrivast/zbzc_inputs/WW_Summer22/071102c4-ff8c-4e2e-a49d-6f3628f4decb.root",
+  "root://cmseos.fnal.gov//store/user/psrivast/zbzc_inputs/WW_Summer22/0b605b53-4596-434b-9363-5546e72242de.root",
+  "root://cmseos.fnal.gov//store/user/psrivast/zbzc_inputs/WW_Summer22/13497390-91a4-4890-a8c5-1471cff23d24.root",
+  "root://cmseos.fnal.gov//store/user/psrivast/zbzc_inputs/WW_Summer22/1ce84d8a-7de7-40cc-b19a-65b791b1b1c0.root",
+  "root://cmseos.fnal.gov//store/user/psrivast/zbzc_inputs/WW_Summer22/1e63df65-8ed5-4823-92a5-81522d1906ae.root",
+  "root://cmseos.fnal.gov//store/user/psrivast/zbzc_inputs/WW_Summer22/21c4ad6d-d287-4fd6-b604-7f11901ceff6.root",
+  "root://cmseos.fnal.gov//store/user/psrivast/zbzc_inputs/WW_Summer22/2239ea6c-f725-4a37-98f2-45d98ac810c0.root",
+  "root://cmseos.fnal.gov//store/user/psrivast/zbzc_inputs/WW_Summer22/397a3fa2-b260-4686-af57-230f2741d7c6.root",
+  "root://cmseos.fnal.gov//store/user/psrivast/zbzc_inputs/WW_Summer22/4501060b-5c9d-4479-afc6-1e704e214cb3.root"
+ ]
+}

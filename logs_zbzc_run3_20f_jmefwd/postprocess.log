@@ -1,0 +1,135 @@
+15:23:04 start
+24/24 done, 0 failed
+    2/  2 DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    2/  2 DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    2/  2 DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    2/  2 DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    2/  2 DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    2/  2 EGamma_Run2022C
+    1/  1 EGamma_Run2022D
+    2/  2 Muon_Run2022C
+    1/  1 Muon_Run2022D
+    2/  2 TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8
+    2/  2 WW_TuneCP5_13p6TeV_pythia8
+    2/  2 WZ_TuneCP5_13p6TeV_pythia8
+    2/  2 ZZ_TuneCP5_13p6TeV_pythia8
+DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  3270227  3270227  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  2891779  2891779  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  1799275  1799275  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  1236732  1236732  1.000000  2/2
+DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  3358914  3358914  1.000000  2/2
+EGamma_Run2022C  12643681  12643681  1.000000  2/2
+EGamma_Run2022D  5041098  5041098  1.000000  1/1
+Muon_Run2022C  12571267  12571267  1.000000  2/2
+Muon_Run2022D  7731646  7731646  1.000000  1/1
+TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8  4868535  4868535  1.000000  2/2
+WW_TuneCP5_13p6TeV_pythia8  7795414  7795414  1.000000  2/2
+WZ_TuneCP5_13p6TeV_pythia8  4969274  4969274  1.000000  2/2
+ZZ_TuneCP5_13p6TeV_pythia8  1159850  1159850  1.000000  2/2
+wrote hists_zbzc_run3_20f_v2base/Summer22/event_check.txt
+dataset  processed_events  DAS_events  ratio  chunks
+DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  3270227  3270227  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  2891779  2891779  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  1799275  1799275  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  1236732  1236732  1.000000  2/2
+DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  3358914  3358914  1.000000  2/2
+EGamma_Run2022C  12643681  12643681  1.000000  2/2
+EGamma_Run2022D  5041098  5041098  1.000000  1/1
+Muon_Run2022C  12571267  12571267  1.000000  2/2
+Muon_Run2022D  7731646  7731646  1.000000  1/1
+TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8  4868535  4868535  1.000000  2/2
+WW_TuneCP5_13p6TeV_pythia8  7795414  7795414  1.000000  2/2
+WZ_TuneCP5_13p6TeV_pythia8  4969274  4969274  1.000000  2/2
+ZZ_TuneCP5_13p6TeV_pythia8  1159850  1159850  1.000000  2/2
+18/18 done, 0 failed
+    2/  2 DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    2/  2 DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    2/  2 DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    2/  2 DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    2/  2 DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    2/  2 TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8
+    2/  2 WW_TuneCP5_13p6TeV_pythia8
+    2/  2 WZ_TuneCP5_13p6TeV_pythia8
+    2/  2 ZZ_TuneCP5_13p6TeV_pythia8
+DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  3270227  3270227  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  2891779  2891779  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  1799275  1799275  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  1236732  1236732  1.000000  2/2
+DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  3358914  3358914  1.000000  2/2
+TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8  4868535  4868535  1.000000  2/2
+WW_TuneCP5_13p6TeV_pythia8  7795414  7795414  1.000000  2/2
+WZ_TuneCP5_13p6TeV_pythia8  4969274  4969274  1.000000  2/2
+ZZ_TuneCP5_13p6TeV_pythia8  1159850  1159850  1.000000  2/2
+wrote hists_zbzc_run3_20f_v2jmejer/Summer22/event_check.txt
+dataset  processed_events  DAS_events  ratio  chunks
+DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  3270227  3270227  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  2891779  2891779  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  1799275  1799275  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  1236732  1236732  1.000000  2/2
+DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  3358914  3358914  1.000000  2/2
+TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8  4868535  4868535  1.000000  2/2
+WW_TuneCP5_13p6TeV_pythia8  7795414  7795414  1.000000  2/2
+WZ_TuneCP5_13p6TeV_pythia8  4969274  4969274  1.000000  2/2
+ZZ_TuneCP5_13p6TeV_pythia8  1159850  1159850  1.000000  2/2
+24/24 done, 0 failed
+    2/  2 DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    2/  2 DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    2/  2 DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    2/  2 DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    2/  2 DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    2/  2 EGamma_Run2022C
+    1/  1 EGamma_Run2022D
+    2/  2 Muon_Run2022C
+    1/  1 Muon_Run2022D
+    2/  2 TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8
+    2/  2 WW_TuneCP5_13p6TeV_pythia8
+    2/  2 WZ_TuneCP5_13p6TeV_pythia8
+    2/  2 ZZ_TuneCP5_13p6TeV_pythia8
+DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  3270227  3270227  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  2891779  2891779  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  1799275  1799275  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  1236732  1236732  1.000000  2/2
+DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  3358914  3358914  1.000000  2/2
+EGamma_Run2022C  12643681  12643681  1.000000  2/2
+EGamma_Run2022D  5041098  5041098  1.000000  1/1
+Muon_Run2022C  12571267  12571267  1.000000  2/2
+Muon_Run2022D  7731646  7731646  1.000000  1/1
+TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8  4868535  4868535  1.000000  2/2
+WW_TuneCP5_13p6TeV_pythia8  7795414  7795414  1.000000  2/2
+WZ_TuneCP5_13p6TeV_pythia8  4969274  4969274  1.000000  2/2
+ZZ_TuneCP5_13p6TeV_pythia8  1159850  1159850  1.000000  2/2
+wrote hists_zbzc_run3_20f_v2jmefull/Summer22/event_check.txt
+dataset  processed_events  DAS_events  ratio  chunks
+DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  3270227  3270227  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  2891779  2891779  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  1799275  1799275  1.000000  2/2
+DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  1236732  1236732  1.000000  2/2
+DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  3358914  3358914  1.000000  2/2
+EGamma_Run2022C  12643681  12643681  1.000000  2/2
+EGamma_Run2022D  5041098  5041098  1.000000  1/1
+Muon_Run2022C  12571267  12571267  1.000000  2/2
+Muon_Run2022D  7731646  7731646  1.000000  1/1
+TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8  4868535  4868535  1.000000  2/2
+WW_TuneCP5_13p6TeV_pythia8  7795414  7795414  1.000000  2/2
+WZ_TuneCP5_13p6TeV_pythia8  4969274  4969274  1.000000  2/2
+ZZ_TuneCP5_13p6TeV_pythia8  1159850  1159850  1.000000  2/2
+Summer22      EGamma_Run2022C        1389 LS     224.06 /pb  x1.0
+Summer22      EGamma_Run2022D         620 LS     165.43 /pb  x1.0
+Summer22      Muon_Run2022C          1861 LS     430.93 /pb  x1.0
+Summer22      Muon_Run2022D          1102 LS     310.88 /pb  x1.0
+Summer22      Zee 389.49 /pb   Zmm 741.81 /pb
+Summer22      EGamma_Run2022C        1389 LS     224.06 /pb  x1.0
+Summer22      EGamma_Run2022D         620 LS     165.43 /pb  x1.0
+Summer22      Muon_Run2022C          1861 LS     430.93 /pb  x1.0
+Summer22      Muon_Run2022D          1102 LS     310.88 /pb  x1.0
+Summer22      Zee 389.49 /pb   Zmm 741.81 /pb
+lumi base 389.48991225400005 741.810529245 full 389.48991225400005 741.810529245 EQUAL
+15:26:02 plots
+btagRobustParT_M rc=0
+btagRobustParT_L rc=0
+incl rc=0
+btagRobustParT_T rc=0
+ctagRobustParT_L rc=0
+ctagRobustParT_M rc=0
+ctagRobustParT_T rc=0
+15:33:47 postprocess done

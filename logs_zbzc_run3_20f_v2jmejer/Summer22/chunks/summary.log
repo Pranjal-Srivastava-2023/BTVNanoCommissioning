@@ -1,0 +1,22 @@
+2026-12-06 14:41:56 split metadata/Zb_Zc_ratio_run3_Summer22_20files_v2.json: 220 files of 13 datasets -> 24 chunks of <= 10 files in hists_zbzc_run3_20f_v2jmejer/Summer22/chunks
+2026-12-06 14:42:09 run: 18 chunks to do, 2 lanes, scaleout 6, timeout 3600s, 3 tries, workflow Zb_Zc_ratio_v2_jmejer
+2026-12-06 14:47:36 DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000 try 1 rc=0 OK 327s
+2026-12-06 14:48:04 DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c001 try 1 rc=0 OK 355s
+2026-12-06 14:51:09 DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000 try 1 rc=0 OK 213s
+2026-12-06 14:51:49 DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c001 try 1 rc=0 OK 224s
+2026-12-06 14:55:04 DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000 try 1 rc=0 OK 234s
+2026-12-06 14:56:18 DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c001 try 1 rc=0 OK 269s
+2026-12-06 14:59:22 DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000 try 1 rc=0 OK 258s
+2026-12-06 15:00:07 DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c001 try 1 rc=0 OK 228s
+2026-12-06 15:03:51 DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000 try 1 rc=0 OK 268s
+2026-12-06 15:03:56 DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c001 try 1 rc=0 OK 228s
+2026-12-06 15:09:08 TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8__c000 try 1 rc=0 OK 317s
+2026-12-06 15:11:20 TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8__c001 try 1 rc=0 OK 444s
+2026-12-06 15:12:43 WW_TuneCP5_13p6TeV_pythia8__c000 try 1 rc=0 OK 214s
+2026-12-06 15:16:19 WW_TuneCP5_13p6TeV_pythia8__c001 try 1 rc=0 OK 298s
+2026-12-06 15:17:09 WZ_TuneCP5_13p6TeV_pythia8__c000 try 1 rc=0 OK 266s
+2026-12-06 15:19:58 ZZ_TuneCP5_13p6TeV_pythia8__c000 try 1 rc=0 OK 168s
+2026-12-06 15:20:18 WZ_TuneCP5_13p6TeV_pythia8__c001 try 1 rc=0 OK 239s
+2026-12-06 15:22:33 ZZ_TuneCP5_13p6TeV_pythia8__c001 try 1 rc=0 OK 154s
+2026-12-06 15:22:33 run finished: 18 OK, 0 FAILED of 18
+2026-12-06 15:22:33 ALL DONE

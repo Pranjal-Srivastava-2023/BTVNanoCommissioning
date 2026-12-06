@@ -2,7 +2,42 @@
 
 Run 2 QCD_sf work is in `SESSION_NOTES.md`; this file is only the Run 3 ratio measurement.
 
-## RESUME HERE (2026-11-29, end of day): v2 DONE, results + kinematics decks pushed, PAUSED, nothing running
+## RESUME HERE (2026-12-06): JetMET forward-jet recipe test, 20 files/sample, condor
+
+STATUS 2026-12-06 ~16:00: DONE, nothing running. Reruns 14:42-15:22 all chunks OK, events == DAS, lumi 389.5/741.8 /pb
+(equal in base and full). Deck (194 p.): hists_zbzc_run3_20f_jmefwd/Summer22/slides_zbzc_jmefwd_Summer22.pdf
+(builder make_zbzc_jmefwd_slides_pdf.py, FINDINGS by hand; plots plot_zbzc_jmefwd_compare.py <region>: 3 stacks side by
+side per var and channel, red line = baseline data/MC). RESULTS (no tag, baseline -> rule 1 -> full recipe):
+  MET 50-100 data/MC (all cuts but MET): ee 0.69 -> 0.79 -> 0.97, mm 0.68 -> 0.81 -> 1.01; chi2 MET N-1 138->96->87,
+  271->147->99 (40 bins). Tagged: 0.64-0.86 -> 0.87-1.24 (btag T mm unchanged 0.86).
+  Price: all-cuts data/MC ee 0.969 -> 0.956 -> 0.940, mm 0.963 -> 0.948 -> 0.932 (MC MET lower -> more MC pass MET<50).
+  b/c ratio data/MC moves <= 2.5 % (L 1.00->0.99 ee, 1.02->1.03 mm; T 0.93->0.92, 0.91->0.94).
+  Unchanged: jet pT slope -4 %/100 GeV, pT(ll) slope, pt_balance shape (data ~10 % low at 0.9-1.3).
+  Leading any-eta jet 2.75-3.0 data/MC 0.31/0.34 -> 0.42/0.54: MC still ~2x more such jets above 50 GeV.
+Proposed (not started, ask user): full Summer22 run with the recipe as nominal; separate JES/JER study for the jet slope.
+
+Meeting question: "2022 MET issue is known; gone in NanoAODv15 / 2024?". Answer (research): NO for 2.5<|eta|<3:
+JetMET talk A. Benecke 4 Dec 2025 (src/BTVNanoCommissioning/20251204_JetMET_PerformanceRun3.pdf, slide 14)
+recommends for 2022, 2023 AND 2024: jets pT > 50 GeV in 2.5<|eta|<3 + JER only for gen-matched jets there; HF
+3-5 pT > 50 for 2022/23 (fixed 2024); only 2025 'much improved'. Nothing about NanoAODv15. cvmfs JER SFs
+2.5-3.0: Summer22 1.60-1.64, 22EE 1.53-1.87, 23BPix ~1.1, 2024 1.09-1.46 (peak 2.9-3.14).
+Test (user OK): three runs on the same 20 files/sample (metadata/Zb_Zc_ratio_run3_Summer22_20files_v2.json =
+first 20 MC files of the old 20-file runs with full_v2 reroutes, data Muon 12+8, EGamma 15+5, no SingleMuon):
+  zbzc_run3_20f_v2base    Zb_Zc_ratio_full_v2     (DONE 14:19, events == DAS, lumi 389.5 / 741.8 /pb)
+  zbzc_run3_20f_v2jmejer  Zb_Zc_ratio_v2_jmejer   (jme_fwd="jer": JER only gen-matched, 2.5<=|eta|<3, jets+MET; MC only,
+                                                   postprocess links base data)
+  zbzc_run3_20f_v2jmefull Zb_Zc_ratio_v2_jmefull  (jme_fwd="full": + jets pT<50 in 2.5<=|eta|<5 removed from Jet and
+                                                   entirely from the type-1 MET, data+MC)
+BUG found + fixed (7a7b6c5): first jer/full condor runs (code 5acd0c9) swapped corr.get_JER/calc_T1_MET per call;
+dask/lpc workers run 3 threads -> swaps nested, full recipe removed jets twice (data MET>50 7 -> 24 %). Outputs kept
+as *_racebug (NOT valid). Now thread-local dispatch; test 18 tasks seq vs 3 threads identical (old: 8 mismatches).
+NOTE: common_shifts_nojer / _jermatched / _metvar still swap per call -> only safe in local iterative runs.
+Reruns launched 14:42 (jer 2 lanes, full 3 lanes). After: postprocess_zbzc_jmefwd.sh (merge, DAS check, lumi,
+plot_zbzc_jmefwd_compare.py for 7 regions -> hists_zbzc_run3_20f_jmefwd/Summer22/plots_<reg>/<var>_<ch>.png +
+numbers_<reg>.json); then CHECK MET direction (local test: recipe LOWERS MC MET; data unchanged by rule 1), write
+FINDINGS in make_zbzc_jmefwd_slides_pdf.py, build deck slides_zbzc_jmefwd_Summer22.pdf, commit + push with plots.
+
+## (earlier) RESUME HERE (2026-11-29, end of day): v2 DONE, results + kinematics decks pushed, PAUSED, nothing running
 
 User said 'we will continue from here later' (2026-11-29). No new runs unless asked. State at pause:
 - Results deck: hists_zbzc_run3_full_v2/Summer22/slides_zbzc_full_v2_Summer22.pdf (27 p., a0af9df).
