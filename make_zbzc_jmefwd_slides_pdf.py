@@ -210,7 +210,7 @@ y = bullets(fig, 110, y, 1700, "Plots", [
     "(right). Same y range in the three columns.",
     "Stack: DY split by the hadron flavour of the leading jet (DY + b, DY + c, DY + light), tt̄ (2ℓ2ν), dibosons (WW, WZ, "
     "ZZ). Black points: data. Hatched: MC statistical uncertainty. MC normalised to the luminosity, not to data.",
-    "Lower panel: data/MC. In the middle and right columns the red line is the baseline data/MC, to see the change.",
+    "Lower panel: data/MC. In the middle and right columns the grey dashed line is the baseline data/MC (the black points of the left plot), drawn again so the change is visible. It is not a fit.",
     "Statistics box: data and MC yields, data/MC, mean, RMS, χ²/ndf of data vs MC; slope of data/MC for pT distributions.",
     "Line under the title: the same numbers for the three runs, baseline → rule 1 → full recipe.",
 ], size=22)
@@ -279,6 +279,47 @@ if FINDINGS:
     for t, b, style in FINDINGS:
         y = note(fig, y, t, b, style, size=21) + 12
     deck.save(fig)
+
+
+# ------------------------------------------------------------------ what else changes (shape_zbzc_jmefwd.py)
+SC = json.load(open(f"{RD}/shape_check.json"))
+SR = SC["results"]
+fig = page()
+y = heading(fig, "Does the full recipe change anything besides the MET?",
+            "Shape check: MC scaled to the data total (the 3 % normalisation change taken out), bins with ≥ 10 MC events; "
+            "30 distributions × 7 regions × 2 channels = 420 comparisons, baseline vs full recipe.") + 6
+rows = []
+for v, lab in (("z_pt", "pT(ℓℓ)"), ("lep0_pt", "leading-lepton pT"), ("lep1_pt", "second-lepton pT"),
+               ("jet_pt", "leading-jet pT"), ("jet1_pt", "second-jet pT")):
+    row = [lab]
+    for ch in CHS:
+        b, f = SR[f"{v}|incl|{ch}"]["base"], SR[f"{v}|incl|{ch}"]["full"]
+        row.append(f"{b['slope'][0]:+.1f} ± {b['slope'][1]:.1f} → {f['slope'][0]:+.1f}")
+        row.append(f"{b['chi2']:.0f} → {f['chi2']:.0f} / {b['ndf']}")
+    rows.append(row)
+text(fig, 110, y, "No tag: slope of data/MC (% per 100 GeV) and shape χ²/ndf, baseline → full recipe", 21, ACCENT, "bold")
+y = table(fig, 110, y + 40, [("distribution", 360, "left"), ("slope Z→ee", 300, "right"), ("shape χ² Z→ee", 250, "right"),
+                             ("slope Z→μμ", 300, "right"), ("shape χ² Z→μμ", 250, "right")], rows, 19) + 14
+NB = {"npv": ["< 15", "15–25", "25–35", "35–45", "≥ 45"], "n_jet": ["0", "1", "2", "3", "≥ 4"]}
+rows = []
+for v, lab in (("npv", "vertices"), ("n_jet", "jets")):
+    for ch in CHS:
+        r = SR[f"{v}|incl|{ch}"]
+        rows.append([f"{lab}, {CHS[ch]}", " ".join(f"{x:.2f}" for x in r["base"]["groups"]),
+                     " ".join(f"{x:.2f}" for x in r["full"]["groups"])])
+text(fig, 110, y, "Shape of data/MC versus pileup and number of jets (bins: vertices < 15, 15–25, 25–35, 35–45, ≥ 45; "
+     "jets 0, 1, 2, 3, ≥ 4)", 21, ACCENT, "bold")
+y = table(fig, 110, y + 40, [("", 300, "left"), ("v2 baseline", 520, "right"), ("JME full recipe", 520, "right")], rows, 19) + 16
+nw = sum(1 for fl in SC["flags"] if fl[5] == "worse")
+nb = len(SC["flags"]) - nw
+y = note(fig, y, f"{len(SC['flags'])} of 420 shapes change by more than 2σ: {nb} better (all of them MET), {nw} worse",
+         "Worse: vertices (Z→ee, χ² 72 → 93 / 41) and the number of jets (Z→μμ, 74 → 83 / 5), both small; the CvB score "
+         "(Z→μμ, 149 → 169 / 49) without a pattern. pT(ℓℓ), the lepton and jet η/φ and m(ℓℓ) do not change.", INFO, size=20) + 10
+note(fig, y, "New: a mild pileup dependence",
+     "Z→μμ data/MC goes from 1.12 to 1.15 at < 15 vertices and from 0.99 to 0.94 at ≥ 45: removing the fake forward "
+     "pileup jets lowers the MC MET most at high pileup, so more high-pileup MC events pass MET < 50 GeV. Z→ee already "
+     "had a strong slope (1.31 → 0.70) before. To be checked with full statistics.", OPEN, size=20)
+deck.save(fig)
 
 
 # ------------------------------------------------------------------ plot pages

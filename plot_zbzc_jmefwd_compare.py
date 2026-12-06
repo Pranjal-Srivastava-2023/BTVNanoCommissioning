@@ -11,7 +11,7 @@ JetMET, 4 Dec 2025, slide 14; src/BTVNanoCommissioning/20251204_JetMET_Performan
 
 Every figure: one channel, three columns (one per run), each the standard stack of plot_zbzc_run3.py (DY + b / c /
 light by leading-jet hadron flavour, tt (2L2Nu), VV with its samples named, data, MC stat. band, statistics box) with
-the data/MC panel; in columns 2 and 3 the baseline data/MC is drawn as a grey line for comparison. Same y range in
+the data/MC panel; in columns 2 and 3 the baseline data/MC is drawn as a grey dashed line for comparison. Same y range in
 the three columns.
 
 Usage:  python plot_zbzc_jmefwd_compare.py <region>     (incl, btagRobustParT_L, ..., ctagRobustParT_T)
@@ -254,9 +254,9 @@ for name, hname, extra, zoom in PLOTS:
             rax.stairs(1 + rel, edges, baseline=1 - rel, fill=True, hatch="////", facecolor="none",
                        edgecolor="#555555", lw=0)
             if base_ratio is not None:
-                rax.stairs(np.nan_to_num(base_ratio, nan=0), edges, color="#d62728", lw=2, ls="-",
-                           label="baseline data/MC")
-                rax.legend(fontsize=11, loc="lower left", frameon=False)
+                rax.stairs(np.nan_to_num(base_ratio, nan=0), edges, color="#666666", lw=2.2, ls="--",
+                           label="baseline data/MC (left plot), for comparison")
+                rax.legend(fontsize=14, loc="lower left", frameon=True, framealpha=0.85)
             hep.histplot(ratio, edges, ax=rax, histtype="errorbar", color="black", yerr=rerr)
             if i == 0:
                 base_ratio = ratio
