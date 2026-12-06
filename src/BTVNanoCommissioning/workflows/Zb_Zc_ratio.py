@@ -111,6 +111,7 @@ slide 14; src/BTVNanoCommissioning/20251204_JetMET_PerformanceRun3.pdf):
 """
 
 import json
+import threading
 import os
 
 import numpy as np
@@ -302,6 +303,38 @@ ZPT_WEIGHTS = os.path.join(
 ZPT_WEIGHTS_ZJET = os.path.join(
     os.path.dirname(__file__), "..", "data", "ZbZc", "zpt_weights_run3_zjet.json"
 )
+
+
+# jme_fwd (2026-12-06): thread-safe replacement of correction.get_JER / calc_T1_MET. The module functions
+# are replaced ONCE by dispatchers that call the original unless the current thread has set a wrapper
+# (_JME_TL.get_JER / _JME_TL.calc_T1_MET, called as wrapper(original, *args)). Threads without a wrapper
+# (every other workflow) get exactly the original function.
+_JME_TL = threading.local()
+
+
+def _jme_dispatch_install():
+    import BTVNanoCommissioning.utils.correction as corr
+
+    if getattr(corr, "_zbzc_jme_dispatch", False):
+        return
+    with _JME_LOCK:
+        if getattr(corr, "_zbzc_jme_dispatch", False):
+            return
+        orig_jer, orig_t1 = corr.get_JER, corr.calc_T1_MET
+
+        def get_jer(*a, **k):
+            w = getattr(_JME_TL, "get_JER", None)
+            return w(orig_jer, *a, **k) if w else orig_jer(*a, **k)
+
+        def calc_t1(*a, **k):
+            w = getattr(_JME_TL, "calc_T1_MET", None)
+            return w(orig_t1, *a, **k) if w else orig_t1(*a, **k)
+
+        corr.get_JER, corr.calc_T1_MET = get_jer, calc_t1
+        corr._zbzc_jme_dispatch = True
+
+
+_JME_LOCK = threading.Lock()
 
 
 class NanoProcessor(processor.ProcessorABC):
@@ -1632,19 +1665,19 @@ class NanoProcessor(processor.ProcessorABC):
 
     def common_shifts_jmefwd(self, events, isRealData):
         """common_shifts with the JetMET forward-jet mitigations (jme_fwd = "jer" / "full").
-        correction.get_JER (MC) and correction.calc_T1_MET are swapped only for this call.
-        get_JER is called once for the analysis jets and once for the type-1 jets (Jet +
-        CorrT1METJet; CorrT1METJet have Genpt = -1, so they are never smeared in 2.5-3.0).
-        Counters (jets touched) in self._jmefwd_stats for the 1-file test."""
-        import BTVNanoCommissioning.utils.correction as corr
-
-        get_jer, calc_t1 = corr.get_JER, corr.calc_T1_MET
+        correction.get_JER (MC) and correction.calc_T1_MET are replaced through the THREAD-LOCAL
+        dispatch of _jme_dispatch (not by swapping the module functions per call: dask/lpc workers
+        run 3 threads, and per-call swapping nested across threads, removing jets twice; found
+        2026-12-06 in the first condor run). get_JER is called once for the analysis jets and once for
+        the type-1 jets (Jet + CorrT1METJet; CorrT1METJet have Genpt = -1, so they are never smeared in
+        2.5-3.0). Counters (jets touched) in self._jmefwd_stats for the tests."""
+        _jme_dispatch_install()
         lo, hi = self.JME_JER_MATCHED_ETA
         plo, phi_ = self.JME_PT50_ETA
         st = self._jmefwd_stats = {"jer_calls": 0, "jer_jets": 0, "jer_off": 0,
                                    "t1_calls": 0, "t1_jets": 0, "t1_removed": 0}
 
-        def get_jer_jme(correct_map, jername, j, *a, **k):
+        def get_jer_jme(get_jer, correct_map, jername, j, *a, **k):
             f = get_jer(correct_map, jername, j, *a, **k)
             aeta = abs(j.eta)
             off = (aeta >= lo) & (aeta < hi) & (j.Genpt <= 0)
@@ -1653,7 +1686,7 @@ class NanoProcessor(processor.ProcessorABC):
             st["jer_off"] += int(ak.sum(off))
             return ak.where(off, ak.ones_like(f), f)
 
-        def calc_t1_jme(met_raw, met_nano, shifted_jets, campaign, *a, **k):
+        def calc_t1_jme(calc_t1, met_raw, met_nano, shifted_jets, campaign, *a, **k):
             st["t1_calls"] += 1
             if self.jme_fwd != "full":
                 return calc_t1(met_raw, met_nano, shifted_jets, campaign, *a, **k)
@@ -1672,13 +1705,15 @@ class NanoProcessor(processor.ProcessorABC):
                                   "pt_noMu_fullcorr")
             return calc_t1(raw2, met_nano, jets2, campaign, *a, **k)
 
-        if not isRealData:
-            corr.get_JER = get_jer_jme
-        corr.calc_T1_MET = calc_t1_jme
+        if getattr(_JME_TL, "active", False):
+            raise RuntimeError("jme_fwd: dispatch already active in this thread")
+        _JME_TL.active = True
+        _JME_TL.get_JER = None if isRealData else get_jer_jme
+        _JME_TL.calc_T1_MET = calc_t1_jme
         try:
             vetoed_events, shifts = common_shifts(self, events)
         finally:
-            corr.get_JER, corr.calc_T1_MET = get_jer, calc_t1
+            _JME_TL.active, _JME_TL.get_JER, _JME_TL.calc_T1_MET = False, None, None
         if self.jme_fwd == "full":
             for col, _ in shifts:
                 j = col["Jet"]
