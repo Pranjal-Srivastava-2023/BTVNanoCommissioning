@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from coffea.util import load
 
-RUNS = {"v1": "hists_zbzc_run3_full/Summer22", "v2": os.environ.get("ZBZC_V2_DIR", "hists_zbzc_run3_full_v2/Summer22")}
+RUNS = {"v1": os.environ.get("ZBZC_V1_DIR", "hists_zbzc_run3_full/Summer22"), "v2": os.environ.get("ZBZC_V2_DIR", "hists_zbzc_run3_full_v2/Summer22")}
 OD = os.environ.get("ZBZC_CMP_OUT", f"{RUNS['v2']}/compare_v1")
 os.makedirs(OD, exist_ok=True)
 XS = json.load(open("metadata/Zb_Zc_ratio_xsections_run3.json"))

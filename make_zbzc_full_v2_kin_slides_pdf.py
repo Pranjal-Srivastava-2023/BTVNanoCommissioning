@@ -15,7 +15,9 @@ import argparse
 import json
 import os
 
-RD = "hists_zbzc_run3_full_v2/Summer22"
+# ZBZC_KIN_JME=1 (2026-12-06): the same deck for the full run with the JetMET forward-jet recipe (zbzc_run3_full_v2jme)
+JME = os.environ.get("ZBZC_KIN_JME") == "1"
+RD = "hists_zbzc_run3_full_v2jme/Summer22" if JME else "hists_zbzc_run3_full_v2/Summer22"
 os.environ["ZBZC_DECK_DIR"] = RD
 
 import zbzc_slides_common as common  # noqa: E402
@@ -25,8 +27,9 @@ from zbzc_slides_common import (ACCENT, BODY, CHS, DARK, GOOD, INFO, OPEN, Deck,
 parser = argparse.ArgumentParser()
 parser.add_argument("--date", default="30 November 2026")
 args = parser.parse_args()
-common.SETUP = dict(mu_pt=26, mu_eta=2.4, zpt=True, tau=False, met_xy=True, full=True, v2=True)
-OUT = f"{RD}/slides_zbzc_full_v2_kinematics_Summer22.pdf"
+common.SETUP = dict(mu_pt=26, mu_eta=2.4, zpt=True, tau=False, met_xy=True, full=True, v2=True,
+                    **({"jer": "jmefwd_nominal"} if JME else {}))
+OUT = f"{RD}/slides_zbzc_full_v2{'jme' if JME else ''}_kinematics_Summer22.pdf"
 LUMI = json.load(open(f"{RD}/lumi.json"))
 CMP = json.load(open(f"{RD}/compare_v1/compare_v1.json"))["v2"]
 SY = json.load(open(f"{RD}/syst/syst.json"))
@@ -106,7 +109,8 @@ VARS = [
     ("met_pt", "Missing transverse momentum (type-1 PUPPI MET, XY corrected), after the MET cut", "The selection requires "
      "MET < 50 GeV, so the plot stops there."),
     ("met_pt_nm1", "MET without the MET cut, up to 200 GeV", "All other cuts applied, so the region removed by MET < 50 GeV is "
-     "visible. tt̄ dominates at high MET. MC is above data at 50–100 GeV: the known JER effect of the MET study."),
+     "visible. tt̄ dominates at high MET." + (" With the JetMET forward-jet recipe; run v2 had MC above data at 50–100 GeV "
+     "(data/MC about 0.69)." if JME else " MC is above data at 50–100 GeV: the known JER effect of the MET study.")),
     ("met_pt_nm1_zoom", "MET without the MET cut, zoom on 0–100 GeV", Z(0, 100)),
     ("npv", "Number of good primary vertices", "After the pileup weights (2022 C–D golden profile). All data files are used, so "
      "data and MC have the same run range."),
@@ -144,17 +148,22 @@ for reg in REGS:
 N_SEC = 1 + len(VARS) + len(SCORES) + 1 + len(SYSV)
 N_INTRO = 6
 START = {reg: N_INTRO + 1 + i * N_SEC for i, reg in enumerate(REGS)}
-deck = Deck(OUT, "Summer22 (2022 C–D), 13.6 TeV · Z→ℓℓ + jet · full statistics, run v2 · all kinematic distributions")
+deck = Deck(OUT, "Summer22 (2022 C–D), 13.6 TeV · Z→ℓℓ + jet · full statistics, run v2" + (" + JME forward-jet recipe"
+            if JME else "") + " · all kinematic distributions")
 
 # ------------------------------------------------------------------ cover
 fig = page(DARK)
-text(fig, 110, 250, "Z + jet in 2022 C–D, full data set (run v2): all kinematic distributions", 60, "white", "bold",
-     width=1700, ls=1.15)
-text(fig, 110, 500, "Every data/MC distribution of the second full run, without a tag requirement and for the RobustParT "
-     "b-tag and c-tag at Loose, Medium and Tight. New DY Z pT weights, SingleMuon 2022C included.", 30, "#C9D3E3",
-     width=1650)
+text(fig, 110, 250, "Z + jet in 2022 C–D, full data set (run v2" + (" + JetMET forward-jet recipe" if JME else "")
+     + "): all kinematic distributions", 60, "white", "bold", width=1700, ls=1.15)
+text(fig, 110, 500, ("Every data/MC distribution of run v2 with the JetMET forward-jet recipe (JER only for gen-matched jets "
+                     "at 2.5 < |η| < 3, no jets below 50 GeV at 2.5 < |η| < 5, in the jets and the MET), without a tag "
+                     "requirement and for the RobustParT b-tag and c-tag at Loose, Medium and Tight." if JME else
+                     "Every data/MC distribution of the second full run, without a tag requirement and for the RobustParT "
+                     "b-tag and c-tag at Loose, Medium and Tight. New DY Z pT weights, SingleMuon 2022C included."),
+     30, "#C9D3E3", width=1650)
 text(fig, 110, 740, f"Z→ee {LUMI['Zee'] / 1000:.2f} fb⁻¹, Z→μμ {LUMI['Zmm'] / 1000:.2f} fb⁻¹. Companion of the results deck "
-     "slides_zbzc_full_v2_Summer22.pdf.", 27, "white", "bold", width=1650)
+     + ("slides_zbzc_full_v2jme_Summer22.pdf (comparison with run v2)." if JME else "slides_zbzc_full_v2_Summer22.pdf."),
+     27, "white", "bold", width=1650)
 text(fig, 110, 880, args.date, 26, "#C9D3E3")
 deck.save(fig, foot=False)
 
@@ -262,23 +271,42 @@ for reg in REGS:
                   "Last bin includes the overflow.")
 
 # ------------------------------------------------------------------ summary
-fig = page()
-y = heading(fig, "Summary of what the distributions show") + 10
-e0, m0 = CMP["Zee"]["incl"], CMP["Zmm"]["incl"]
-y = note(fig, y, "pT(ℓℓ) is flat with the new Z pT weights; the leading-jet pT falls",
-         f"No tag: pT(ℓℓ) slope {e0['slope_zpt'][0]:+.1f} (ee) / {m0['slope_zpt'][0]:+.1f} (μμ) % per 100 GeV, jet pT "
-         f"{e0['slope_jetpt'][0]:+.1f} / {m0['slope_jetpt'][0]:+.1f}. The pT(jet)/pT(ℓℓ) balance shows why: the data have "
-         "more events with a jet much softer than the Z (already in the first full run).", OPEN, size=21) + 14
-y = note(fig, y, "Normalisation: data/MC 0.97 (ee) / 0.96 (μμ) without a tag, 0.96–1.02 in the tagged regions",
-         "Inside the SF uncertainty everywhere except the μμ no-tag region (±2%); luminosity and cross sections are not yet in "
-         "the uncertainties. Shapes: see the χ²/ndf in the statistics box of each plot.", INFO, size=21) + 14
-y = note(fig, y, "Known: MC above data at MET 50–100 GeV (all cuts except MET), in every region",
-         "data/MC at MET 50–100 GeV, ee / μμ: no tag 0.69 / 0.67; b-tag L 0.76 / 0.74, M 0.85 / 0.83, T 0.90 / 0.89; c-tag L "
-         "0.69 / 0.66, M 0.72 / 0.69, T 0.81 / 0.76. The JER effect of the MET study; smaller where tt̄ (real MET) is a larger "
-         "part of the MC.", INFO, size=21) + 14
-note(fig, y, "Tighter tags: purer, fewer events, larger SF bands",
-     "b-tag Tight is 84% DY + b, c-tag Tight 53% DY + c. The SF uncertainty of the MC yield is ±3–5% in the b-tag regions "
-     "and about ±8–11% at c-tag Tight. Results and open points: slides_zbzc_full_v2_Summer22.pdf.", INFO, size=21)
-deck.save(fig)
+if JME:
+    NB = {reg: json.load(open(f"{RD}/jmefwd_vs_v2/numbers_{reg}.json")) for reg in REGS}
+    fig = page()
+    y = heading(fig, "Summary of the numbers in this deck",
+                "All cuts unless stated. Z→ee / Z→μμ. The comparison with run v2 is in slides_zbzc_full_v2jme_Summer22.pdf.") + 6
+    rows = []
+    for reg in REGS:
+        e, m = CMP["Zee"][reg], CMP["Zmm"][reg]
+        rows.append([rname(reg), f"{e['r']:.3f} / {m['r']:.3f}",
+                     " / ".join(f"{NB[reg]['met_pt_nm1'][ch]['full']['metbins']['50-100'][0]:.2f}" for ch in CHS),
+                     f"{100 * e['frac']['b']:.0f} / {100 * e['frac']['c']:.0f} %",
+                     f"{e['slope_zpt'][0]:+.1f} / {m['slope_zpt'][0]:+.1f}",
+                     f"{e['slope_jetpt'][0]:+.1f} / {m['slope_jetpt'][0]:+.1f}"])
+    table(fig, 110, y, [("region", 330, "left"), ("data/MC", 230, "right"), ("MET 50–100 (no MET cut)", 330, "right"),
+                        ("DY+b / DY+c (ee)", 260, "right"), ("slope pT(ℓℓ)", 250, "right"), ("slope jet pT", 250, "right")],
+          rows, 20)
+    deck.save(fig)
+else:
+    fig = page()
+    y = heading(fig, "Summary of what the distributions show") + 10
+    e0, m0 = CMP["Zee"]["incl"], CMP["Zmm"]["incl"]
+    y = note(fig, y, "pT(ℓℓ) is flat with the new Z pT weights; the leading-jet pT falls",
+             f"No tag: pT(ℓℓ) slope {e0['slope_zpt'][0]:+.1f} (ee) / {m0['slope_zpt'][0]:+.1f} (μμ) % per 100 GeV, jet pT "
+             f"{e0['slope_jetpt'][0]:+.1f} / {m0['slope_jetpt'][0]:+.1f}. The pT(jet)/pT(ℓℓ) balance shows why: the data have "
+             "more events with a jet much softer than the Z (already in the first full run).", OPEN, size=21) + 14
+    y = note(fig, y, "Normalisation: data/MC 0.97 (ee) / 0.96 (μμ) without a tag, 0.96–1.02 in the tagged regions",
+             "Inside the SF uncertainty everywhere except the μμ no-tag region (±2%); luminosity and cross sections are not yet in "
+             "the uncertainties. Shapes: see the χ²/ndf in the statistics box of each plot.", INFO, size=21) + 14
+    y = note(fig, y, "Known: MC above data at MET 50–100 GeV (all cuts except MET), in every region",
+             "data/MC at MET 50–100 GeV, ee / μμ: no tag 0.69 / 0.67; b-tag L 0.76 / 0.74, M 0.85 / 0.83, T 0.90 / 0.89; c-tag L "
+             "0.69 / 0.66, M 0.72 / 0.69, T 0.81 / 0.76. The JER effect of the MET study; smaller where tt̄ (real MET) is a larger "
+             "part of the MC.", INFO, size=21) + 14
+    note(fig, y, "Tighter tags: purer, fewer events, larger SF bands",
+         "b-tag Tight is 84% DY + b, c-tag Tight 53% DY + c. The SF uncertainty of the MC yield is ±3–5% in the b-tag regions "
+         "and about ±8–11% at c-tag Tight. Results and open points: slides_zbzc_full_v2_Summer22.pdf.", INFO, size=21)
+    deck.save(fig)
+
 deck.close()
 print(OUT)

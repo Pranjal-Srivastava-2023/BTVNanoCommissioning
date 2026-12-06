@@ -493,7 +493,11 @@ def setup_slides(deck):
                                           ". Three runs: (1) v2 baseline, all jets smeared; (2) JME rule 1: jets in "
                                           "2.5 ≤ |η| < 3 smeared only if gen-matched (jets and MET); (3) JME full recipe: "
                                           "(2) + jets with pT < 50 GeV in 2.5 ≤ |η| < 5 removed from the jets and the MET."
-                                          if SETUP.get("jer") == "jmefwd" else "."),
+                                          if SETUP.get("jer") == "jmefwd" else
+                                          ", with the JetMET forward-jet recipe for 2022: in 2.5 ≤ |η| < 3 only gen-matched "
+                                          "jets are smeared, and jets with pT < 50 GeV in 2.5 ≤ |η| < 5 are removed from "
+                                          "the jets and from the type-1 MET (data and MC)."
+                                          if SETUP.get("jer") == "jmefwd_nominal" else "."),
         "Type-1 PUPPI MET recomputed with the corrected jets.",
     ] + ([
         "PUPPI MET XY correction (JME met_xyCorrections_2022, epoch 2022, data and MC versions): removes the "

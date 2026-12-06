@@ -2,7 +2,20 @@
 
 Run 2 QCD_sf work is in `SESSION_NOTES.md`; this file is only the Run 3 ratio measurement.
 
-## RESUME HERE (2026-12-06): JetMET forward-jet recipe test, 20 files/sample, condor
+## RESUME HERE (2026-12-06 evening): FULL Summer22 run with the JME recipe RUNNING
+
+User OK ("do it", 2026-12-06): (1) 20-file deck finished (shape-check page, grey dashed baseline line; 8f6fe47);
+(2) full run zbzc_run3_full_v2jme = workflow Zb_Zc_ratio_v2_jmefull (code 7a7b6c5, thread-safe) on
+metadata/Zb_Zc_ratio_run3_Summer22_full_v2.json, 100 chunks, launched 16:43 cmslpc356 (3 lanes, scaleout 12,
+timeout 7200); expected end ~20:30. Reference = run v2 (zbzc_run3_full_v2, same files, no recipe).
+After ALL DONE: (zbb-btv env) ./postprocess_zbzc_full_v2jme.sh (merge + DAS check, lumi == v2, standard plots 7 regions,
+syst, compare_zbzc_full_v2.py with ZBZC_V1_DIR=v2 -> compare_v1/ (v1 = run v2, v2 = this run), two-column comparison
+plots + shape check -> hists_zbzc_run3_full_v2jme/Summer22/jmefwd_vs_v2/); then write FINDINGS in
+make_zbzc_full_v2jme_slides_pdf.py and build it (results + side by side, ~205 p.), and the kinematics deck
+ZBZC_KIN_JME=1 PYTHONPATH=$PWD python make_zbzc_full_v2_kin_slides_pdf.py; commit + push with plots; give PDF paths.
+Then next (ask user): JES/JER variation runs for the jet pT slope; other campaigns (22EE first).
+
+## (earlier) RESUME HERE (2026-12-06): JetMET forward-jet recipe test, 20 files/sample, condor
 
 STATUS 2026-12-06 ~16:00: DONE, nothing running. Reruns 14:42-15:22 all chunks OK, events == DAS, lumi 389.5/741.8 /pb
 (equal in base and full). Deck (194 p.): hists_zbzc_run3_20f_jmefwd/Summer22/slides_zbzc_jmefwd_Summer22.pdf

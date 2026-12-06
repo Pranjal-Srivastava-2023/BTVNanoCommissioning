@@ -37,6 +37,13 @@ RUNS = [("base", "zbzc_run3_20f_v2base", "v2 baseline (JER for all jets)"),
         ("jer", "zbzc_run3_20f_v2jmejer", "JME rule 1: JER only for gen-matched jets, 2.5<|η|<3"),
         ("full", "zbzc_run3_20f_v2jmefull", "JME full recipe: rule 1 + jets pT<50 GeV in 2.5<|η|<5 removed")]
 SHORT = {"base": "v2 baseline", "jer": "JME rule 1 (JER gen-matched only)", "full": "JME full recipe (+ pT > 50 GeV fwd)"}
+# JMEFWD_RUNS="key:run:title;key:run:title" (2026-12-06, full run: v2 vs v2 + JME recipe, two columns); the first run
+# is the reference (stack order, dashed data/MC line); keys must include "base"
+if os.environ.get("JMEFWD_RUNS"):
+    RUNS = [tuple(x.split(":", 2)) + (x.split(":", 2)[2],) for x in os.environ["JMEFWD_RUNS"].split(";")]
+    RUNS = [(k, r, t) for k, r, t, _ in RUNS]
+    SHORT = {k: t for k, _, t in RUNS}
+NCOL = len(RUNS)
 OUTD = os.environ.get("JMEFWD_OUT", f"hists_zbzc_run3_20f_jmefwd/{CAMP}")
 PLOTD = f"{OUTD}/plots_{TAG}"
 os.makedirs(PLOTD, exist_ok=True)
@@ -202,7 +209,7 @@ for name, hname, extra, zoom in PLOTS:
         comps = {k: components(k, hname, extra, ch) for k, _, _ in RUNS}
         mc = [k for k in list(BKG) + HADRON["dy"] if k in comps["base"]]
         mc = sorted(mc, key=lambda k: comps["base"][k].values().sum())
-        fig, axes = plt.subplots(2, 3, figsize=(27, 10), sharex="col",
+        fig, axes = plt.subplots(2, NCOL, figsize=(9 * NCOL, 10), sharex="col",
                                  gridspec_kw={"height_ratios": [3, 1], "hspace": 0.05})
         drawn, top_all = [], 1.0
         for i, (key, _, title) in enumerate(RUNS):
@@ -238,7 +245,7 @@ for name, hname, extra, zoom in PLOTS:
             ax.text(0.03, 0.87, stat_text(s), transform=ax.transAxes, va="top", ha="left", fontsize=11,
                     family="DejaVu Sans Mono",
                     bbox=dict(boxstyle="round", facecolor="white", edgecolor="#888888", alpha=0.9), zorder=5)
-            if i == 2:
+            if i == NCOL - 1:
                 order = ["Data", "MC stat. unc."] + [BKG[k][0] for k in ("VV", "tt")] + \
                         [HADRON["label"][k] for k in HADRON["dy"][::-1]]
                 hdl, lab = ax.get_legend_handles_labels()
@@ -270,11 +277,11 @@ for name, hname, extra, zoom in PLOTS:
             rax.set_xlabel(label, fontsize=18)
             hep.cms.label("Preliminary", data=True, lumi=round(LUMI[key][ch] / 1000, 3), com=13.6, ax=ax,
                           fontsize=14)
-        fig.subplots_adjust(left=0.05, right=0.99, top=0.875, bottom=0.11, wspace=0.17)
+        fig.subplots_adjust(left=0.05 if NCOL == 3 else 0.07, right=0.99, top=0.875, bottom=0.11, wspace=0.17)
         for i, (key, _, _) in enumerate(RUNS):
             bb = axes[0][i].get_position()
             fig.text((bb.x0 + bb.x1) / 2, 0.965, SHORT[key], ha="center", va="center", fontsize=20,
-                     fontweight="bold", color=["#333333", "#1f5fa8", "#b5420e"][i])
+                     fontweight="bold", color=["#333333", "#1f5fa8", "#b5420e"][i if NCOL == 3 else 2 * i])
         fig.savefig(f"{PLOTD}/{name}_{ch}.png", dpi=72)
         plt.close(fig)
     print(name, flush=True)

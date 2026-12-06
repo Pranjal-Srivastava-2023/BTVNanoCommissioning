@@ -11,13 +11,17 @@ Output: hists_zbzc_run3_20f_jmefwd/Summer22/shape_check.{json,txt}
 """
 import glob
 import json
+import os
 
 import numpy as np
 from coffea.util import load
 
-OUTD = "hists_zbzc_run3_20f_jmefwd/Summer22"
+OUTD = os.environ.get("JMEFWD_OUT", "hists_zbzc_run3_20f_jmefwd/Summer22")
 XS = json.load(open("metadata/Zb_Zc_ratio_xsections_run3.json"))
 RUNS = {"base": "zbzc_run3_20f_v2base", "jer": "zbzc_run3_20f_v2jmejer", "full": "zbzc_run3_20f_v2jmefull"}
+# JMEFWD_RUNS="base:<run>;full:<run>" (full Summer22 run: v2 vs v2 + JME recipe)
+if os.environ.get("JMEFWD_RUNS"):
+    RUNS = dict(x.split(":")[:2] for x in os.environ["JMEFWD_RUNS"].split(";"))
 VARS = ["z_mass", "z_pt", "z_eta", "lep0_pt", "lep0_eta", "lep0_phi", "lep1_pt", "lep1_eta", "lep1_phi", "dR_ll",
         "dphi_ll", "n_jet", "jet_pt", "jet_eta", "jet_phi", "jet1_pt", "jet1_eta", "dR_jj", "dphi_jj", "m_jj", "dphi_zj",
         "dR_zj", "dR_lj_min", "pt_balance", "met_pt", "met_pt_nm1", "npv", "jet_RobustParTB", "jet_RobustParTCvL",
