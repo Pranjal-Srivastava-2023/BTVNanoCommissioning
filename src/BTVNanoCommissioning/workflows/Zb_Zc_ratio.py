@@ -97,6 +97,17 @@ syst_sf=True (workflow "Zb_Zc_ratio_full", 2026-11-29): MC SF up/down variations
 (SYST_NAMES: pileup, lepton ID/iso/reco, trigger, Z pT weight, b/c/light tag SFs),
 weight-only, on the sys_* histograms (jet pT / eta, Z pT, leading-lepton pT, MET)
 with the axes channel x flav x tag x syst. No JES/JER shape variations.
+
+jme_fwd (workflows "Zb_Zc_ratio_v2_jmejer" / "Zb_Zc_ratio_v2_jmefull", 2026-12-06): the JetMET
+forward-jet mitigations for 2022-2024 (A. Benecke, JetMET performance in Run 3, 4 Dec 2025,
+slide 14; src/BTVNanoCommissioning/20251204_JetMET_PerformanceRun3.pdf):
+  "jer":  JER smearing only for gen-matched jets (genJetIdx >= 0) in 2.5 <= |eta| < 3.0; the
+          gen-unmatched jets there (and all CorrT1METJet there) get JER factor 1. Applied to the
+          analysis jets and to the jets of the type-1 MET (MC only; data have no JER).
+  "full": "jer" + jets with pT < 50 GeV (after JEC, and JER in MC) in 2.5 <= |eta| < 5.0
+          (HE 2.5-3 and, for 2022/2023, HF 3-5) are removed: from the Jet collection, and from
+          the type-1 PuppiMET entirely (their muon-subtracted raw momentum is added back to the
+          raw MET and they get no type-1 term). Data and MC.
 """
 
 import json
@@ -332,6 +343,7 @@ class NanoProcessor(processor.ProcessorABC):
         jer_met="all",
         met_variants=False,
         syst_sf=False,
+        jme_fwd=None,
     ):
         if campaign not in self.trigger_config:
             raise KeyError(
@@ -373,6 +385,12 @@ class NanoProcessor(processor.ProcessorABC):
         self.met_variants = bool(met_variants)
         # syst_sf=True: SF up/down variations on the sys_* histograms (SYST_NAMES)
         self.syst_sf = bool(syst_sf)
+        # jme_fwd: JetMET forward-jet mitigations (None / "jer" / "full", see the docstring)
+        if jme_fwd not in (None, "jer", "full"):
+            raise ValueError(f"jme_fwd must be None, 'jer' or 'full', not {jme_fwd}")
+        if jme_fwd and (not jer_smear or jer_met != "all" or met_variants):
+            raise ValueError("jme_fwd cannot be combined with jer_smear=False, jer_met or met_variants")
+        self.jme_fwd = jme_fwd
         # met_xy=True: JME PuppiMET XY correction (data and MC) on the type-1 MET
         self.met_xy = None
         if met_xy:
@@ -667,6 +685,8 @@ class NanoProcessor(processor.ProcessorABC):
             vetoed_events, shifts = self.common_shifts_nojer(events)
         elif self.jer_met == "matched" and not isRealData:
             vetoed_events, shifts = self.common_shifts_jermatched(events)
+        elif self.jme_fwd:
+            vetoed_events, shifts = self.common_shifts_jmefwd(events, isRealData)
         elif self.met_variants and not isRealData:
             vetoed_events, shifts = self.common_shifts_metvar(events)
         else:
@@ -1604,6 +1624,67 @@ class NanoProcessor(processor.ProcessorABC):
             return common_shifts(self, events)
         finally:
             corr.get_JER = get_jer
+
+    # JetMET forward-jet mitigations (jme_fwd): |eta| ranges
+    JME_JER_MATCHED_ETA = (2.5, 3.0)  # JER only for gen-matched jets
+    JME_PT50_ETA = (2.5, 5.0)  # jets need pT > 50 GeV (HE 2.5-3 + HF 3-5 for 2022/2023)
+    JME_PT_MIN = 50.0
+
+    def common_shifts_jmefwd(self, events, isRealData):
+        """common_shifts with the JetMET forward-jet mitigations (jme_fwd = "jer" / "full").
+        correction.get_JER (MC) and correction.calc_T1_MET are swapped only for this call.
+        get_JER is called once for the analysis jets and once for the type-1 jets (Jet +
+        CorrT1METJet; CorrT1METJet have Genpt = -1, so they are never smeared in 2.5-3.0).
+        Counters (jets touched) in self._jmefwd_stats for the 1-file test."""
+        import BTVNanoCommissioning.utils.correction as corr
+
+        get_jer, calc_t1 = corr.get_JER, corr.calc_T1_MET
+        lo, hi = self.JME_JER_MATCHED_ETA
+        plo, phi_ = self.JME_PT50_ETA
+        st = self._jmefwd_stats = {"jer_calls": 0, "jer_jets": 0, "jer_off": 0,
+                                   "t1_calls": 0, "t1_jets": 0, "t1_removed": 0}
+
+        def get_jer_jme(correct_map, jername, j, *a, **k):
+            f = get_jer(correct_map, jername, j, *a, **k)
+            aeta = abs(j.eta)
+            off = (aeta >= lo) & (aeta < hi) & (j.Genpt <= 0)
+            st["jer_calls"] += 1
+            st["jer_jets"] += int(ak.count(f))
+            st["jer_off"] += int(ak.sum(off))
+            return ak.where(off, ak.ones_like(f), f)
+
+        def calc_t1_jme(met_raw, met_nano, shifted_jets, campaign, *a, **k):
+            st["t1_calls"] += 1
+            if self.jme_fwd != "full":
+                return calc_t1(met_raw, met_nano, shifted_jets, campaign, *a, **k)
+            aeta = abs(shifted_jets["eta"])
+            drop = (aeta >= plo) & (aeta < phi_) & (shifted_jets["pt"] < self.JME_PT_MIN)
+            st["t1_jets"] += int(ak.count(aeta))
+            st["t1_removed"] += int(ak.sum(drop))
+            # remove the jet from the MET entirely: MET = -(sum of particles), so add its
+            # muon-subtracted raw momentum back to the raw MET, and give it no type-1 term
+            ptr = shifted_jets["pt_raw"] * (1.0 - shifted_jets["muonSubtrFactor"])
+            phr = shifted_jets["phi_noMuRaw"]
+            mx = met_raw.pt * np.cos(met_raw.phi) + ak.sum(ak.where(drop, ptr * np.cos(phr), 0.0), axis=-1)
+            my = met_raw.pt * np.sin(met_raw.phi) + ak.sum(ak.where(drop, ptr * np.sin(phr), 0.0), axis=-1)
+            raw2 = ak.zip({"pt": np.hypot(mx, my), "phi": np.arctan2(my, mx)})
+            jets2 = ak.with_field(shifted_jets, ak.where(drop, 0.0, shifted_jets["pt_noMu_fullcorr"]),
+                                  "pt_noMu_fullcorr")
+            return calc_t1(raw2, met_nano, jets2, campaign, *a, **k)
+
+        if not isRealData:
+            corr.get_JER = get_jer_jme
+        corr.calc_T1_MET = calc_t1_jme
+        try:
+            vetoed_events, shifts = common_shifts(self, events)
+        finally:
+            corr.get_JER, corr.calc_T1_MET = get_jer, calc_t1
+        if self.jme_fwd == "full":
+            for col, _ in shifts:
+                j = col["Jet"]
+                aeta = abs(j.eta)
+                col["Jet"] = j[~((aeta >= plo) & (aeta < phi_) & (j.pt < self.JME_PT_MIN))]
+        return vetoed_events, shifts
 
     def common_shifts_metvar(self, events):
         """common_shifts (nominal, run A) + the MET_VARIANTS type-1 PuppiMET versions as MET

@@ -134,6 +134,13 @@ workflows["Zb_Zc_ratio_full_v2"] = partial(
     ZbZcRatioProcessor, met_xy=True, taggers=("RobustParT",), tag_wps=("L", "M", "T"), syst_sf=True,
     zpt_file=_ZPT_ZJET, **_zpt
 )
+# JetMET forward-jet mitigations on top of v2 (2026-12-06, 20-file test): JER only for gen-matched jets in
+# 2.5 <= |eta| < 3 ("jer"), + jets with pT < 50 GeV in 2.5 <= |eta| < 5 removed from jets and MET ("full")
+for _m in ("jer", "full"):
+    workflows[f"Zb_Zc_ratio_v2_jme{_m}"] = partial(
+        ZbZcRatioProcessor, met_xy=True, taggers=("RobustParT",), tag_wps=("L", "M", "T"), syst_sf=True,
+        zpt_file=_ZPT_ZJET, jme_fwd=_m, **_zpt
+    )
 
 # W+c
 workflows["ctag_Wc_sf"] = partial(CTAGWcTTValidSFProcessor, selectionModifier="WcM")
