@@ -107,9 +107,9 @@ FINDINGS = [
      "2188 → 202 (ee), 4132 → 215 (μμ), 39 bins: much better, but still about 5 per bin. Tagged regions: 0.74–0.90 before, "
      "0.98–1.11 after; in the c-tag regions MC now falls slightly below data above 100 GeV (1.06–1.16).", GOOD),
     ("The price: overall data/MC after all cuts goes down by 3.3 % in every region",
-     "No tag: 0.969 → 0.938 (ee), 0.960 → 0.928 (μμ). Data lose 1.2 % (events whose only jets were soft forward jets) and MC "
-     "gains 2 % (smaller MC MET, so more MC events pass MET < 50 GeV). Tagged regions now 0.93–0.99. Same size as in the "
-     "20-file test.", OPEN),
+     "No tag: 0.969 → 0.938 (ee), 0.959 → 0.928 (μμ). The selected jet has |η| < 2.5, so the recipe acts only through the "
+     "MET cut (events before it unchanged): data lose 1.2 % (data MET without the soft forward jets is slightly larger) and "
+     "MC gains 2 % (smaller MC MET). Tagged regions now 0.93–0.99. Same size as in the 20-file test.", OPEN),
     ("The b/c ratio does not move: its data/MC changes by at most 0.4 %",
      "Loose 1.011 → 1.009 (ee), 1.003 → 1.003 (μμ); Medium 0.966 → 0.964, 0.981 → 0.983; Tight 0.946 → 0.943, 0.956 → 0.958. "
      "SF uncertainty on the ratio: Loose +1.5/−2.0 %, Medium +6/−5 %, Tight +10/−6 %; all within it, as before.", GOOD),

@@ -20,6 +20,9 @@ Results (v2 -> v2 + JME recipe, ee / mumu):
   - unchanged: jet pT slope (-3.5/-3.8 -> -3.7/-4.0), pT(ll) slope, pt_balance, n_jet (>=4 jets 1.50), leptons, m(ll);
     dR_jj mumu slightly worse (251 -> 280 /26).
   - leading any-eta jet data/MC: 2.5-2.75 0.64/0.63 -> 0.85/0.79; 2.75-3.0 0.41/0.39 -> 0.67/0.66; 4-5 0.69 -> 0.84/0.97.
+Recipe explainer slides (user request): make_zbzc_jme_recipe_slides_pdf.py -> slides_zbzc_jme_recipe_Summer22.{pdf,pptx}
+(3 p.: what changed + source link, cuts/corrections/SFs, before/after + 'nominal?' = yes for 2022 with 5 caveats).
+NB: the recipe acts ONLY via the MET<50 cut (selected jet |eta|<2.5; events before the MET cut unchanged).
 Next (ASK user first, nothing started): (a) npv before the MET cut (add histogram, small 20-file run base vs full) to
 check the npv trend; (b) JES/JER variations for the jet pT slope; (c) other campaigns (22EE first).
 
