@@ -100,7 +100,35 @@ TAG_VARS = ["met_pt_nm1", "met_pt_nm1_zoom", "met_pt", "n_jet", "jet_pt", "jet_e
 TITLE = {v: (t, e) for v, t, e in VARS}
 
 # written by hand after looking at the plots and numbers
-FINDINGS = None
+# written by hand after looking at the plots and numbers of the full run (2026-12-06 evening)
+FINDINGS = [
+    ("The MET gap is closed with full statistics: MET 50–100 GeV data/MC 0.69 → 1.01 (ee), 0.67 → 1.00 (μμ)",
+     "No tag, all cuts except MET. MET 100–200 GeV: 0.81 → 1.07 (ee), 0.75 → 1.04 (μμ). χ²/ndf of the MET N−1 distribution "
+     "2188 → 202 (ee), 4132 → 215 (μμ), 39 bins: much better, but still about 5 per bin. Tagged regions: 0.74–0.90 before, "
+     "0.98–1.11 after; in the c-tag regions MC now falls slightly below data above 100 GeV (1.06–1.16).", GOOD),
+    ("The price: overall data/MC after all cuts goes down by 3.3 % in every region",
+     "No tag: 0.969 → 0.938 (ee), 0.960 → 0.928 (μμ). Data lose 1.2 % (events whose only jets were soft forward jets) and MC "
+     "gains 2 % (smaller MC MET, so more MC events pass MET < 50 GeV). Tagged regions now 0.93–0.99. Same size as in the "
+     "20-file test.", OPEN),
+    ("The b/c ratio does not move: its data/MC changes by at most 0.4 %",
+     "Loose 1.011 → 1.009 (ee), 1.003 → 1.003 (μμ); Medium 0.966 → 0.964, 0.981 → 0.983; Tight 0.946 → 0.943, 0.956 → 0.958. "
+     "SF uncertainty on the ratio: Loose +1.5/−2.0 %, Medium +6/−5 %, Tight +10/−6 %; all within it, as before.", GOOD),
+    ("New side effect: data/MC now depends on the number of vertices (npv)",
+     "Data/MC (MC scaled to data) for npv < 15 / ≥ 45: 1.00 / 0.93 → 1.03 / 0.86 (ee), 0.99 / 0.95 → 1.02 / 0.87 (μμ); "
+     "shape χ²/ndf 94 → 215 /54 (ee), 77 → 253 /57 (μμ), same in the tagged regions. Possible cause, NOT checked: in v2 the "
+     "MET < 50 GeV cut removed more high-pileup MC events (smeared soft forward pileup jets give fake MET), which hid a "
+     "pileup trend. npv before the MET cut is not stored; checking needs one histogram added and a small run.", OPEN),
+    ("Not changed: jet pT slope, pT(ℓℓ), pT balance, number of jets, leptons, m(ℓℓ)",
+     "Jet pT slope −3.5 → −3.7 (ee), −3.8 → −4.0 (μμ) %/100 GeV (±0.5); pT(ℓℓ) slope +1.0 → +0.8, +0.2 → 0.0; pT balance "
+     "χ² 717 → 711, 1114 → 1135 /38; ≥ 4 jets still 1.50 → 1.48 data/MC. Slightly worse: ΔR(j,j) in μμ (251 → 280 /26). "
+     "The jet-balance mismodelling is not a forward-jet effect.", INFO),
+    ("Forward jets: better, but MC still has more of them than data",
+     "Leading jet at any η, all cuts: data/MC at 2.5 < |η| < 2.75 goes 0.64 → 0.85 (ee), 0.63 → 0.79 (μμ); at 2.75–3.0 "
+     "0.41 → 0.67, 0.39 → 0.66; at 4–5 0.69 → 0.84, 0.69 → 0.97. This matches what JetMET reports for 2022.", INFO),
+    ("Proposal: keep the JME recipe as the nominal for 2022; open: npv trend, overall normalisation, jet pT slope",
+     "The recipe is the JetMET recommendation and fixes the MET without moving the b/c ratio. Next checks: npv before the "
+     "MET cut (is the trend caused by the cut?), then JES/JER variations for the jet pT slope.", GOOD),
+]
 
 
 def change_line(reg, var, ch):
@@ -263,10 +291,15 @@ y = table(fig, 110, y + 40, [("", 300, "left"), (RNAME["base"], 560, "right"), (
 worse = [fl for fl in SC["flags"] if fl[5] == "worse"]
 better = [fl for fl in SC["flags"] if fl[5] == "better"]
 nmet = sum(1 for fl in better if fl[0].startswith("met"))
-listw = "; ".join(f"{fl[0].split('|')[0]} ({fl[0].split('|')[1].replace('RobustParT_', ' ')}, "
-                  f"{CHS[fl[0].split('|')[2]]}) {fl[1]:.0f} → {fl[3]:.0f} / {fl[2]}" for fl in worse[:8])
+byvar = {}
+for fl in worse:
+    byvar.setdefault(fl[0].split("|")[0], []).append(fl)
+listw = "; ".join(
+    f"{v}: {len(fls)}× (" + ", ".join(f"{fl[0].split('|')[1].replace('RobustParT_', ' ').replace('incl', 'no tag')} "
+                                       f"{CHS[fl[0].split('|')[2]]} {fl[1]:.0f} → {fl[3]:.0f}/{fl[2]}" for fl in fls[:2])
+    + (", …" if len(fls) > 2 else "") + ")" for v, fls in sorted(byvar.items(), key=lambda x: -len(x[1])))
 note(fig, y, f"{len(SC['flags'])} of 420 shapes change by more than 2σ: {len(better)} better ({nmet} of them MET), "
-     f"{len(worse)} worse", ("Worse: " + listw + ("; …" if len(worse) > 8 else "")) if worse else "None worse.",
+     f"{len(worse)} worse", ("Worse, by distribution: " + listw) if worse else "None worse.",
      INFO, size=19)
 deck.save(fig)
 
@@ -275,7 +308,7 @@ if FINDINGS:
     fig = page()
     y = heading(fig, "What the full run shows") + 10
     for t, b, style in FINDINGS:
-        y = note(fig, y, t, b, style, size=20) + 10
+        y = note(fig, y, t, b, style, size=19) + 8
     deck.save(fig)
 
 
