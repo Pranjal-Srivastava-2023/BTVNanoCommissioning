@@ -2,7 +2,35 @@
 
 Run 2 QCD_sf work is in `SESSION_NOTES.md`; this file is only the Run 3 ratio measurement.
 
-## RESUME HERE (2026-12-06 night): FULL Summer22 run with the JME recipe DONE, decks pushed (1919758), nothing running
+## RESUME HERE (2026-12-07): PAUSED end of day 2026-12-06 ("continue tomorrow"), nothing running, all pushed
+
+State: full Summer22 run with the JetMET forward-jet recipe (zbzc_run3_full_v2jme) DONE and checked (100/100 chunks,
+events == DAS, lumi == v2). Everything committed and pushed to myfork coffea_machine (last 558e516 + this NOTES commit).
+Decks (all in hists_zbzc_run3_full_v2jme/Summer22/):
+  - slides_zbzc_jme_recipe_Summer22.{pdf,pptx}  3 p., for the group meeting: (1) what changed + source link (Benecke
+    JetMET talk 4 Dec 2025 slides 13-14, indico 1615783; copy src/BTVNanoCommissioning/20251204_JetMET_PerformanceRun3.pdf;
+    MET propagation as cms-jerc.web.cern.ch/Type1MET/), before/after table; (2) all cuts/corrections/SFs (identical to
+    v2); (3) before/after numbers + "nominal?" answer. Builder: make_zbzc_jme_recipe_slides_pdf.py
+  - slides_zbzc_full_v2jme_Summer22.pdf  206 p. results deck, v2 vs v2+recipe side by side (FINDINGS p. 9, shape p. 8)
+  - slides_zbzc_full_v2jme_kinematics_Summer22.pdf  343 p. full kinematics deck
+Key facts:
+  - The recipe acts ONLY through the MET < 50 GeV cut (selected/tagged jet has |eta| < 2.5; events before the MET cut
+    unchanged: data 415123 -> 415088 Zee, MC within 0.05 %). Earlier statement "data lose events with only soft forward
+    jets" was WRONG and is fixed in the results deck: data lose 1.2 % because data MET without soft fwd jets is larger.
+  - MET 50-100 data/MC 0.69/0.67 -> 1.01/1.00; shape chi2 2188/4132 -> 202/215 (/39); overall data/MC 0.969/0.959 ->
+    0.938/0.928 (-3.3 % in every region); b/c ratio data/MC moves <= 0.4 % (SF unc L +1.5/-2, M +6/-5, T +10/-6 %);
+    npv trend new (>=45 vtx 0.93/0.95 -> 0.86/0.87); jet pT slope, pT(ll), pT balance, n_jet unchanged.
+Recommendation given to user: YES, JME recipe as the nominal for 2022 (Summer22, later Summer22EE), with 5 open points:
+  (1) overall data/MC -3.3 % not understood (cancels in b/c ratio);
+  (2) npv trend: must come via MET cut; check with npv stored BEFORE the MET cut (add histogram, 20-file run base vs
+      full, ~1 h) <- my proposed next step;
+  (3) re-derive Z pT weights with the recipe (current ones made without it);
+  (4) MET treatment of removed jets (fully removed from MET) is our choice -> confirm with JetMET;
+  (5) 2024 needs only the HE rule + L2L3Residual clipping at 2.0<|eta|<2.5 (not implemented); 2025 probably none.
+Other options to offer: JES/JER variations for the jet pT slope; other campaigns (22EE first).
+User has not yet answered whether the recipe becomes nominal or which next step -> ASK first, start nothing unasked.
+
+## (earlier) RESUME HERE (2026-12-06 night): FULL Summer22 run with the JME recipe DONE, decks pushed (1919758), nothing running
 
 Run zbzc_run3_full_v2jme (Zb_Zc_ratio_v2_jmefull, code 7a7b6c5): 100/100 chunks OK (EGamma 2022C c008/c009 failed try 1
 with a dask "non-running Server" startup error, OK on try 2), events == DAS for all 14 datasets, lumi == v2
