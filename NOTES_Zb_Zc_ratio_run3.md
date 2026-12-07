@@ -2,7 +2,28 @@
 
 Run 2 QCD_sf work is in `SESSION_NOTES.md`; this file is only the Run 3 ratio measurement.
 
-## RESUME HERE (2026-12-06 evening): FULL Summer22 run with the JME recipe RUNNING
+## RESUME HERE (2026-12-06 night): FULL Summer22 run with the JME recipe DONE, decks pushed (1919758), nothing running
+
+Run zbzc_run3_full_v2jme (Zb_Zc_ratio_v2_jmefull, code 7a7b6c5): 100/100 chunks OK (EGamma 2022C c008/c009 failed try 1
+with a dask "non-running Server" startup error, OK on try 2), events == DAS for all 14 datasets, lumi == v2
+(7986.7 / 7979.0 /pb). Decks (hists_zbzc_run3_full_v2jme/Summer22/):
+  slides_zbzc_full_v2jme_Summer22.pdf (results + v2 vs v2+JME side by side, 206 p.; FINDINGS p. 9, shape check p. 8)
+  slides_zbzc_full_v2jme_kinematics_Summer22.pdf (343 p., --date "6 December 2026")
+Results (v2 -> v2 + JME recipe, ee / mumu):
+  - MET 50-100 data/MC 0.69/0.67 -> 1.01/1.00; 100-200 0.81/0.75 -> 1.07/1.04; MET N-1 chi2 2188/4132 -> 202/215 (/39);
+    tagged 0.74-0.90 -> 0.98-1.11 (c-tag: MC now slightly below data above 100 GeV).
+  - overall data/MC -3.3 % in every region: no tag 0.969/0.960 -> 0.938/0.928 (data -1.2 %, MC +2 %).
+  - b/c ratio data/MC moves <= 0.4 % (L 1.009/1.003, M 0.964/0.983, T 0.943/0.958; SF unc L +1.5/-2, M +6/-5, T +10/-6 %).
+  - NEW side effect: npv trend, data/MC (shape) npv<15 / >=45: 1.00/0.93 -> 1.03/0.86 (ee), 0.99/0.95 -> 1.02/0.87 (mumu);
+    chi2 94->215/54, 77->253/57. Hypothesis NOT checked: v2 MET<50 cut removed more high-PU MC (fake MET from smeared
+    soft forward PU jets), hiding a PU trend. npv only stored after all cuts -> need an npv histogram before the MET cut.
+  - unchanged: jet pT slope (-3.5/-3.8 -> -3.7/-4.0), pT(ll) slope, pt_balance, n_jet (>=4 jets 1.50), leptons, m(ll);
+    dR_jj mumu slightly worse (251 -> 280 /26).
+  - leading any-eta jet data/MC: 2.5-2.75 0.64/0.63 -> 0.85/0.79; 2.75-3.0 0.41/0.39 -> 0.67/0.66; 4-5 0.69 -> 0.84/0.97.
+Next (ASK user first, nothing started): (a) npv before the MET cut (add histogram, small 20-file run base vs full) to
+check the npv trend; (b) JES/JER variations for the jet pT slope; (c) other campaigns (22EE first).
+
+## (earlier) RESUME HERE (2026-12-06 evening): FULL Summer22 run with the JME recipe RUNNING
 
 User OK ("do it", 2026-12-06): (1) 20-file deck finished (shape-check page, grey dashed baseline line; 8f6fe47);
 (2) full run zbzc_run3_full_v2jme = workflow Zb_Zc_ratio_v2_jmefull (code 7a7b6c5, thread-safe) on
