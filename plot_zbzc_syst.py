@@ -56,11 +56,28 @@ BREG = next((r for r in REGIONS if r.startswith("btag")), None)
 CREG = next((r for r in REGIONS if r.startswith("ctag")), None)
 
 
+# background groups (2026-12-10: tt semilep and single top added to the nominal)
+TT_PRE = ("TTto2L2Nu", "TTtoLNu2Q", "TTto4Q")
+ST_PRE = ("TBbarQ", "TbarBQ", "TBbartoLplusNuBbar", "TbarBtoLminusNuB", "TWminus", "TbarWplus")
+TT_NAME = {"TTto2L2Nu": "2L2Nu", "TTtoLNu2Q": "LNu2Q", "TTto4Q": "4Q"}
+
+
+def tt_label(datasets):
+    have = [v for k, v in TT_NAME.items() if any(d.startswith(k) for d in datasets)]
+    return "$t\\bar{t}$ (" + " + ".join(have or ["2L2Nu"]) + ")"
+
+
+ST_LABEL = "single top (tW, t-, s-ch.)"
+ST_COLOR = "#c0392b"
+
+
 def kind(ds):
     if ds.startswith("DYto2L"):
         return "DY"
-    if ds.startswith("TTto2L2Nu"):
+    if ds.startswith(TT_PRE):  # tt dilep, + semilep / hadronic from 2026-12-10
         return "tt"
+    if ds.startswith(ST_PRE):  # single top t-, s-channel, tW (2026-12-10)
+        return "ST"
     if ds.split("_")[0] in ("WW", "WZ", "ZZ"):
         return "VV"
     if ds.startswith(("Muon", "SingleMuon")):
@@ -70,10 +87,11 @@ def kind(ds):
     raise KeyError(ds)
 
 
-COMPS = ["DY_l", "DY_c", "DY_b", "tt", "VV"]
+COMPS = ["DY_l", "DY_c", "DY_b", "tt", "VV", "ST"]
 LABEL = {"DY_l": "DY + light", "DY_c": "DY + c", "DY_b": "DY + b", "tt": r"$t\bar{t}$ (2L2Nu)",
-         "VV": "VV (WW, WZ, ZZ)"}
-COLOR = {"DY_l": "#9e9e9e", "DY_c": "#7fb3e6", "DY_b": "#f2a65a", "tt": "#8e44ad", "VV": "#16a085"}
+         "VV": "VV (WW, WZ, ZZ)", "ST": ST_LABEL}
+COLOR = {"DY_l": "#9e9e9e", "DY_c": "#7fb3e6", "DY_b": "#f2a65a", "tt": "#8e44ad", "VV": "#16a085", "ST": ST_COLOR}
+LABEL["tt"] = tt_label(OUT)
 
 
 def vals(x):
@@ -139,8 +157,8 @@ L.append("overflow is added to the last bin.")
 for ch in CHANNELS:
     for reg in REGIONS:
         mc, data, _ = get("sys_jet_pt", ch, reg)
-        cols = ["total MC", "DY_b", "DY_c", "DY_l", "tt", "VV"]
-        sel = {"total MC": COMPS, "DY_b": ["DY_b"], "DY_c": ["DY_c"], "DY_l": ["DY_l"], "tt": ["tt"], "VV": ["VV"]}
+        cols = ["total MC", "DY_b", "DY_c", "DY_l", "tt", "VV", "ST"]
+        sel = {"total MC": COMPS, "DY_b": ["DY_b"], "DY_c": ["DY_c"], "DY_l": ["DY_l"], "tt": ["tt"], "VV": ["VV"], "ST": ["ST"]}
 
         def y(s, comps):
             return float(sum(mc[c][s][0].sum() for c in comps if c in mc))
@@ -149,7 +167,7 @@ for ch in CHANNELS:
         ndata = float(data[0].sum()) if data is not None else 0.0
         L.append("")
         L.append(f"== {ch} {reg}: data {ndata:.0f}, MC {nomy['total MC']:.1f} (DY+b {nomy['DY_b']:.1f}, "
-                 f"DY+c {nomy['DY_c']:.1f}, DY+l {nomy['DY_l']:.1f}, tt {nomy['tt']:.1f}, VV {nomy['VV']:.1f}), "
+                 f"DY+c {nomy['DY_c']:.1f}, DY+l {nomy['DY_l']:.1f}, tt {nomy['tt']:.1f}, VV {nomy['VV']:.1f}, ST {nomy['ST']:.1f}), "
                  f"data/MC {ndata / nomy['total MC']:.4f}")
         L.append(f"   {'source':18s}" + "".join(f"{c:>17s}" for c in cols))
         J.setdefault(ch, {})[reg] = {"data": ndata, "mc": nomy, "sources": {}}

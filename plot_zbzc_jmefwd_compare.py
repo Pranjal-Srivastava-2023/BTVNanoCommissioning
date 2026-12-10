@@ -77,11 +77,28 @@ HADRON = {"dy": ["l", "c", "b"], "label": {"l": "DY + light", "c": "DY + c", "b"
           "color": {"l": "#9e9e9e", "c": "#7fb3e6", "b": "#f2a65a"}}
 
 
+# background groups (2026-12-10: tt semilep and single top added to the nominal)
+TT_PRE = ("TTto2L2Nu", "TTtoLNu2Q", "TTto4Q")
+ST_PRE = ("TBbarQ", "TbarBQ", "TBbartoLplusNuBbar", "TbarBtoLminusNuB", "TWminus", "TbarWplus")
+TT_NAME = {"TTto2L2Nu": "2L2Nu", "TTtoLNu2Q": "LNu2Q", "TTto4Q": "4Q"}
+
+
+def tt_label(datasets):
+    have = [v for k, v in TT_NAME.items() if any(d.startswith(k) for d in datasets)]
+    return "$t\\bar{t}$ (" + " + ".join(have or ["2L2Nu"]) + ")"
+
+
+ST_LABEL = "single top (tW, t-, s-ch.)"
+ST_COLOR = "#c0392b"
+
+
 def kind(ds):
     if ds.startswith("DYto2L"):
         return "DY"
-    if ds.startswith("TTto2L2Nu"):
+    if ds.startswith(TT_PRE):  # tt dilep, + semilep / hadronic from 2026-12-10
         return "tt"
+    if ds.startswith(ST_PRE):  # single top t-, s-channel, tW (2026-12-10)
+        return "ST"
     if ds.split("_")[0] in ("WW", "WZ", "ZZ"):
         return "VV"
     if ds.startswith(("Muon", "SingleMuon")):
@@ -111,7 +128,10 @@ for key, run, _ in RUNS:
             OUT[key][ds] = red
     LUMI[key] = json.load(open(f"{rd}/lumi.json"))
 VV_HAVE = sorted({ds.split("_")[0] for ds in OUT["base"] if ds.split("_")[0] in ("WW", "WZ", "ZZ")})
-BKG = {"tt": ("$t\\bar{t}$ (2L2Nu)", "#8e44ad"), "VV": (f"VV ({', '.join(VV_HAVE)})", "#16a085")}
+ALL_DS = {ds for o in OUT.values() for ds in o}
+BKG = {"tt": (tt_label(ALL_DS), "#8e44ad"), "VV": (f"VV ({', '.join(VV_HAVE)})", "#16a085")}
+if any(kind(ds) == "ST" for ds in ALL_DS):
+    BKG["ST"] = (ST_LABEL, ST_COLOR)
 
 
 def components(key, hname, extra, ch):
@@ -246,12 +266,13 @@ for name, hname, extra, zoom in PLOTS:
                     family="DejaVu Sans Mono",
                     bbox=dict(boxstyle="round", facecolor="white", edgecolor="#888888", alpha=0.9), zorder=5)
             if i == NCOL - 1:
-                order = ["Data", "MC stat. unc."] + [BKG[k][0] for k in ("VV", "tt")] + \
+                order = ["Data", "MC stat. unc."] + [BKG[k][0] for k in ("VV", "ST", "tt") if k in BKG] + \
                         [HADRON["label"][k] for k in HADRON["dy"][::-1]]
                 hdl, lab = ax.get_legend_handles_labels()
                 byname = dict(zip(lab, hdl))
                 keep = [n for n in order if n in byname]
-                ax.legend([byname[n] for n in keep], keep, fontsize=12, loc="upper right", ncol=2)
+                ax.legend([byname[n] for n in keep], keep, fontsize=12 if len(keep) <= 7 else 10, loc="upper right", ncol=2,
+                          columnspacing=1.0 if len(keep) <= 7 else 0.6, handlelength=2.0 if len(keep) <= 7 else 1.4)
             ax.set_ylabel("Events / bin" if i == 0 else "", fontsize=18)
             ax.tick_params(labelsize=14)
             with np.errstate(divide="ignore", invalid="ignore"):

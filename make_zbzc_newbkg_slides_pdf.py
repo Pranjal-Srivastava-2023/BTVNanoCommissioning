@@ -9,20 +9,24 @@ Output: hists_zbzc_run3_20f_newbkg/Summer22/slides_zbzc_newbkg_Summer22.pdf
 import json
 import os
 
-RD = "hists_zbzc_run3_20f_newbkg/Summer22"
+# ZBZC_NEWBKG_FULL=1 (2026-12-10): the same slides with ALL files of the new samples (run zbzc_run3_full_newbkg;
+# tt hadronic not run there) -> slides_zbzc_newbkg_full_Summer22.pdf, also copied next to the combined run
+FULL = os.environ.get("ZBZC_NEWBKG_FULL") == "1"
+RD = "hists_zbzc_run3_full_newbkg/Summer22" if FULL else "hists_zbzc_run3_20f_newbkg/Summer22"
+TESTW = "full statistics" if FULL else "20-file test"
 os.environ["ZBZC_DECK_DIR"] = RD
 from zbzc_slides_common import ACCENT, BODY, DARK, GOOD, INFO, OPEN, Deck, heading, image, note, page, table, text  # noqa: E402,E501
 
-OUT = f"{RD}/slides_zbzc_newbkg_Summer22.pdf"
+OUT = f"{RD}/slides_zbzc_newbkg{'_full' if FULL else ''}_Summer22.pdf"
 J = json.load(open(f"{RD}/newbkg_yields.json"))
-NEV = json.load(open("metadata/Zb_Zc_ratio_run3_Summer22_newbkg_20files_nevents.json"))
+NEV = json.load(open(f"metadata/Zb_Zc_ratio_run3_Summer22_newbkg_{'full' if FULL else '20files'}_nevents.json"))
 XS = json.load(open("metadata/Zb_Zc_ratio_xsections_run3.json"))
 REG = [("incl", "no tag"), ("btagRobustParT_L", "b-tag L"), ("btagRobustParT_M", "b-tag M"),
        ("btagRobustParT_T", "b-tag T"), ("ctagRobustParT_L", "c-tag L"), ("ctagRobustParT_M", "c-tag M"),
        ("ctagRobustParT_T", "c-tag T")]
-GROUPS = ["tW", "tt semilep", "tt had", "t-channel", "s-channel"]
+GROUPS = ["tW", "tt semilep"] + ([] if FULL else ["tt had"]) + ["t-channel", "s-channel"]
 
-deck = Deck(OUT, "Summer22 (2022 C–D), 13.6 TeV · Z→ℓℓ + jet · extra backgrounds (20-file test)")
+deck = Deck(OUT, f"Summer22 (2022 C–D), 13.6 TeV · Z→ℓℓ + jet · extra backgrounds ({TESTW})")
 
 # ------------------------------------------------------------------ 1. question + what was run
 fig = page()
@@ -30,8 +34,10 @@ y = heading(fig, "Do the extra backgrounds the group asked for matter?",
             "Question from the group: add tt̄ semileptonic and fully hadronic, single top (t-, s-channel, tW), "
             "diboson and ZH. WW, WZ, ZZ and tt̄ dileptonic are already in our full Summer22 run.")
 y = text(fig, 110, y + 4, "What we did", 23, ACCENT, "bold") + 4
-y = text(fig, 110, y, "We ran every sample that was missing on 20 files (spread evenly over the DAS dataset), with exactly "
-         "the selection of the full Summer22 run with the JetMET forward-jet recipe (workflow Zb_Zc_ratio_v2_jmefull: "
+y = text(fig, 110, y, ("After a 20-file test of every missing sample, we ran ALL files of single top (tW, t-, s-channel), "
+         "tt̄ semileptonic and tt̄ dileptonic ext1 (tt̄ fully hadronic dropped: 1 raw event of 5.6M in the test), with exactly "
+         if FULL else "We ran every sample that was missing on 20 files (spread evenly over the DAS dataset), with exactly ")
+         + "the selection of the full Summer22 run with the JetMET forward-jet recipe (workflow Zb_Zc_ratio_v2_jmefull: "
          "same cuts, corrections, scale factors and weights). Each sample is scaled to the full data set with "
          "cross-section × lumi / Σ(genWeight of the processed files), L = 7.99 fb⁻¹ (ee), 7.98 fb⁻¹ (μμ). The new samples are ADDED "
          "on top of the existing MC (DY + tt̄ dilep + VV); nothing is replaced. All processed event counts equal DAS.",
@@ -47,7 +53,7 @@ DS = [("TTtoLNu2Q (tt̄ semilep.), v5-v2 + ext1", "TTtoLNu2Q_TuneCP5_13p6TeV_pow
        "NNLO ref. × BR(W→ℓν)"),
       ("tW⁻, DR, ≥ 1 lepton", "TWminus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8", "1.5M", "TOP-22-012"),
       ("t̄W⁺, DR, ≥ 1 lepton", "TbarWplus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8", "1.4M", "TOP-22-012")]
-rows = [[lab, f"{XS[k]:g}", n, f"{NEV[k] / 1e6:.2f}M", src] for lab, k, n, src in DS]
+rows = [[lab, f"{XS[k]:g}", n, f"{NEV[k] / 1e6:.2f}M", src] for lab, k, n, src in DS if k in NEV]
 y = table(fig, 110, y + 10, [("Sample (Run3Summer22NanoAODv12)", 640, "left"), ("σ [pb]", 150, "right"),
                              ("events in DAS", 220, "right"), ("processed", 190, "right"), ("σ source", 450, "left")],
           rows, 18) + 10
@@ -117,9 +123,10 @@ for reg, lab in REG:
     d1 = [J[reg][ch]["data"] / (J[reg][ch]["MC_full"] + J[reg][ch]["new_total"]["yield"]) for ch in ("Zee", "Zmm")]
     r.append("%.3f→%.3f / %.3f→%.3f" % (d[0], d1[0], d[1], d1[1]))
     rows.append(r)
-y = table(fig, 60, y + 4, [("region", 140, "left"), ("tt̄ dilep (in)", 200, "right"), ("tW", 210, "right"),
-                           ("tt̄ semilep", 210, "right"), ("tt̄ had", 200, "right"), ("t-channel", 200, "right"),
-                           ("s-channel", 200, "right"), ("data/MC before → after", 440, "right")], rows, 17) + 12
+HDR = {"tW": ("tW", 210), "tt semilep": ("tt̄ semilep", 210), "tt had": ("tt̄ had", 200), "t-channel": ("t-channel", 200),
+       "s-channel": ("s-channel", 200)}
+y = table(fig, 60, y + 4, [("region", 140, "left"), ("tt̄ dilep (in)", 200, "right")]
+          + [(HDR[g][0], HDR[g][1], "right") for g in GROUPS] + [("data/MC before → after", 440, "right")], rows, 17) + 12
 bc = J["bc"]
 y = table(fig, 60, y, [("b/c-tag ratio data/MC (b-tag region / c-tag region)", 700, "left"),
                        ("Loose", 330, "right"), ("Medium", 330, "right"), ("Tight", 330, "right")],

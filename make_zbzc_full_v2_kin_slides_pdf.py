@@ -16,8 +16,13 @@ import json
 import os
 
 # ZBZC_KIN_JME=1 (2026-12-06): the same deck for the full run with the JetMET forward-jet recipe (zbzc_run3_full_v2jme)
-JME = os.environ.get("ZBZC_KIN_JME") == "1"
-RD = "hists_zbzc_run3_full_v2jme/Summer22" if JME else "hists_zbzc_run3_full_v2/Summer22"
+# ZBZC_KIN_ALLBKG=1 (2026-12-10): JME-recipe run + all extra backgrounds (single top, tt semilep, tt dilep ext1;
+# zbzc_run3_full_v2jme_allbkg); numbers before/after the new backgrounds from allbkg_vs_v2jme/
+ALLBKG = os.environ.get("ZBZC_KIN_ALLBKG") == "1"
+JME = os.environ.get("ZBZC_KIN_JME") == "1" or ALLBKG
+RD = ("hists_zbzc_run3_full_v2jme_allbkg/Summer22" if ALLBKG else "hists_zbzc_run3_full_v2jme/Summer22" if JME
+      else "hists_zbzc_run3_full_v2/Summer22")
+NBDIR = f"{RD}/allbkg_vs_v2jme" if ALLBKG else f"{RD}/jmefwd_vs_v2"
 os.environ["ZBZC_DECK_DIR"] = RD
 
 import zbzc_slides_common as common  # noqa: E402
@@ -28,10 +33,11 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--date", default="30 November 2026")
 args = parser.parse_args()
 common.SETUP = dict(mu_pt=26, mu_eta=2.4, zpt=True, tau=False, met_xy=True, full=True, v2=True,
-                    **({"jer": "jmefwd_nominal"} if JME else {}))
-OUT = f"{RD}/slides_zbzc_full_v2{'jme' if JME else ''}_kinematics_Summer22.pdf"
+                    **({"jer": "jmefwd_nominal"} if JME else {}), **({"allbkg": True} if ALLBKG else {}))
+OUT = f"{RD}/slides_zbzc_full_v2{'jme_allbkg' if ALLBKG else 'jme' if JME else ''}_kinematics_Summer22.pdf"
 LUMI = json.load(open(f"{RD}/lumi.json"))
-CMP = json.load(open(f"{RD}/compare_v1/compare_v1.json"))["v2"]
+CMP_ALL = json.load(open(f"{RD}/compare_v1/compare_v1.json"))
+CMP = CMP_ALL["v2"]
 SY = json.load(open(f"{RD}/syst/syst.json"))
 WPV = working_points()
 WPN = {"L": "Loose", "M": "Medium", "T": "Tight"}
@@ -149,20 +155,23 @@ N_SEC = 1 + len(VARS) + len(SCORES) + 1 + len(SYSV)
 N_INTRO = 6
 START = {reg: N_INTRO + 1 + i * N_SEC for i, reg in enumerate(REGS)}
 deck = Deck(OUT, "Summer22 (2022 C–D), 13.6 TeV · Z→ℓℓ + jet · full statistics, run v2" + (" + JME forward-jet recipe"
-            if JME else "") + " · all kinematic distributions")
+            if JME else "") + (" + single top, tt̄ semilep." if ALLBKG else "") + " · all kinematic distributions")
 
 # ------------------------------------------------------------------ cover
 fig = page(DARK)
 text(fig, 110, 250, "Z + jet in 2022 C–D, full data set (run v2" + (" + JetMET forward-jet recipe" if JME else "")
-     + "): all kinematic distributions", 60, "white", "bold", width=1700, ls=1.15)
+     + (", all backgrounds" if ALLBKG else "") + "): all kinematic distributions", 60, "white", "bold", width=1700, ls=1.15)
 text(fig, 110, 500, ("Every data/MC distribution of run v2 with the JetMET forward-jet recipe (JER only for gen-matched jets "
                      "at 2.5 < |η| < 3, no jets below 50 GeV at 2.5 < |η| < 5, in the jets and the MET), without a tag "
-                     "requirement and for the RobustParT b-tag and c-tag at Loose, Medium and Tight." if JME else
+                     "requirement and for the RobustParT b-tag and c-tag at Loose, Medium and Tight." + (" Backgrounds now also "
+                     "include single top (tW, t-, s-channel) and tt̄ semileptonic; tt̄ dileptonic ext1 merged in."
+                     if ALLBKG else "") if JME else
                      "Every data/MC distribution of the second full run, without a tag requirement and for the RobustParT "
                      "b-tag and c-tag at Loose, Medium and Tight. New DY Z pT weights, SingleMuon 2022C included."),
      30, "#C9D3E3", width=1650)
 text(fig, 110, 740, f"Z→ee {LUMI['Zee'] / 1000:.2f} fb⁻¹, Z→μμ {LUMI['Zmm'] / 1000:.2f} fb⁻¹. Companion of the results deck "
-     + ("slides_zbzc_full_v2jme_Summer22.pdf (comparison with run v2)." if JME else "slides_zbzc_full_v2_Summer22.pdf."),
+     + ("slides_zbzc_newbkg_full_Summer22.pdf (effect of the new backgrounds)." if ALLBKG else
+        "slides_zbzc_full_v2jme_Summer22.pdf (comparison with run v2)." if JME else "slides_zbzc_full_v2_Summer22.pdf."),
      27, "white", "bold", width=1650)
 text(fig, 110, 880, args.date, 26, "#C9D3E3")
 deck.save(fig, foot=False)
@@ -187,7 +196,8 @@ y = heading(fig, "How to read the plots",
             "directly.") + 10
 y = bullets(fig, 110, y, 1700, "Plots", [
     "Left panel Z→ee, right panel Z→μμ. Black points: data. Stack: MC, ordered by size, with DY split by the hadron flavour "
-    "of the leading jet (DY + b, DY + c, DY + light), tt̄ (2ℓ2ν) and dibosons (WW, WZ, ZZ).",
+    "of the leading jet (DY + b, DY + c, DY + light), " + ("tt̄ (2ℓ2ν + ℓν2q), single top (tW, t-, s-channel)" if ALLBKG
+    else "tt̄ (2ℓ2ν)") + " and dibosons (WW, WZ, ZZ).",
     "All cuts applied (full selection) unless the page says otherwise (MET without the MET cut, number of jets). MC with all "
     "corrections, weights and SFs, normalised to the luminosity: nothing is scaled to data.",
     "Lower panel: data/MC; hatched band = MC statistical uncertainty only.",
@@ -241,7 +251,7 @@ for reg in REGS:
     fig = page(DARK)
     yy = text(fig, 110, 120, rname(reg)[0].upper() + rname(reg)[1:], 64, "white", "bold", width=1700, ls=1.15)
     text(fig, 110, yy + 20, rcut(reg), 30, "#C9D3E3", width=1650)
-    hdr = ["", "data", "MC", "data/MC", "DY+b", "DY+c", "DY+light", "tt̄+VV", "kept"]
+    hdr = ["", "data", "MC", "data/MC", "DY+b", "DY+c", "DY+light", "tt̄+ST+VV" if ALLBKG else "tt̄+VV", "kept"]
     xs = [110, 330, 560, 790, 1060, 1210, 1360, 1540, 1700]
     for x, h in zip(xs, hdr):
         text(fig, x, 430, h, 26, "#C9D3E3", "bold")
@@ -272,20 +282,25 @@ for reg in REGS:
 
 # ------------------------------------------------------------------ summary
 if JME:
-    NB = {reg: json.load(open(f"{RD}/jmefwd_vs_v2/numbers_{reg}.json")) for reg in REGS}
+    NB = {reg: json.load(open(f"{NBDIR}/numbers_{reg}.json")) for reg in REGS}
     fig = page()
     y = heading(fig, "Summary of the numbers in this deck",
-                "All cuts unless stated. Z→ee / Z→μμ. The comparison with run v2 is in slides_zbzc_full_v2jme_Summer22.pdf.") + 6
+                "All cuts unless stated. Z→ee / Z→μμ. " + ("data/MC before = JME-recipe run without the new backgrounds."
+                if ALLBKG else "The comparison with run v2 is in slides_zbzc_full_v2jme_Summer22.pdf.")) + 6
     rows = []
     for reg in REGS:
         e, m = CMP["Zee"][reg], CMP["Zmm"][reg]
-        rows.append([rname(reg), f"{e['r']:.3f} / {m['r']:.3f}",
+        b0 = CMP_ALL["v1"]
+        rows.append([rname(reg)] + ([f"{b0['Zee'][reg]['r']:.3f} / {b0['Zmm'][reg]['r']:.3f}"] if ALLBKG else []) + [
+                     f"{e['r']:.3f} / {m['r']:.3f}",
                      " / ".join(f"{NB[reg]['met_pt_nm1'][ch]['full']['metbins']['50-100'][0]:.2f}" for ch in CHS),
                      f"{100 * e['frac']['b']:.0f} / {100 * e['frac']['c']:.0f} %",
                      f"{e['slope_zpt'][0]:+.1f} / {m['slope_zpt'][0]:+.1f}",
                      f"{e['slope_jetpt'][0]:+.1f} / {m['slope_jetpt'][0]:+.1f}"])
-    table(fig, 110, y, [("region", 330, "left"), ("data/MC", 230, "right"), ("MET 50–100 (no MET cut)", 330, "right"),
-                        ("DY+b / DY+c (ee)", 260, "right"), ("slope pT(ℓℓ)", 250, "right"), ("slope jet pT", 250, "right")],
+    W = (260, 220, 220, 300, 240, 230, 230) if ALLBKG else (330, 0, 230, 330, 260, 250, 250)
+    table(fig, 110, y, [("region", W[0], "left")] + ([("data/MC before", W[1], "right")] if ALLBKG else []) + [
+                        ("data/MC", W[2], "right"), ("MET 50–100 (no MET cut)", W[3], "right"),
+                        ("DY+b / DY+c (ee)", W[4], "right"), ("slope pT(ℓℓ)", W[5], "right"), ("slope jet pT", W[6], "right")],
           rows, 20)
     deck.save(fig)
 else:

@@ -1,0 +1,10 @@
+{
+ "TTtoLNu2Q_TuneCP5_13p6TeV_powheg-pythia8": 126726994,
+ "TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8": 24047488,
+ "TBbarQ_t-channel_4FS_TuneCP5_13p6TeV_powheg-madspin-pythia8": 2973675,
+ "TbarBQ_t-channel_4FS_TuneCP5_13p6TeV_powheg-madspin-pythia8": 1433215,
+ "TBbartoLplusNuBbar-s-channel-4FS_TuneCP5_13p6TeV_amcatnlo-pythia8": 1271280,
+ "TbarBtoLminusNuB-s-channel-4FS_TuneCP5_13p6TeV_amcatnlo-pythia8": 785520,
+ "TWminus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8": 1485032,
+ "TbarWplus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8": 1412032
+}

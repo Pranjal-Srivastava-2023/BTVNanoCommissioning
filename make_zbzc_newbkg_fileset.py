@@ -10,9 +10,16 @@ Files are spread evenly over each DAS dataset (not the first 20), read via root:
 Per-file DAS event counts are stored next to the fileset (for the processed-events check).
 
 Output: metadata/Zb_Zc_ratio_run3_Summer22_newbkg_20files.json (+ _nevents.json)
+
+--full (2026-12-10, after the test): ALL files of single top (t-, s-channel, tW), tt semilep (v5-v2 + ext1) and
+tt dilep ext1 (to be merged with the full run's tt dilep v5-v2); tt hadronic dropped (negligible in the test).
+Output: metadata/Zb_Zc_ratio_run3_Summer22_newbkg_full.json (+ _nevents.json)
 """
 import json
 import subprocess
+import sys
+
+FULL = "--full" in sys.argv
 
 DAS = "/cvmfs/cms.cern.ch/common/dasgoclient"
 XRD = "root://cmsxrootd.fnal.gov/"
@@ -45,14 +52,20 @@ def das_files(dataset):
 
 
 fs, nev = {}, {}
+if FULL:
+    OUT = "metadata/Zb_Zc_ratio_run3_Summer22_newbkg_full.json"
+    SAMPLES.pop("TTto4Q_TuneCP5_13p6TeV_powheg-pythia8")
 for proc, parts in SAMPLES.items():
     per = NFILES // len(parts)
     picked = []
     for part in parts:
         ds = f"/{proc}/{TAG}{part}/NANOAODSIM"
         rows = das_files(ds)
-        step = len(rows) / per
-        sel = [rows[int(i * step)] for i in range(per)]
+        if FULL:
+            sel = rows
+        else:
+            step = len(rows) / per
+            sel = [rows[int(i * step)] for i in range(per)]
         picked += sel
         print(f"{ds}: {len(rows)} files, picked {len(sel)} ({sum(n for _, n in sel)} events)")
     fs[proc] = [XRD + name for name, _ in picked]

@@ -32,7 +32,7 @@ COMP = ("b", "c", "l", "bkg")
 def kind(ds):
     if ds.startswith("DYto2L"):
         return "DY"
-    if ds.startswith(("TTto", "WW", "WZ", "ZZ")):
+    if ds.startswith(("TTto", "WW", "WZ", "ZZ", "TBbar", "TbarB", "TWminus", "TbarWplus")):  # + single top (2026-12-10)
         return "bkg"
     return "data_Zmm" if ds.startswith(("Muon", "SingleMuon")) else "data_Zee"
 

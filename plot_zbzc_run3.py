@@ -6,7 +6,7 @@ by xsec * lumi[channel] / sumw (metadata/Zb_Zc_ratio_xsections_run3.json); data 
 each channel come from its own PD only (Zmm: Muon/Muon0, Zee: EGamma/EGamma0).
 
 Stack: DY split by leading-jet flavour (hadronFlavour b/c/light; *_parton.png:
-partonFlavour), ttbar (TTto2L2Nu) and VV (WW+WZ+ZZ), smallest component at the
+partonFlavour), ttbar (TTto2L2Nu [+ LNu2Q]), single top (if run) and VV (WW+WZ+ZZ), smallest component at the
 bottom of the log stack (order from Zee + Zmm together, same in both panels; fixed
 legend order); hatched band = MC stat. uncertainty; lower panel data/MC.
 N_jet >= 5 is merged into one bin. "all" sums the four campaigns.
@@ -81,12 +81,29 @@ for c in camps:
 LUMI_TOT = {ch: sum(LUMI[c][ch] for c in camps) for ch in CHANNELS}
 
 
+# background groups (2026-12-10: tt semilep and single top added to the nominal)
+TT_PRE = ("TTto2L2Nu", "TTtoLNu2Q", "TTto4Q")
+ST_PRE = ("TBbarQ", "TbarBQ", "TBbartoLplusNuBbar", "TbarBtoLminusNuB", "TWminus", "TbarWplus")
+TT_NAME = {"TTto2L2Nu": "2L2Nu", "TTtoLNu2Q": "LNu2Q", "TTto4Q": "4Q"}
+
+
+def tt_label(datasets):
+    have = [v for k, v in TT_NAME.items() if any(d.startswith(k) for d in datasets)]
+    return "$t\\bar{t}$ (" + " + ".join(have or ["2L2Nu"]) + ")"
+
+
+ST_LABEL = "single top (tW, t-, s-ch.)"
+ST_COLOR = "#c0392b"
+
+
 def kind(ds):
     """Process group of a dataset."""
     if ds.startswith("DYto2L"):
         return "DY"
-    if ds.startswith("TTto2L2Nu"):
+    if ds.startswith(TT_PRE):  # tt dilep, + semilep / hadronic from 2026-12-10
         return "tt"
+    if ds.startswith(ST_PRE):  # single top t-, s-channel, tW (2026-12-10)
+        return "ST"
     if ds.split("_")[0] in ("WW", "WZ", "ZZ"):
         return "VV"
     if ds.startswith(("Muon", "SingleMuon")):  # SingleMuon: start of 2022C (full run v2)
@@ -110,7 +127,10 @@ PARTON = {"axis": "pflav", "dy": ["none", "g", "uds", "c", "b"],
                     "c": "#7fb3e6", "b": "#f2a65a"}}
 # diboson label lists the samples actually run (Summer22 WW was dropped: reads too slow)
 VV_HAVE = sorted({ds.split("_")[0] for c in camps for ds in OUT[c] if ds.split("_")[0] in ("WW", "WZ", "ZZ")})
-BKG = {"tt": ("$t\\bar{t}$ (2L2Nu)", "#8e44ad"), "VV": (f"VV ({', '.join(VV_HAVE)})", "#16a085")}
+ALL_DS = {ds for c in camps for ds in OUT[c]}
+BKG = {"tt": (tt_label(ALL_DS), "#8e44ad"), "VV": (f"VV ({', '.join(VV_HAVE)})", "#16a085")}
+if any(kind(ds) == "ST" for ds in ALL_DS):
+    BKG["ST"] = (ST_LABEL, ST_COLOR)
 
 
 # plot name -> (histogram, extra slice) for the MET study plots (ZBZC_MET=1, 2026-11-16): one
@@ -236,7 +256,7 @@ def stack(var, flav, suffix="", zoom=None):
     # fixed legend order, independent of the yields: Data, MC stat., VV, tt,
     # then DY from the heaviest flavour down (DY + b, DY + c, DY + light)
     legend_order = (["Data", "MC stat. unc."]
-                    + [BKG[k][0] for k in ("VV", "tt")]
+                    + [BKG[k][0] for k in ("VV", "ST", "tt") if k in BKG]
                     + [flav["label"][k] for k in flav["dy"][::-1]])
     for ax, rax, ch in zip(axes[0], axes[1], CHANNELS):
         comp = comps[ch]
@@ -276,7 +296,8 @@ def stack(var, flav, suffix="", zoom=None):
         hdl, lab = ax.get_legend_handles_labels()
         byname = dict(zip(lab, hdl))
         keep = [n for n in legend_order if n in byname]
-        ax.legend([byname[n] for n in keep], keep, fontsize=13, loc="upper right", ncol=2)
+        ax.legend([byname[n] for n in keep], keep, fontsize=13 if len(keep) <= 7 else 11, loc="upper right", ncol=2,
+                  columnspacing=1.0 if len(keep) <= 7 else 0.6, handlelength=2.0 if len(keep) <= 7 else 1.4)
         cms_label(ax, ch)
         xlabel = comp[mc[0]].axes[0].label
         ax.set_xlabel("")
@@ -432,7 +453,7 @@ for c in camps:
         dat = np.zeros(len(steps))
         for ds, o in OUT[c].items():
             k = kind(ds)
-            if k in ("DY", "tt", "VV"):
+            if k in ("DY", "tt", "VV", "ST"):
                 mc += np.array([o["cutflow"][ch][s] for s in steps]) * scale(c, ds, ch)
             elif k == f"data_{ch}":
                 dat += np.array([o["cutflow_raw"][ch][s] for s in steps])

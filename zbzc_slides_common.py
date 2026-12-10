@@ -448,7 +448,10 @@ def setup_slides(deck):
     y = bullets(fig, xl, y + 14, cw, "Simulation (Run3Summer22, NanoAODv12)", [
         "Drell–Yan: DYto2L-2Jets, MadGraph5_aMC@NLO with FxFx merging (0, 1, 2 partons at NLO), m(ℓℓ) > 50 GeV. "
         "Inclusive sample used for generator pT(ℓℓ) < 100 GeV, pT(ℓℓ)-binned samples above (100–200, 200–400, 400–600, > 600).",
-        "Backgrounds: tt̄ → 2ℓ2ν (POWHEG), WW, WZ, ZZ (Pythia8).",
+        ("Backgrounds: tt̄ → 2ℓ2ν (POWHEG, v5 + ext1 merged), tt̄ → ℓν2q (POWHEG, v5 + ext1), single top: tW and t̄W "
+         "(DR, ≥ 1 lepton, POWHEG), t-channel top and antitop (4FS, POWHEG + MadSpin), s-channel top and antitop (4FS, "
+         "leptonic, aMC@NLO); WW, WZ, ZZ (Pythia8). ZH (H→bb, Z→ℓℓ) not included yet (no cross-section)."
+         if SETUP.get("allbkg") else "Backgrounds: tt̄ → 2ℓ2ν (POWHEG), WW, WZ, ZZ (Pythia8)."),
         "Each sample scaled to cross section × luminosity / sum of generator weights. "
         + ("All files of every sample; the number of events read was checked against DAS for every sample."
            if SETUP.get("full") else "20 files per sample."),
