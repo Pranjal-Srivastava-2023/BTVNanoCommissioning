@@ -2,7 +2,25 @@
 
 Run 2 QCD_sf work is in `SESSION_NOTES.md`; this file is only the Run 3 ratio measurement.
 
-## RESUME HERE (2026-12-07): PAUSED end of day 2026-12-06 ("continue tomorrow"), nothing running, all pushed
+## RESUME HERE (2026-12-10): extra-background 20-file test DONE, pushed dafa1ea, nothing running
+
+Group LIKED the JME forward-jet recipe (fixes MET) -> accepted as the 2022 nominal. Group then asked for more MC
+(tt semilep/had/dilep incl. ext1, single top t/s, tW, WW/WZ/ZZ, ZH). Already in the full run: TTto2L2Nu v5-v2 (not
+ext1), WW (EOS copy), WZ, ZZ. Ran the missing ones on 20 files each (make_zbzc_newbkg_fileset.py ->
+metadata/Zb_Zc_ratio_run3_Summer22_newbkg_20files.json; run zbzc_run3_20f_newbkg, wf Zb_Zc_ratio_v2_jmefull,
+9/9 chunks OK try 1, events == DAS). ZH skipped on user request (no xsec in helpers/xsection.py).
+8 xsecs added to metadata/Zb_Zc_ratio_xsections_run3.json (the file the plots use; NOT helpers/xsection.py).
+compare_zbzc_newbkg.py (new samples ADDED on top of full_v2jme MC; tt dilep ext1 only as cross-check, not added)
+-> hists_zbzc_run3_20f_newbkg/Summer22/newbkg_yields.{txt,json}, newbkg_fraction.png, newbkg_shape_*.png.
+Deck: hists_zbzc_run3_20f_newbkg/Summer22/slides_zbzc_newbkg_Summer22.pdf (5 p., make_zbzc_newbkg_slides_pdf.py).
+Results: tW 9-11 % of tt dilep in every region (0.04 % of MC no tag, 0.67/0.70 % b-tag T); tt semilep <= 0.13 %
+(larger in mumu); tt had 1 raw event of 5.6M; t-/s-channel <= 0.02 %. data/MC <= -0.8 %; b/c ratio data/MC -0.2 (L),
+-0.5 (M), -0.7 % (T), well inside SF unc. tt dilep ext1/full = 1.013+-0.022 / 1.005+-0.017 (normalisation OK).
+Proposal (ask user): next full run = add tW + tt semilep, merge tt dilep ext1 into tt dilep, ZH once xsec fixed,
+t/s-channel optional, skip tt had. plot_zbzc_run3.py kind() still knows only TTto2L2Nu/VV -> must add groups first.
+Other open points unchanged (npv before MET cut, Z pT weights re-derivation, JetMET MET treatment, JES/JER, 22EE).
+
+## (earlier) RESUME HERE (2026-12-07): PAUSED end of day 2026-12-06 ("continue tomorrow"), nothing running, all pushed
 
 State: full Summer22 run with the JetMET forward-jet recipe (zbzc_run3_full_v2jme) DONE and checked (100/100 chunks,
 events == DAS, lumi == v2). Everything committed and pushed to myfork coffea_machine (last 558e516 + this NOTES commit).
