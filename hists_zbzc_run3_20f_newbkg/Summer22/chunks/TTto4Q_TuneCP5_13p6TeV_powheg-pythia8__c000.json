@@ -1,0 +1,24 @@
+{
+ "TTto4Q_TuneCP5_13p6TeV_powheg-pythia8": [
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5-v2/2520000/0c34a4da-361a-4fe3-bb40-8f10137c50a5.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5-v2/2520000/48da1c51-7001-4cfb-83c0-b466b7e371bd.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5-v2/2520000/bc458a1c-7b8f-4744-a829-f1a5f3b06ee8.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5-v2/2540000/17cebb3d-943c-42fc-a309-bfa423e94093.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5-v2/2540000/5022250d-449e-453e-ab74-1bcd4c2c2463.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5-v2/2540000/7caffb5e-4784-4f8f-8d95-33dcfca60511.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5-v2/2540000/a93e7043-35ec-4d94-985a-e441bb2fc668.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5-v2/2540000/c3ed410d-9fb7-463c-9871-9cbbbb7f5b2c.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5-v2/2540000/febcf29a-5b65-4660-8cf3-c77f7dfbdac8.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5-v2/30000/f6520d58-0af9-4211-8752-9c950e55cafc.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5_ext1-v2/2520000/00a70e3c-2fa7-440c-9b75-d516c76b3a97.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5_ext1-v2/2520000/51fd26be-8b99-4b21-8e03-69a052065343.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5_ext1-v2/2520000/b6127904-80ef-4af3-849a-8949afc084ac.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5_ext1-v2/2530000/5662a776-ffe6-4a7c-b836-b79093f5fbb1.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5_ext1-v2/2540000/1094b33c-5c44-4631-94b3-7ab85b9cc0e8.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5_ext1-v2/2540000/779375e8-7dbe-487a-b818-79ce4a42da72.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5_ext1-v2/2540000/d6bb916d-d833-4e38-885f-7b4d4b5ac14e.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5_ext1-v2/30000/6a4d1fdf-26e6-4a02-b4a4-4cc26671c794.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5_ext1-v2/40000/6abfee5d-9528-404c-937f-6d1d81068a12.root",
+  "root://cmsxrootd.fnal.gov//store/mc/Run3Summer22NanoAODv12/TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_v5_ext1-v2/50000/1c3799f2-2029-4220-868f-29ccf171ba7b.root"
+ ]
+}

@@ -1,0 +1,13 @@
+2026-12-10 09:39:27 split metadata/Zb_Zc_ratio_run3_Summer22_newbkg_20files.json: 180 files of 9 datasets -> 9 chunks of <= 20 files in hists_zbzc_run3_20f_newbkg/Summer22/chunks
+2026-12-10 09:40:02 run: 9 chunks to do, 3 lanes, scaleout 12, timeout 7200s, 3 tries, workflow Zb_Zc_ratio_v2_jmefull
+2026-12-10 09:44:48 TBbarQ_t-channel_4FS_TuneCP5_13p6TeV_powheg-madspin-pythia8__c000 try 1 rc=0 OK 285s
+2026-12-10 09:45:31 TBbartoLplusNuBbar-s-channel-4FS_TuneCP5_13p6TeV_amcatnlo-pythia8__c000 try 1 rc=0 OK 329s
+2026-12-10 09:47:24 TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8__c000 try 1 rc=0 OK 442s
+2026-12-10 09:55:23 TTtoLNu2Q_TuneCP5_13p6TeV_powheg-pythia8__c000 try 1 rc=0 OK 591s
+2026-12-10 09:56:02 TWminus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8__c000 try 1 rc=0 OK 517s
+2026-12-10 10:00:22 TbarBQ_t-channel_4FS_TuneCP5_13p6TeV_powheg-madspin-pythia8__c000 try 1 rc=0 OK 298s
+2026-12-10 10:00:40 TbarBtoLminusNuB-s-channel-4FS_TuneCP5_13p6TeV_amcatnlo-pythia8__c000 try 1 rc=0 OK 278s
+2026-12-10 10:04:47 TTto4Q_TuneCP5_13p6TeV_powheg-pythia8__c000 try 1 rc=0 OK 1199s
+2026-12-10 10:09:26 TbarWplus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8__c000 try 1 rc=0 OK 543s
+2026-12-10 10:09:26 run finished: 9 OK, 0 FAILED of 9
+2026-12-10 10:09:26 ALL DONE

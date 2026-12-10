@@ -1,5 +1,5 @@
 {
-    "_comment": "13.6 TeV xsecs [pb] for the Zb_Zc_ratio Run 3 run (all four campaigns; same generators and energy). DY: as metadata/Zb_Zc_ratio_xsections_Summer22.json (inclusive MLL-50 from helpers/xsection.py; PTLL-X = inclusive x signed fraction of inclusive events with LHE_Vpt > X, measured on Summer22). TTto2L2Nu: NNLO, helpers/xsection.py. WW/WZ/ZZ: TOP-22-012 values from helpers/xsection.py (the higher-order numbers, not the LO GenXSecAnalyzer ones). Normalize as xsec * lumi[channel] / sumw; lumi per campaign and channel from hists_zbzc_run3/<campaign>/lumi.json.",
+    "_comment": "13.6 TeV xsecs [pb] for the Zb_Zc_ratio Run 3 run (all four campaigns; same generators and energy). DY: as metadata/Zb_Zc_ratio_xsections_Summer22.json (inclusive MLL-50 from helpers/xsection.py; PTLL-X = inclusive x signed fraction of inclusive events with LHE_Vpt > X, measured on Summer22). TTto2L2Nu: NNLO, helpers/xsection.py. WW/WZ/ZZ: TOP-22-012 values from helpers/xsection.py (the higher-order numbers, not the LO GenXSecAnalyzer ones). Normalize as xsec * lumi[channel] / sumw; lumi per campaign and channel from hists_zbzc_run3/<campaign>/lumi.json. Added 2026-12-10 (extra backgrounds, values from helpers/xsection.py): TTtoLNu2Q 407.4 (NNLO, PDG 2025 BRs), TTto4Q 422.3 (xsection.py 'Automatically computed'; a value with the same BRs as 2L2Nu/LNu2Q would be ~420), single top t-channel 145.0 / 87.2 and tW (DR, >=1 lepton) 24.2 each from TOP-22-012, s-channel leptonic 2.370 / 1.484 (SingleTopNNLORef x PDG 2025 BR(W->lnu)). ZH not added (no cross-section yet).",
     "DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8": 6346.0,
     "DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8": 104.97,
     "DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8": 11.239,
@@ -8,5 +8,13 @@
     "TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8": 98.88,
     "WW_TuneCP5_13p6TeV_pythia8": 75.9,
     "WZ_TuneCP5_13p6TeV_pythia8": 27.6,
-    "ZZ_TuneCP5_13p6TeV_pythia8": 12.17
+    "ZZ_TuneCP5_13p6TeV_pythia8": 12.17,
+    "TTtoLNu2Q_TuneCP5_13p6TeV_powheg-pythia8": 407.4,
+    "TTto4Q_TuneCP5_13p6TeV_powheg-pythia8": 422.3,
+    "TBbarQ_t-channel_4FS_TuneCP5_13p6TeV_powheg-madspin-pythia8": 145.0,
+    "TbarBQ_t-channel_4FS_TuneCP5_13p6TeV_powheg-madspin-pythia8": 87.2,
+    "TBbartoLplusNuBbar-s-channel-4FS_TuneCP5_13p6TeV_amcatnlo-pythia8": 2.37,
+    "TbarBtoLminusNuB-s-channel-4FS_TuneCP5_13p6TeV_amcatnlo-pythia8": 1.484,
+    "TWminus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8": 24.2,
+    "TbarWplus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8": 24.2
 }

@@ -1,0 +1,10 @@
+dataset  processed_events  DAS_events  ratio  chunks
+TBbarQ_t-channel_4FS_TuneCP5_13p6TeV_powheg-madspin-pythia8  1168425  1168425  1.000000  1/1
+TBbartoLplusNuBbar-s-channel-4FS_TuneCP5_13p6TeV_amcatnlo-pythia8  891458  891458  1.000000  1/1
+TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8  1200320  1200320  1.000000  1/1
+TTto4Q_TuneCP5_13p6TeV_powheg-pythia8  5616696  5616696  1.000000  1/1
+TTtoLNu2Q_TuneCP5_13p6TeV_powheg-pythia8  3972743  3972743  1.000000  1/1
+TWminus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8  1425091  1425091  1.000000  1/1
+TbarBQ_t-channel_4FS_TuneCP5_13p6TeV_powheg-madspin-pythia8  679599  679599  1.000000  1/1
+TbarBtoLminusNuB-s-channel-4FS_TuneCP5_13p6TeV_amcatnlo-pythia8  728324  728324  1.000000  1/1
+TbarWplus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8  1412032  1412032  1.000000  1/1
