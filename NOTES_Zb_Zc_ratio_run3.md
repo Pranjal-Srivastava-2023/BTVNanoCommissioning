@@ -2,7 +2,22 @@
 
 Run 2 QCD_sf work is in `SESSION_NOTES.md`; this file is only the Run 3 ratio measurement.
 
-## RESUME HERE (2026-12-10): extra-background 20-file test DONE, pushed dafa1ea, nothing running
+## RESUME HERE (2026-12-10 midday): FULL run of the new backgrounds RUNNING (launched 10:54 cmslpc337)
+
+User (after the 20-file test): "go for next steps, we want full set of kinematic plots as usual"; also wants single top.
+Run zbzc_run3_full_newbkg (wf Zb_Zc_ratio_v2_jmefull, code unchanged since 7a7b6c5 -> DY/data of zbzc_run3_full_v2jme
+reused, NOT rerun): ALL files of single top (TBbarQ, TbarBQ t-ch.; TBbartoLplusNuBbar, TbarBtoLminusNuB s-ch.; TWminus,
+TbarWplus), TTtoLNu2Q (v5-v2 + ext1), TTto2L2Nu ext1; tt hadronic dropped. metadata/..._newbkg_full.json, 1333 files,
+159.6M events, 48 chunks of 30 files, 3 lanes, expected ~2.5-3 h. Driver log logs_zbzc_full_driver_cmslpc337_20261210_1054.log.
+After ALL DONE (zbb-btv env): ./postprocess_zbzc_full_allbkg.sh (merge + DAS check, make_zbzc_allbkg_combined.py ->
+zbzc_run3_full_v2jme_allbkg with tt dilep v5-v2 + ext1 summed, 7-region plots, syst, compare (v1 = v2jme), side by side
+-> allbkg_vs_v2jme/, compare_zbzc_newbkg.py with ZBZC_NEWBKG_DIR=hists_zbzc_run3_full_newbkg/Summer22); then
+ZBZC_KIN_ALLBKG=1 PYTHONPATH=$PWD python make_zbzc_full_v2_kin_slides_pdf.py --date "10 December 2026" and
+ZBZC_NEWBKG_FULL=1 PYTHONPATH=$PWD python make_zbzc_newbkg_slides_pdf.py (rewrite its conclusion page by hand from the
+full-stat numbers first); commit + push with plots; give PDF paths. Dry run (hists_zbzc_run3_allbkg_dryrun, 20-file
+outputs, gitignored scratch) worked for plots / syst / compare / side by side. Code pushed d55a5ab.
+
+## (earlier) RESUME HERE (2026-12-10): extra-background 20-file test DONE, pushed dafa1ea, nothing running
 
 Group LIKED the JME forward-jet recipe (fixes MET) -> accepted as the 2022 nominal. Group then asked for more MC
 (tt semilep/had/dilep incl. ext1, single top t/s, tW, WW/WZ/ZZ, ZH). Already in the full run: TTto2L2Nu v5-v2 (not
