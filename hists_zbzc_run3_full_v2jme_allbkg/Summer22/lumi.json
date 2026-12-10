@@ -1,0 +1,31 @@
+{
+  "Zee": 7986.679914016,
+  "Zmm": 7979.039775179999,
+  "datasets": {
+    "EGamma_Run2022C": {
+      "nls": 25898,
+      "brilcalc_pb": 5019.369156925,
+      "factor": 1.0
+    },
+    "EGamma_Run2022D": {
+      "nls": 10862,
+      "brilcalc_pb": 2967.310757091,
+      "factor": 1.0
+    },
+    "Muon_Run2022C": {
+      "nls": 19170,
+      "brilcalc_pb": 4472.040777695,
+      "factor": 1.0
+    },
+    "Muon_Run2022D": {
+      "nls": 10856,
+      "brilcalc_pb": 2966.059542951,
+      "factor": 1.0
+    },
+    "SingleMuon_Run2022C": {
+      "nls": 6705,
+      "brilcalc_pb": 540.939454534,
+      "factor": 1.0
+    }
+  }
+}

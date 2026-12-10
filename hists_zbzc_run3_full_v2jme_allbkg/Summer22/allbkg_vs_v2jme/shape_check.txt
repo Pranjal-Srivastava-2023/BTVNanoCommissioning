@@ -1,0 +1,73 @@
+shape chi2 (MC scaled to data, bins with >= 10 MC events), baseline -> rule 1 -> full recipe
+z_mass|incl|Zee                 74.0 ->    72.5 /39
+z_mass|incl|Zmm                 68.7 ->    73.3 /39
+z_pt|incl|Zee                   53.7 ->    53.4 /53  slope +0.8 -> +0.8 (±0.4)
+z_pt|incl|Zmm                   48.1 ->    47.8 /55  slope +0.0 -> -0.0 (±0.3)
+z_eta|incl|Zee                  80.0 ->    80.5 /49
+z_eta|incl|Zmm                  65.3 ->    65.8 /49
+lep0_pt|incl|Zee                67.6 ->    67.5 /39  slope +1.3 -> +1.2 (±0.7)
+lep0_pt|incl|Zmm                55.7 ->    55.6 /42  slope +0.1 -> +0.1 (±0.6)
+lep0_eta|incl|Zee               74.6 ->    75.0 /24
+lep0_eta|incl|Zmm               69.0 ->    69.1 /24
+lep0_phi|incl|Zee               42.9 ->    42.9 /31
+lep0_phi|incl|Zmm               56.1 ->    56.3 /31
+lep1_pt|incl|Zee                22.0 ->    22.1 /19  slope +1.9 -> +1.9 (±1.8)
+lep1_pt|incl|Zmm                14.9 ->    14.9 /20  slope +3.1 -> +3.1 (±1.5)
+lep1_eta|incl|Zee               87.0 ->    87.0 /24
+lep1_eta|incl|Zmm               53.8 ->    54.1 /24
+lep1_phi|incl|Zee               35.8 ->    35.8 /31
+lep1_phi|incl|Zmm               44.8 ->    44.8 /31
+dR_ll|incl|Zee                  23.9 ->    23.9 /17
+dR_ll|incl|Zmm                  18.6 ->    18.7 /17
+dphi_ll|incl|Zee                28.3 ->    28.3 /31
+dphi_ll|incl|Zmm                43.0 ->    43.4 /31
+n_jet|incl|Zee                1164.7 ->  1166.1 /6  groups 1.014 0.933 0.921 1.116 1.480 | 1.014 0.933 0.921 1.114 1.476
+n_jet|incl|Zmm                1853.8 ->  1855.3 /7  groups 1.013 0.933 0.923 1.111 1.450 | 1.013 0.932 0.922 1.108 1.443
+jet_pt|incl|Zee                108.5 ->   109.7 /49  slope -3.7 -> -3.7 (±0.5)
+jet_pt|incl|Zmm                160.2 ->   163.3 /49  slope -4.0 -> -4.1 (±0.4)
+jet_eta|incl|Zee               162.6 ->   162.7 /24
+jet_eta|incl|Zmm               238.3 ->   238.8 /24
+jet_phi|incl|Zee                33.8 ->    33.9 /31
+jet_phi|incl|Zmm                53.5 ->    53.7 /31
+jet1_pt|incl|Zee                49.1 ->    49.5 /34  slope -4.4 -> -4.4 (±1.6)
+jet1_pt|incl|Zmm                63.5 ->    64.4 /39  slope -4.7 -> -4.8 (±1.2)
+jet1_eta|incl|Zee               43.5 ->    43.5 /24
+jet1_eta|incl|Zmm               52.5 ->    52.2 /24
+dR_jj|incl|Zee                 176.4 ->   176.1 /25
+dR_jj|incl|Zmm                 279.7 ->   279.0 /26
+dphi_jj|incl|Zee               153.1 ->   153.1 /31
+dphi_jj|incl|Zmm               181.9 ->   181.2 /31
+m_jj|incl|Zee                  132.0 ->   132.5 /49
+m_jj|incl|Zmm                  218.6 ->   219.3 /49
+dphi_zj|incl|Zee               621.4 ->   618.3 /31
+dphi_zj|incl|Zmm               988.4 ->   982.3 /31
+dR_zj|incl|Zee                 237.2 ->   235.4 /29
+dR_zj|incl|Zmm                 336.2 ->   332.0 /29
+dR_lj_min|incl|Zee             112.9 ->   113.2 /22
+dR_lj_min|incl|Zmm             143.0 ->   143.5 /23
+pt_balance|incl|Zee            710.6 ->   708.2 /38
+pt_balance|incl|Zmm           1134.6 ->  1127.5 /38
+met_pt|incl|Zee                 26.5 ->    25.2 /24
+met_pt|incl|Zmm                 36.0 ->    34.0 /24
+met_pt_nm1|incl|Zee            201.7 ->   162.4 /39
+met_pt_nm1|incl|Zmm            214.7 ->   161.8 /39
+npv|incl|Zee                   214.5 ->   214.6 /54  groups 1.033 1.016 0.998 0.948 0.863 | 1.033 1.016 0.998 0.948 0.863
+npv|incl|Zmm                   253.1 ->   253.2 /57  groups 1.017 1.017 0.997 0.957 0.873 | 1.017 1.017 0.997 0.957 0.873
+jet_RobustParTB|incl|Zee       850.9 ->   853.5 /49
+jet_RobustParTB|incl|Zmm      1255.8 ->  1258.9 /49
+jet_RobustParTCvL|incl|Zee     714.6 ->   720.3 /49
+jet_RobustParTCvL|incl|Zmm    1070.4 ->  1080.9 /49
+jet_RobustParTCvB|incl|Zee    1408.8 ->  1409.0 /49
+jet_RobustParTCvB|incl|Zmm    2167.8 ->  2168.1 /49
+
+flagged (|delta chi2| > 2 sqrt(2 ndf)), baseline -> full: 10 of 420
+n_jet|btagRobustParT_L|Zee                 129.1/4 ->   150.4/5  worse
+n_jet|btagRobustParT_L|Zmm                 182.6/5 ->   173.4/5  better
+n_jet|btagRobustParT_M|Zmm                 126.9/4 ->   119.8/5  better
+n_jet|btagRobustParT_T|Zmm                 104.7/4 ->    96.9/4  better
+n_jet|ctagRobustParT_L|Zmm                 662.0/6 ->   652.6/6  better
+met_pt_nm1|incl|Zee                        201.7/39 ->   162.4/39  better
+met_pt_nm1|incl|Zmm                        214.7/39 ->   161.8/39  better
+met_pt_nm1|btagRobustParT_T|Zee             81.0/33 ->    63.9/33  better
+met_pt_nm1|ctagRobustParT_L|Zee            143.5/35 ->   124.0/36  better
+met_pt_nm1|ctagRobustParT_L|Zmm            182.6/39 ->   150.4/39  better

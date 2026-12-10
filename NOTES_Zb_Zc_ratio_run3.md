@@ -2,7 +2,24 @@
 
 Run 2 QCD_sf work is in `SESSION_NOTES.md`; this file is only the Run 3 ratio measurement.
 
-## RESUME HERE (2026-12-10 midday): FULL run of the new backgrounds RUNNING (launched 10:54 cmslpc337)
+## RESUME HERE (2026-12-10 afternoon): full new-background run DONE + combined + decks pushed, nothing running
+
+zbzc_run3_full_newbkg: 48/48 chunks, all 8 datasets processed events == DAS (hists_zbzc_run3_full_newbkg/Summer22/
+event_check.txt). TTtoLNu2Q c000 + c003 failed 3x at 4 GB (dask KilledWorker, different file each try = memory, not
+bad files) -> rerun with `--memory 8 --lanes 2` (runner skips .done chunks), both OK try 1. Use --memory 8 for
+TTtoLNu2Q in future runs.
+Combined run zbzc_run3_full_v2jme_allbkg (DY/data/VV/tt dilep of zbzc_run3_full_v2jme symlinked; tt dilep v5-v2 + ext1
+summed, 47.8M events; + tt semilep + single top). Decks:
+  hists_zbzc_run3_full_v2jme_allbkg/Summer22/slides_zbzc_full_v2jme_allbkg_kinematics_Summer22.pdf (343 p.)
+  hists_zbzc_run3_full_newbkg/Summer22/slides_zbzc_newbkg_full_Summer22.pdf (5 p., full-stat conclusion page)
+Results (full stat, = 20-file test): tW 9-11 % of tt in every region, 0.04 % of MC no tag, 0.67/0.70 % b-tag T;
+tt semilep <= 0.11 %; t/s-ch <= 0.017 %. data/MC change 0.02 % (no tag) to 0.8 % (b-tag T, mumu);
+b/c ratio data/MC -0.2 (L) / -0.5 (M) / -0.7 % (T). Slopes unchanged. Incl data/MC 0.937/0.927 (ee/mumu).
+Open: tt dilep ext1/nominal = 0.974-0.988 (+-0.006-0.012) in c-tag regions (~1.5 % low both channels, 2-2.5 sigma
+in Loose), b-tag/no tag 0.997-1.007; effect on c-tag MC < 0.02 %. Not investigated. ZH still missing (no xsec).
+Proposed (not yet decided by group): zbzc_run3_full_v2jme_allbkg as Summer22 nominal MC.
+
+## (earlier) RESUME HERE (2026-12-10 midday): FULL run of the new backgrounds RUNNING (launched 10:54 cmslpc337)
 
 User (after the 20-file test): "go for next steps, we want full set of kinematic plots as usual"; also wants single top.
 Run zbzc_run3_full_newbkg (wf Zb_Zc_ratio_v2_jmefull, code unchanged since 7a7b6c5 -> DY/data of zbzc_run3_full_v2jme

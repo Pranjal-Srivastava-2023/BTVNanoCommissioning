@@ -1,0 +1,169 @@
+Extra Summer22 backgrounds, all files (JME recipe workflow Zb_Zc_ratio_v2_jmefull), scaled to the full
+run lumi (Zee 7986.7 /pb, Zmm 7979.0 /pb); reference = full Summer22 run zbzc_run3_full_v2jme.
+ZH (H->bb, Z->ll) not included (no cross-section yet).
+
+== raw events passing each step (all files)
+-- Zee
+dataset                        all  lumi_slice met_filters     jetveto     trigger     leptons          OS       Zmass         MET         jet
+TBbarQ_t-channel_4FS       2973675     2973675     2972907     2821083      138862          43          30          16           8           4
+TBbartoLplusNuBbar-s-c     1271280     1271280     1271049     1221895      158673          49          28          11           7           3
+TTto2L2Nu                 24047488    24047488    24037738    22847636     7154509      669047      662727      181999       57848       53196
+TTtoLNu2Q                126726994   126726994   126672153   118253301    20125096        8932        4833        2090         884         853
+TWminus_DR_AtLeastOneL     1485032     1485032     1484346     1408145      298121        9439        9327        2478         873         663
+TbarBQ_t-channel_4FS       1433215     1433215     1432882     1359627       66032          17           9           7           6           1
+TbarBtoLminusNuB-s-cha      785520      785520      785385      755827      102869          36          21           9           4           2
+TbarWplus_DR_AtLeastOn     1412032     1412032     1411384     1339036      283710        8968        8846        2313         860         667
+-- Zmm
+dataset                        all  lumi_slice met_filters     jetveto     trigger     leptons          OS       Zmass         MET         jet
+TBbarQ_t-channel_4FS       2973675     2973675     2972907     2821083      205142         249         156          87          50          29
+TBbartoLplusNuBbar-s-c     1271280     1271280     1271049     1221895      215263         397         180          87          50          26
+TTto2L2Nu                 24047488    24047488    24037738    22847636     8864317     1051956     1044247      289598       93877       86016
+TTtoLNu2Q                126726994   126726994   126672153   118253301    25429355       43843       22452        9908        4161        4030
+TWminus_DR_AtLeastOneL     1485032     1485032     1484346     1408145      369814       14499       14282        3837        1443        1129
+TbarBQ_t-channel_4FS       1433215     1433215     1432882     1359627      100278         116          72          36          18           9
+TbarBtoLminusNuB-s-cha      785520      785520      785385      755827      139732         250         108          58          33          20
+TbarWplus_DR_AtLeastOn     1412032     1412032     1411384     1339036      351544       13904       13691        3583        1393        1107
+
+== yields after the full selection (all weights), per region; % = of total MC of the full run
+   raw = unweighted MC events passing (all files); stat = MC stat. uncertainty of the yield
+-- no tag (incl)
+      group               raw      yield     stat  % of MC  % of tt
+Zee   tW                 1330     157.84     4.78    0.039     9.97
+Zee   tt semilep          853      18.57     0.72    0.005     1.17
+Zee   tt had                0       0.00     0.00    0.000     0.00
+Zee   t-channel             5       1.38     0.87    0.000     0.09
+Zee   s-channel             5       0.06     0.05    0.000     0.00
+Zee   tt dilep ext1     53196    1582.21     7.62    0.390    99.94
+Zee   sum of new                  177.85     4.91    0.044    11.23   data/MC 0.9375 -> 0.9371
+Zee   tt dilep ext1 / tt dilep full run = 0.999 +- 0.005  (same process: must be 1)
+Zmm   tW                 2236     295.13     7.06    0.041    10.69
+Zmm   tt semilep         4030      95.78     1.71    0.013     3.47
+Zmm   tt had                0       0.00     0.00    0.000     0.00
+Zmm   t-channel            38      15.44     3.04    0.002     0.56
+Zmm   s-channel            46       0.76     0.16    0.000     0.03
+Zmm   tt dilep ext1     86016    2755.42    10.45    0.383    99.76
+Zmm   sum of new                  407.11     7.87    0.057    14.74   data/MC 0.9276 -> 0.9270
+Zmm   tt dilep ext1 / tt dilep full run = 0.998 +- 0.004  (same process: must be 1)
+
+-- b-tag L (btagRobustParT_L)
+      group               raw      yield     stat  % of MC  % of tt
+Zee   tW                 1004     116.27     4.05    0.167     9.72
+Zee   tt semilep          410       8.66     0.49    0.012     0.72
+Zee   tt had                0       0.00     0.00    0.000     0.00
+Zee   t-channel             3       0.39     0.50    0.001     0.03
+Zee   s-channel             4       0.05     0.05    0.000     0.00
+Zee   tt dilep ext1     41357    1197.08     6.55    1.718   100.06
+Zee   sum of new                  125.38     4.11    0.180    10.48   data/MC 0.9627 -> 0.9610
+Zee   tt dilep ext1 / tt dilep full run = 1.001 +- 0.005  (same process: must be 1)
+Zmm   tW                 1696     216.55     5.78    0.173    10.34
+Zmm   tt semilep         1964      46.17     1.18    0.037     2.20
+Zmm   tt had                0       0.00     0.00    0.000     0.00
+Zmm   t-channel            21       6.94     2.14    0.006     0.33
+Zmm   s-channel            37       0.65     0.15    0.001     0.03
+Zmm   tt dilep ext1     66893    2088.86     8.99    1.665    99.73
+Zmm   sum of new                  270.32     6.28    0.216    12.91   data/MC 0.9458 -> 0.9437
+Zmm   tt dilep ext1 / tt dilep full run = 0.997 +- 0.004  (same process: must be 1)
+
+-- b-tag M (btagRobustParT_M)
+      group               raw      yield     stat  % of MC  % of tt
+Zee   tW                  886     102.85     3.82    0.454     9.80
+Zee   tt semilep          315       6.65     0.43    0.029     0.63
+Zee   tt had                0       0.00     0.00    0.000     0.00
+Zee   t-channel             3       0.40     0.50    0.002     0.04
+Zee   s-channel             4       0.06     0.05    0.000     0.01
+Zee   tt dilep ext1     36585    1056.88     6.14    4.668   100.68
+Zee   sum of new                  109.95     3.87    0.486    10.47   data/MC 0.9393 -> 0.9347
+Zee   tt dilep ext1 / tt dilep full run = 1.007 +- 0.006  (same process: must be 1)
+Zmm   tW                 1477     188.90     5.39    0.477    10.27
+Zmm   tt semilep         1437      33.15     0.99    0.084     1.80
+Zmm   tt had                0       0.00     0.00    0.000     0.00
+Zmm   t-channel            15       4.98     1.86    0.013     0.27
+Zmm   s-channel            34       0.57     0.14    0.001     0.03
+Zmm   tt dilep ext1     59038    1836.84     8.41    4.641    99.84
+Zmm   sum of new                  227.59     5.79    0.575    12.37   data/MC 0.9393 -> 0.9339
+Zmm   tt dilep ext1 / tt dilep full run = 0.998 +- 0.005  (same process: must be 1)
+
+-- b-tag T (btagRobustParT_T)
+      group               raw      yield     stat  % of MC  % of tt
+Zee   tW                  756      85.95     3.45    0.669     9.82
+Zee   tt semilep          261       5.49     0.39    0.043     0.63
+Zee   tt had                0       0.00     0.00    0.000     0.00
+Zee   t-channel             3       0.38     0.49    0.003     0.04
+Zee   s-channel             3       0.03     0.04    0.000     0.00
+Zee   tt dilep ext1     31171     878.91     5.53    6.839   100.45
+Zee   sum of new                   91.85     3.50    0.715    10.50   data/MC 0.9353 -> 0.9287
+Zee   tt dilep ext1 / tt dilep full run = 1.005 +- 0.006  (same process: must be 1)
+Zmm   tW                 1243     155.69     4.84    0.697    10.19
+Zmm   tt semilep         1141      25.62     0.86    0.115     1.68
+Zmm   tt had                0       0.00     0.00    0.000     0.00
+Zmm   t-channel            11       3.69     1.53    0.017     0.24
+Zmm   s-channel            28       0.44     0.12    0.002     0.03
+Zmm   tt dilep ext1     50480    1532.12     7.57    6.855   100.32
+Zmm   sum of new                  185.45     5.15    0.830    12.14   data/MC 0.9279 -> 0.9202
+Zmm   tt dilep ext1 / tt dilep full run = 1.003 +- 0.005  (same process: must be 1)
+
+-- c-tag L (ctagRobustParT_L)
+      group               raw      yield     stat  % of MC  % of tt
+Zee   tW                  572      62.90     2.92    0.018     9.89
+Zee   tt semilep          562      12.16     0.58    0.003     1.91
+Zee   tt had                0       0.00     0.00    0.000     0.00
+Zee   t-channel             2       0.97     0.71    0.000     0.15
+Zee   s-channel             2       0.03     0.02    0.000     0.00
+Zee   tt dilep ext1     22203     628.47     4.72    0.179    98.81
+Zee   sum of new                   76.06     3.06    0.022    11.96   data/MC 0.9538 -> 0.9536
+Zee   tt dilep ext1 / tt dilep full run = 0.988 +- 0.007  (same process: must be 1)
+Zmm   tW                  990     124.10     4.69    0.020    11.13
+Zmm   tt semilep         2723      64.30     1.40    0.010     5.77
+Zmm   tt had                0       0.00     0.00    0.000     0.00
+Zmm   t-channel            27      11.40     2.55    0.002     1.02
+Zmm   s-channel            20       0.31     0.10    0.000     0.03
+Zmm   tt dilep ext1     36037    1101.28     6.50    0.176    98.78
+Zmm   sum of new                  200.10     5.52    0.032    17.95   data/MC 0.9428 -> 0.9425
+Zmm   tt dilep ext1 / tt dilep full run = 0.988 +- 0.006  (same process: must be 1)
+
+-- c-tag M (ctagRobustParT_M)
+      group               raw      yield     stat  % of MC  % of tt
+Zee   tW                  302      30.88     1.98    0.029     9.89
+Zee   tt semilep          242       5.08     0.37    0.005     1.63
+Zee   tt had                0       0.00     0.00    0.000     0.00
+Zee   t-channel             0       0.00     0.00    0.000     0.00
+Zee   s-channel             1       0.02     0.02    0.000     0.01
+Zee   tt dilep ext1     11583     307.42     3.20    0.290    98.52
+Zee   sum of new                   35.97     2.01    0.034    11.53   data/MC 0.9741 -> 0.9738
+Zee   tt dilep ext1 / tt dilep full run = 0.985 +- 0.010  (same process: must be 1)
+Zmm   tW                  514      58.99     2.89    0.031    10.74
+Zmm   tt semilep         1290      29.55     0.93    0.015     5.38
+Zmm   tt had                0       0.00     0.00    0.000     0.00
+Zmm   t-channel            17       5.98     1.85    0.003     1.09
+Zmm   s-channel            10       0.22     0.08    0.000     0.04
+Zmm   tt dilep ext1     18792     540.29     4.43    0.281    98.35
+Zmm   sum of new                   94.74     3.55    0.049    17.25   data/MC 0.9560 -> 0.9555
+Zmm   tt dilep ext1 / tt dilep full run = 0.983 +- 0.008  (same process: must be 1)
+
+-- c-tag T (ctagRobustParT_T)
+      group               raw      yield     stat  % of MC  % of tt
+Zee   tW                  192      18.84     1.51    0.075     9.16
+Zee   tt semilep          129       2.43     0.24    0.010     1.18
+Zee   tt had                0       0.00     0.00    0.000     0.00
+Zee   t-channel             0       0.00     0.00    0.000     0.00
+Zee   s-channel             1       0.02     0.02    0.000     0.01
+Zee   tt dilep ext1      8100     203.00     2.51    0.804    98.63
+Zee   sum of new                   21.30     1.53    0.084    10.35   data/MC 0.9920 -> 0.9912
+Zee   tt dilep ext1 / tt dilep full run = 0.986 +- 0.012  (same process: must be 1)
+Zmm   tW                  342      38.16     2.27    0.084    10.42
+Zmm   tt semilep          681      14.09     0.61    0.031     3.85
+Zmm   tt had                0       0.00     0.00    0.000     0.00
+Zmm   t-channel             6       1.63     1.09    0.004     0.45
+Zmm   s-channel             9       0.18     0.07    0.000     0.05
+Zmm   tt dilep ext1     13095     356.40     3.50    0.784    97.35
+Zmm   sum of new                   54.06     2.59    0.119    14.77   data/MC 0.9681 -> 0.9670
+Zmm   tt dilep ext1 / tt dilep full run = 0.974 +- 0.010  (same process: must be 1)
+
+== b/c-tag ratio data/MC, change from adding the new samples (b-tag region / c-tag region, same WP)
+L  Zee  1.0093 -> 1.0078  (-0.16 %)
+L  Zmm  1.0032 -> 1.0013  (-0.18 %)
+M  Zee  0.9643 -> 0.9599  (-0.45 %)
+M  Zmm  0.9825 -> 0.9774  (-0.52 %)
+T  Zee  0.9428 -> 0.9369  (-0.63 %)
+T  Zmm  0.9584 -> 0.9517  (-0.70 %)
+

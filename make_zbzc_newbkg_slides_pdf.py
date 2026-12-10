@@ -133,12 +133,27 @@ y = table(fig, 60, y, [("b/c-tag ratio data/MC (b-tag region / c-tag region)", 7
           [[ch_lab] + ["%.3f → %.3f (%+.1f %%)" % (bc[wp][ch][0], bc[wp][ch][1], 100 * (bc[wp][ch][1] / bc[wp][ch][0] - 1))
                        for wp in "LMT"] for ch, ch_lab in (("Zee", "Z→ee"), ("Zmm", "Z→μμ"))], 17) + 12
 tw = J["btagRobustParT_T"]
-note(fig, y, "Cross-check: tt̄ dilep ext1 (20 files) / tt̄ dilep in the full run (same process)",
-     "no tag %.3f ± %.3f / %.3f ± %.3f; b-tag T %.3f ± %.3f / %.3f ± %.3f: equal within the statistics, so the "
-     "normalisation of the 20-file test is right." % tuple(
-         v for reg in ("incl", "btagRobustParT_T") for ch in ("Zee", "Zmm")
-         for v in (J[reg][ch]["tt dilep ext1"]["yield"] / J[reg][ch]["tt_full"],
-                   J[reg][ch]["tt dilep ext1"]["stat"] / J[reg][ch]["tt_full"])), INFO, size=17)
+
+
+def ext_ratios(regs):
+    return [J[r][ch]["tt dilep ext1"]["yield"] / J[r][ch]["tt_full"] for r in regs for ch in ("Zee", "Zmm")]
+
+
+if FULL:
+    rb = ext_ratios(["incl", "btagRobustParT_L", "btagRobustParT_M", "btagRobustParT_T"])
+    rc = ext_ratios(["ctagRobustParT_L", "ctagRobustParT_M", "ctagRobustParT_T"])
+    note(fig, y, "Cross-check: tt̄ dilep ext1 (all files) / tt̄ dilep of the full run (same process, must be 1)",
+         "No tag and b-tag regions: %.3f to %.3f (± 0.004–0.006), as expected. c-tag regions: %.3f to %.3f (± 0.006–0.012), "
+         "about 1.5 %% low in both channels (2–2.5σ in Loose). Either a fluctuation or a small difference between the two "
+         "productions; tt̄ is < 1 %% of the c-tag MC, so it moves the c-tag MC by < 0.02 %%. Both parts are summed in the "
+         "combined run (2× tt̄ dilep statistics)." % (min(rb), max(rb), min(rc), max(rc)), INFO, size=17)
+else:
+    note(fig, y, "Cross-check: tt̄ dilep ext1 (20 files) / tt̄ dilep in the full run (same process)",
+         "no tag %.3f ± %.3f / %.3f ± %.3f; b-tag T %.3f ± %.3f / %.3f ± %.3f: equal within the statistics, so the "
+         "normalisation of the 20-file test is right." % tuple(
+             v for reg in ("incl", "btagRobustParT_T") for ch in ("Zee", "Zmm")
+             for v in (J[reg][ch]["tt dilep ext1"]["yield"] / J[reg][ch]["tt_full"],
+                       J[reg][ch]["tt dilep ext1"]["stat"] / J[reg][ch]["tt_full"])), INFO, size=17)
 deck.save(fig)
 
 # ------------------------------------------------------------------ 3. plots
@@ -149,6 +164,45 @@ y = heading(fig, "Same numbers as a picture, and where they sit in m(ℓℓ)",
 y = image(fig, f"{RD}/newbkg_fraction.png", y + 2, w=1500, x=210, hmax=400) + 4
 image(fig, f"{RD}/newbkg_shape_z_mass_btagRobustParT_T.png", y, w=1200, x=360, hmax=390)
 deck.save(fig)
+
+# ------------------------------------------------------------------ 4. conclusion (full statistics)
+if FULL:
+    fig = page()
+    y = heading(fig, "What we found and what we propose",
+                "All files of the new samples (event counts = DAS), added to the full Summer22 run with the JetMET "
+                "forward-jet recipe. Z→ee / Z→μμ.")
+    tws = [100 * J[r][ch]["tW"]["yield"] / J[r][ch]["tt_full"] for r, _ in REG for ch in ("Zee", "Zmm")]
+    y = note(fig, y + 4, "tW is the only new background that matters, and it is small",
+             "tW is %.0f–%.0f %% of tt̄ dilep in every region (a real second lepton and a real b jet, like tt̄). That is "
+             "%.2f / %.2f %% of the MC without a tag and %.2f / %.2f %% in the Tight b-tag region." % (
+                 min(tws), max(tws), pct("incl", "Zee", "tW"), pct("incl", "Zmm", "tW"),
+                 pct("btagRobustParT_T", "Zee", "tW"), pct("btagRobustParT_T", "Zmm", "tW")), GOOD, size=19) + 10
+    rat = [J[r][ch]["tW"]["yield"] / J[r][ch]["tt semilep"]["yield"] for r, _ in REG for ch in ("Zee", "Zmm")]
+    tch = max(pct(r, ch, g) for r, _ in REG for ch in ("Zee", "Zmm") for g in ("t-channel", "s-channel"))
+    y = note(fig, y, "tt̄ semileptonic: %.0f to %.0f times smaller than tW (closest in μμ); t- and s-channel: negligible"
+             % (min(rat), max(rat)),
+             "tt̄ semilep needs a second, non-prompt lepton: ≤ %.2f %% of MC in any region (larger in μμ: muons from b "
+             "decays). t- and s-channel single top: ≤ %.3f %% (at most one prompt lepton). tt̄ fully hadronic was not run "
+             "with all files: 1 raw event of 5.6M in the 20-file test." % (
+                 max(pct(r, ch, "tt semilep") for r, _ in REG for ch in ("Zee", "Zmm")), tch), INFO, size=19) + 10
+    dd = [100 * (J[r][ch]["MC_full"] / (J[r][ch]["MC_full"] + J[r][ch]["new_total"]["yield"]) - 1)
+          for r, _ in REG for ch in ("Zee", "Zmm")]
+    bcc = [100 * (bc[wp][ch][1] / bc[wp][ch][0] - 1) for wp in "LMT" for ch in ("Zee", "Zmm")]
+    y = note(fig, y, "Effect on our results",
+             "Adding all of them lowers data/MC by %.2f %% (no tag) to %.1f %% (Tight b-tag) and changes the b/c ratio "
+             "data/MC by %.1f %% (Loose) to %.1f %% (Tight). This is well inside the b/c SF uncertainty (Loose +1.5/−2 %%, "
+             "Medium +6/−5 %%, Tight +10/−6 %%). The shapes and slopes do not change (jet pT slope without tag −3.4 / −3.7 → −3.4 / −3.8 "
+             "%%/100 GeV). They do NOT explain the overall −6 to −7 %% data/MC or the jet pT slope." % (
+                 min(abs(v) for v in dd), max(abs(v) for v in dd), max(bcc), min(bcc)), OPEN, size=19) + 10
+    note(fig, y, "Done and proposed",
+         "Combined run zbzc_run3_full_v2jme_allbkg = DY + tt̄ dilep (nominal + ext1, 2× statistics) + tt̄ semilep + "
+         "single top (tW, t-, s-channel) + WW/WZ/ZZ, with the JetMET recipe; full kinematics deck "
+         "slides_zbzc_full_v2jme_allbkg_kinematics_Summer22.pdf. We propose it as the Summer22 nominal MC. Still missing: "
+         "ZH (no cross-section yet). Not run: tt̄ fully hadronic (negligible).", GOOD, size=19)
+    deck.save(fig)
+    deck.close()
+    print("wrote", OUT)
+    raise SystemExit(0)
 
 # ------------------------------------------------------------------ 4. conclusion
 fig = page()
