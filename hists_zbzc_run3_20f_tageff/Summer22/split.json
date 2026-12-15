@@ -1,0 +1,18 @@
+{
+ "source": "metadata/Zb_Zc_ratio_run3_Summer22_tageff_20files.json",
+ "chunk_files": 20,
+ "files": {
+  "DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8": 20,
+  "DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8": 20,
+  "DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8": 20,
+  "DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8": 20,
+  "DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8": 20,
+  "TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8": 20,
+  "WW_TuneCP5_13p6TeV_pythia8": 20,
+  "WZ_TuneCP5_13p6TeV_pythia8": 20,
+  "ZZ_TuneCP5_13p6TeV_pythia8": 20,
+  "TWminus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8": 20,
+  "TbarWplus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8": 20,
+  "TTtoLNu2Q_TuneCP5_13p6TeV_powheg-pythia8": 20
+ }
+}

@@ -108,6 +108,16 @@ slide 14; src/BTVNanoCommissioning/20251204_JetMET_PerformanceRun3.pdf):
           (HE 2.5-3 and, for 2022/2023, HF 3-5) are removed: from the Jet collection, and from
           the type-1 PuppiMET entirely (their muon-subtracted raw momentum is added back to the
           raw MET and they get no type-1 term). Data and MC.
+
+tag_eff=True (workflow "Zb_Zc_ratio_v2_jmefull_eff", 2026-12-15): MC b/c-tagging efficiency
+maps for the BTV fixed-WP method 1a (btv-wiki PerformanceCalibration/fixedWPSFRecommendations):
+eps(pT, |eta|, flav) = N(jets of hadron flavour flav passing the WP) / N(jets of flavour flav),
+from the selected jet candidates (pT > 30, |eta| < 2.5, jet ID, lepton cleaning) of events
+passing the full event selection (incl. MET < 50) with NO tagging requirement. Histograms
+"tageff" (MC weight without any tag SF) and "tageff_raw" (unweighted jet counts), axes
+channel x jets ("all" = every selected jet, "lead" = leading jet only) x flav (b, c, l) x
+wp ("all" = denominator, then btag<Tagger>_<WP> / ctag<Tagger>_<WP> for all three taggers,
+independent of `taggers`) x pT x |eta| (EFF_PT_BINS / EFF_ETA_BINS; pT > 1000 in the last bin).
 """
 
 import json
@@ -176,6 +186,14 @@ TAG_SFS = {
 def tag_name(kind, tagger, wp):
     """Region name: PNet keeps the original "btag_L"; others "btagDeepJet_L"."""
     return f"{kind}_{wp}" if tagger == "PNet" else f"{kind}{tagger}_{wp}"
+
+
+# tag_eff: binning of the MC tagging efficiency maps. pT: BTV recommendation
+# [20, 30, 50, 70, 100, 140, 200, 300, 600, 1000] from our jet threshold (30 GeV) on;
+# |eta|: as in the Z+b update of 27 Jan 2026 (5 bins up to the jet cut 2.5)
+EFF_PT_BINS = [30, 50, 70, 100, 140, 200, 300, 600, 1000]
+EFF_ETA_BINS = [0.0, 0.5, 1.0, 1.5, 2.0, 2.5]
+EFF_WPS = ["L", "M", "T"]
 
 
 # syst_sf=True: MC SF up/down variations (weight-only), filled on the sys_* histograms
@@ -377,6 +395,7 @@ class NanoProcessor(processor.ProcessorABC):
         met_variants=False,
         syst_sf=False,
         jme_fwd=None,
+        tag_eff=False,
     ):
         if campaign not in self.trigger_config:
             raise KeyError(
@@ -471,6 +490,21 @@ class NanoProcessor(processor.ProcessorABC):
             self.tags = ["incl"] + [
                 tag_name(k, t, wp) for t in self.taggers for wp in self.tag_wps for k in ("btag", "ctag")
             ]
+        # tag_eff: MC tagging efficiency maps for all three taggers and L/M/T
+        # {wp name: (kind, tagger, cuts)}, wp name always "btag<Tagger>_<WP>" (also PNet)
+        self.tag_eff = bool(tag_eff) and jet == "AK4"
+        if tag_eff and jet != "AK4":
+            raise ValueError("tag_eff needs AK4 jets")
+        self.eff_defs = {}
+        if self.tag_eff:
+            for t in TAGGERS:
+                wpv = TAGGERS[t][1] + "_wp_values"
+                for wp in EFF_WPS:
+                    self.eff_defs[f"btag{t}_{wp}"] = ("btag", t, (self.btv["btag"][wpv].evaluate(wp),))
+                    self.eff_defs[f"ctag{t}_{wp}"] = (
+                        "ctag", t,
+                        tuple(self.btv["ctag"][wpv].evaluate(wp, a) for a in ("CvL", "CvB")),
+                    )
 
     def zpt_weight(self, zpt):
         """Z pT shape weight of DY MC events (reco pT(ll); last bin open)."""
@@ -673,6 +707,17 @@ class NanoProcessor(processor.ProcessorABC):
                 "sys_lep0_pt": hs(Reg(100, 0, 1000, name="pt", label="Leading lepton $p_T$ [GeV]")),
                 "sys_met_pt": hs(Reg(25, 0, 50, name="pt", label="PUPPI $p_T^{miss}$ [GeV]")),
             })
+        if self.tag_eff:
+            eff_axes = (
+                ch,
+                hist.axis.StrCategory(["all", "lead"], name="jets"),
+                hist.axis.StrCategory(["b", "c", "l"], name="flav"),
+                hist.axis.StrCategory(["all"] + list(self.eff_defs), name="wp"),
+                V(EFF_PT_BINS, name="pt", label="AK4 jet $p_T$ [GeV]"),
+                V(EFF_ETA_BINS, name="abseta", label=r"AK4 jet $|\eta|$"),
+            )
+            hists["tageff"] = hist.Hist(*eff_axes, storage=hist.storage.Weight())
+            hists["tageff_raw"] = hist.Hist(*eff_axes, storage=hist.storage.Double())
         return hists
 
     @property
@@ -1008,6 +1053,11 @@ class NanoProcessor(processor.ProcessorABC):
                             np.sum(weight[sel_k])
                         )
 
+            # MC tagging efficiency maps: all selected jets of the fully selected
+            # events, before any tag requirement, weight without tag SF
+            if self.tag_eff and not isRealData and not self.noHist:
+                self.fill_tag_eff(output, channel, jets[mask], weight)
+
             # AK4: tag regions of the leading jet {region: (mask, SF)}
             regions = None
             if self.jet == "AK4":
@@ -1234,6 +1284,37 @@ class NanoProcessor(processor.ProcessorABC):
                 **{k: v[m] for k, v in values.items()},
                 weight=(weight * sf)[m],
             )
+
+    def fill_tag_eff(self, output, channel, jets, weight):
+        """tageff / tageff_raw: per selected jet (jets: jagged, pT-ordered, every
+        event has >= 1 jet), "all" jets and the leading jet only ("lead"); wp "all" =
+        denominator, the btag/ctag WPs = numerators (B > WP; CvL > WP and CvB > WP)."""
+        for which, js in (("all", jets), ("lead", jets[:, :1])):
+            nj = ak.to_numpy(ak.num(js))
+            if nj.sum() == 0:
+                continue
+            w = np.repeat(np.asarray(weight, dtype=float), nj)
+            flat = ak.flatten(js)
+            pt = np.clip(ak.to_numpy(flat.pt), EFF_PT_BINS[0], EFF_PT_BINS[-1] - 1e-3)
+            aeta = np.clip(np.abs(ak.to_numpy(flat.eta)), 0.0, EFF_ETA_BINS[-1] - 1e-6)
+            fl = self.jet_flavour(flat)
+
+            def score(t, s):
+                return ak.to_numpy(ak.fill_none(flat[TAGGERS[t][0] + s], -1.0))
+
+            sc = {t: {s: score(t, s) for s in ("B", "CvL", "CvB")} for t in TAGGERS}
+            passes = {"all": np.ones(len(pt), dtype=bool)}
+            for name, (kind, t, cuts) in self.eff_defs.items():
+                if kind == "btag":
+                    passes[name] = sc[t]["B"] > cuts[0]
+                else:
+                    passes[name] = (sc[t]["CvL"] > cuts[0]) & (sc[t]["CvB"] > cuts[1])
+            for name, m in passes.items():
+                if not m.any():
+                    continue
+                common = dict(channel=channel, jets=which, flav=fl[m], wp=name, pt=pt[m], abseta=aeta[m])
+                output["tageff"].fill(**common, weight=w[m])
+                output["tageff_raw"].fill(**common)
 
     def tag_regions(self, jet, isRealData):
         """

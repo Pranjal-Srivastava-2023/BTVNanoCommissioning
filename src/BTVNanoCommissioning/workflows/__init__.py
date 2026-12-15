@@ -141,6 +141,11 @@ for _m in ("jer", "full"):
         ZbZcRatioProcessor, met_xy=True, taggers=("RobustParT",), tag_wps=("L", "M", "T"), syst_sf=True,
         zpt_file=_ZPT_ZJET, jme_fwd=_m, **_zpt
     )
+# 2026-12-15: nominal (v2 + JME forward-jet recipe "full") + MC b/c-tagging efficiency maps (tageff histograms)
+workflows["Zb_Zc_ratio_v2_jmefull_eff"] = partial(
+    ZbZcRatioProcessor, met_xy=True, taggers=("RobustParT",), tag_wps=("L", "M", "T"), syst_sf=True,
+    zpt_file=_ZPT_ZJET, jme_fwd="full", tag_eff=True, **_zpt
+)
 
 # W+c
 workflows["ctag_Wc_sf"] = partial(CTAGWcTTValidSFProcessor, selectionModifier="WcM")
