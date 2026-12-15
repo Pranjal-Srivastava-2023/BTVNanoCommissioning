@@ -2,7 +2,33 @@
 
 Run 2 QCD_sf work is in `SESSION_NOTES.md`; this file is only the Run 3 ratio measurement.
 
-## RESUME HERE (2026-12-10 afternoon): full new-background run DONE + combined + decks pushed, nothing running
+## RESUME HERE (2026-12-15): MC b/c-tagging efficiency maps, 20-file test DONE, pushed 416a40f, nothing running
+
+Group meeting asked for 2D MC tagging-efficiency maps with the BTV fixed-WP formula (method 1a):
+eps(pT, |eta|, flav) = N(jets of flav passing WP) / N(jets of flav). PDFs uploaded by user in src/BTVNanoCommissioning/:
+"Recommendations for fixedWP SFs - BTV Internal Wiki.pdf" (re-uploaded 5d038fd with new charm text),
+Update_ZbJets_27Jan2026.pdf (p. 9: Hsin-Wei-style maps), Z_cjets_SMP_v_Meena_21_04_26.pdf (p. 13). User confirmed jets =
+"inclusive jet candidates which passed jets selection without tagging" (= all selected jets of fully selected events).
+Code 05ea8c2: tag_eff option -> histograms tageff / tageff_raw (channel x jets all|lead x flav x wp x pt x abseta), all 3
+taggers x b/c-tag x L/M/T, weight without tag SF; workflow Zb_Zc_ratio_v2_jmefull_eff (= nominal + maps). pT bins 30 50 70
+100 140 200 300 600 1000, |eta| 0-2.5 step 0.5. Run zbzc_run3_20f_tageff: MC only (DY 5 slices, TTto2L2Nu, TTtoLNu2Q, tW x2,
+WW/WZ/ZZ; metadata/Zb_Zc_ratio_run3_Summer22_tageff_20files.json), 12/12 OK, events == DAS, --memory 8.
+make_zbzc_tageff.py -> hists_zbzc_run3_20f_tageff/Summer22/tageff/ (maps, JSON tageff_Summer22.json, summary, ~10 min);
+deck make_zbzc_tageff_slides_pdf.py -> hists_zbzc_run3_20f_tageff/Summer22/slides_zbzc_tageff_Summer22.pdf (25 p.).
+KEY FINDINGS: (1) full event weights unusable in sparse cells (amc@NLO neg. weights + ~1e4 weight spread between DY
+slices; 3 inclusive-DY jets decide a cell: 187 +- 329 %). (2) plain pooled counts biased: eps depends on DY slice at fixed
+jet pT (b-tag T b 100-140 GeV: incl 80.7, PTLL-100 76.5, -200 73.8, -400 74.8, -600 72.3 %). (3) nominal = "sample-weighted
+counts" (each sample's jets weighted by its mean weight per jet): follows weighted, ~3x smaller errors, in [0,1].
+RobustParT T, DY all jets: b-tag b 67.3 / c 2.7 / l 0.10 %; c-tag c 43.0 / b 20.0 / l 2.9 %. all vs leading jet agree.
+c-tag eff process dependent (VV +4-7, tt -5-12 points vs DY) -> per-group maps. DY > 300 GeV still inclusive-DY limited
+(b-tag T b dip 70.6 +- 5.3 % at 300-600, not in tt). For our current analysis (leading jet, tagged regions only) eps
+cancels in method 1a (w = SF); needed for untagged jets / exclusive categories / tagging all jets.
+New wiki text: c jets get b SF in b-tag WP method (we do this); b-tag and c-tag WP SFs must NOT be combined -> use c-tag
+shape SFs if one categorisation needs both (raised on deck p. 19, open question for group/BTV).
+Next (ask user): group OK with sample-weighted counts? full MC run with Zb_Zc_ratio_v2_jmefull_eff (MC-only fileset from
+full_v2 + newbkg_full; ~3 h); decide where maps are used.
+
+## (earlier) RESUME HERE (2026-12-10 afternoon): full new-background run DONE + combined + decks pushed, nothing running
 
 zbzc_run3_full_newbkg: 48/48 chunks, all 8 datasets processed events == DAS (hists_zbzc_run3_full_newbkg/Summer22/
 event_check.txt). TTtoLNu2Q c000 + c003 failed 3x at 4 GB (dask KilledWorker, different file each try = memory, not
