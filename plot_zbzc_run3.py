@@ -60,8 +60,12 @@ if DIAG:
 TAG = os.environ.get("ZBZC_TAG", "incl")
 WP_NAME = {"L": "Loose", "M": "Medium", "T": "Tight"}
 # region names: btag_<WP> / ctag_<WP> (PNet), btag<Tagger>_<WP> / ctag<Tagger>_<WP> (DeepJet, RobustParT)
-TAGGER = (TAG[4:].split("_")[0] or "PNet") if TAG != "incl" else ""
-TAG_LABEL = "" if TAG == "incl" else f"{TAG[0]}-tagged jet ({TAGGER} {WP_NAME[TAG.split('_')[-1]]})"
+# "<kind>All<Tagger>_<WP>" (2026-12-15): >= 1 tagged jet among all selected jets, BTV method 1a weight w_SF
+ALLJETS = TAG != "incl" and TAG[4:].startswith("All")
+TAGGER = (TAG[4:].split("_")[0].removeprefix("All") or "PNet") if TAG != "incl" else ""
+TAG_LABEL = "" if TAG == "incl" else (
+    f"$\\geq$1 {TAG[0]}-tagged jet ({TAGGER} {WP_NAME[TAG.split('_')[-1]]}, $w_{{SF}}$)" if ALLJETS
+    else f"{TAG[0]}-tagged jet ({TAGGER} {WP_NAME[TAG.split('_')[-1]]})")
 plotdir = os.path.join(outdir, "plots" if TAG == "incl" else f"plots_{TAG}")
 os.makedirs(plotdir, exist_ok=True)
 
@@ -490,7 +494,7 @@ def yield_table(flav, title):
 yield_table(HADRON, "hadronFlavour")
 yield_table(PARTON, "partonFlavour")
 
-if TAG != "incl" and all("nevt_tag" in o for c in camps for o in OUT[c].values()):
+if TAG != "incl" and not ALLJETS and all("nevt_tag" in o for c in camps for o in OUT[c].values()):
     L.append(f"== {TAG}: raw tagged events and mean BTV SF of the leading jet per hadron flavour (MC),")
     WP = TAG.split("_")[-1]
     L.append(f"   and raw events in both the b-tag and the c-tag region at WP {WP}")

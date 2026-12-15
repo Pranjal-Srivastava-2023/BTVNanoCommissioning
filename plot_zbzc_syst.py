@@ -193,7 +193,8 @@ for ch in CHANNELS:
         if creg not in REGIONS:
             continue
         wp = breg.split("_")[-1]
-        key = "ratio_b_over_c" if breg == BREG else f"ratio_b_over_c_{wp}"
+        # all-jet method 1a regions (btagAll...): own keys "ratio_b_over_c_All_<WP>"
+        key = "ratio_b_over_c" if breg == BREG else f"ratio_b_over_c_{'All_' if 'All' in breg else ''}{wp}"
         mb, _, _ = get("sys_jet_pt", ch, breg)
         mcc, _, _ = get("sys_jet_pt", ch, creg)
         r0 = total(mb, "nominal").sum() / total(mcc, "nominal").sum()
@@ -220,7 +221,8 @@ XLABEL = {"sys_jet_pt": r"Leading AK4 jet $p_T$ [GeV]", "sys_jet_eta": r"Leading
           "sys_met_pt": r"PUPPI $p_T^{miss}$ [GeV]"}
 XMAX = {"sys_z_pt": 500, "sys_lep0_pt": 400}
 REG_LABEL = {r: ("no tag requirement" if r == "incl" else
-                 f"{r[0]}-tagged jet ({r[4:].split('_')[0]} {r.split('_')[-1]})") for r in REGIONS}
+                 f">= 1 {r[0]}-tagged jet ({r[7:].split('_')[0]} {r.split('_')[-1]}, w_SF)" if r[4:].startswith("All")
+                 else f"{r[0]}-tagged jet ({r[4:].split('_')[0]} {r.split('_')[-1]})") for r in REGIONS}
 for var in VARS:
     for ch in CHANNELS:
         for reg in REGIONS:
