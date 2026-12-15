@@ -2,7 +2,27 @@
 
 Run 2 QCD_sf work is in `SESSION_NOTES.md`; this file is only the Run 3 ratio measurement.
 
-## RESUME HERE (2026-12-15): MC b/c-tagging efficiency maps, 20-file test DONE, pushed 416a40f, nothing running
+## RESUME HERE (2026-12-15 evening): full map run RUNNING, then method-1a (w_SF) analysis run
+
+User approved (2026-12-15): (1) full-stat MC map run, (2) w_SF with all selected jets (Zb-update style), b-tag and c-tag
+separate, L/M/T, SF up/down, (3) analysis run with w_SF + comparison with the leading-jet results + decks.
+1. RUNNING: zbzc_run3_full_tageff (wf Zb_Zc_ratio_v2_jmefull_eff, metadata/Zb_Zc_ratio_run3_Summer22_tageff_full.json,
+   77 chunks, 3 lanes, --memory 8, launched 15:04 cmslpc368, driver PID 3752274, ~7 min/chunk -> ~18:15).
+   Progress: logs_zbzc_run3_full_tageff/Summer22/chunks/summary.log. When done: ./postprocess_zbzc_tageff_full.sh
+   (merge + DAS check + make_zbzc_tageff.py + export -> src/BTVNanoCommissioning/data/ZbZc/tageff_maps_Summer22.json).
+   Then check maps vs 20-file numbers, REWRITE the hand-written text of make_zbzc_tageff_slides_pdf.py (TREND, MODES_NOTE,
+   PROC_NOTE, "20-file" wording), build deck: PYTHONPATH=$PWD python make_zbzc_tageff_slides_pdf.py zbzc_run3_full_tageff.
+   Commit maps JSON BEFORE step 3 (workflow reads it at start of every chunk).
+2. Code (91f19f5): wsf_maps option, regions btagAllRobustParT_<WP>/ctagAll..., wsf_closure accumulator; workflow
+   Zb_Zc_ratio_v2_jmefull_wsf (full maps) / _wsf20f (20-file maps). 1-file test closure within 0-2 %.
+3. Already split (102 chunks): zbzc_run3_full_wsf, metadata/Zb_Zc_ratio_run3_Summer22_wsf_full.json (full_v2 + tW).
+   Launch: ./launch_zbzc_full.sh --run zbzc_run3_full_wsf --wf Zb_Zc_ratio_v2_jmefull_wsf --lanes 3 --memory 8
+   After: ./postprocess_zbzc_full_wsf.sh (merge, lumi, plots 13 regions, syst, compare vs v2jme, compare_zbzc_wsf.py),
+   results deck: fill FINDINGS in make_zbzc_full_wsf_slides_pdf.py, PYTHONPATH=$PWD python make_zbzc_full_wsf_slides_pdf.py
+   -> hists_zbzc_run3_full_wsf/Summer22/slides_zbzc_full_wsf_Summer22.pdf; kinematics deck:
+   ZBZC_KIN_WSF=1 PYTHONPATH=$PWD python make_zbzc_full_v2_kin_slides_pdf.py --date "..." (setup slides: SETUP wsf flag).
+
+## (earlier) RESUME HERE (2026-12-15): MC b/c-tagging efficiency maps, 20-file test DONE, pushed 416a40f, nothing running
 
 Group meeting asked for 2D MC tagging-efficiency maps with the BTV fixed-WP formula (method 1a):
 eps(pT, |eta|, flav) = N(jets of flav passing WP) / N(jets of flav). PDFs uploaded by user in src/BTVNanoCommissioning/:
