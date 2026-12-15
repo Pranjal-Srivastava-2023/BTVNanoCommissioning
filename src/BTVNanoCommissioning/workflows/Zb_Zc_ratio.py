@@ -118,6 +118,16 @@ passing the full event selection (incl. MET < 50) with NO tagging requirement. H
 channel x jets ("all" = every selected jet, "lead" = leading jet only) x flav (b, c, l) x
 wp ("all" = denominator, then btag<Tagger>_<WP> / ctag<Tagger>_<WP> for all three taggers,
 independent of `taggers`) x pT x |eta| (EFF_PT_BINS / EFF_ETA_BINS; pT > 1000 in the last bin).
+
+wsf_maps=<maps JSON> (workflow "Zb_Zc_ratio_v2_jmefull_wsf", 2026-12-15): BTV fixed-WP method 1a with the tag
+status of ALL selected jets (as in the Z+b update of 27 Jan 2026). Per tagger and WP two more regions,
+"btagAll<Tagger>_<WP>" / "ctagAll<Tagger>_<WP>" = >= 1 selected jet b-tagged / c-tagged, MC weight
+w_SF = prod(tagged jets) SF x prod(untagged jets) (1 - SF eps) / (1 - eps) over all selected jets, b-tag and c-tag
+separately (BTV: their SFs must not be combined). SF as in tag_regions (TAG_SFS); eps(pT, |eta|, hadron flavour) from
+the maps of the sample's process group (wsf_group: DY / top / VV), low-statistics cells replaced (load_wsf_maps).
+Data: the same masks, weight 1. Histograms keep the LEADING jet's flavour and kinematics in these regions too.
+tagB/tagC/tagL variations: w_SF recomputed with that flavour's SFs up / down. Closure counters "wsf_closure":
+sum of weights of >= 1-tag and 0-tag events with w_SF vs all events (identical if eps describes the MC).
 """
 
 import json
@@ -194,6 +204,57 @@ def tag_name(kind, tagger, wp):
 EFF_PT_BINS = [30, 50, 70, 100, 140, 200, 300, 600, 1000]
 EFF_ETA_BINS = [0.0, 0.5, 1.0, 1.5, 2.0, 2.5]
 EFF_WPS = ["L", "M", "T"]
+
+# wsf_maps: BTV method 1a over all selected jets. Regions "<kind>All<Tagger>_<WP>" = >= 1 selected
+# jet tagged at that WP; MC weight w_SF = prod(tagged) SF x prod(untagged) (1 - SF eps) / (1 - eps).
+WSF_MIN_RAW = 10  # map cells with fewer MC jets in the denominator are replaced (see load_wsf_maps)
+WSF_FLAV = {5: "b", 4: "c", 0: "l"}
+
+
+def wsf_name(kind, tagger, wp):
+    return f"{kind}All{tagger}_{wp}"
+
+
+def wsf_group(dataset):
+    """Process group of the efficiency maps (make_zbzc_tageff.py) for a dataset; data -> None."""
+    if dataset.startswith("DYto2L"):
+        return "DY"
+    if dataset.startswith(("TTto", "TW", "TbarW", "TBbar", "TbarB")):
+        return "top"
+    if dataset.split("_")[0] in ("WW", "WZ", "ZZ"):
+        return "VV"
+    if dataset.startswith(("Muon", "SingleMuon", "EGamma")):
+        return None
+    return "all"
+
+
+def load_wsf_maps(path):
+    """
+    {(group, wp, flav): eps[pt bin, |eta| bin]} from make_zbzc_tageff.py's tageff_<campaign>.json
+    ("all" selected jets, nominal estimator "eff" = sample-weighted counts), + (edges_pt, edges_eta).
+    Empty cells or cells with < WSF_MIN_RAW MC jets: taken from the "all" MC map of the same cell,
+    else from the nearest filled pT bin of the same |eta| row. eps clipped to [1e-4, 1 - 1e-4].
+    """
+    with open(path) as f:
+        J = json.load(f)
+    maps = {}
+    for g in ["all"] + [g for g in J["maps"] if g != "all"]:
+        for wp, fd in J["maps"][g]["all"].items():
+            for fl, m in fd.items():
+                e = np.array([[np.nan if v is None else v for v in row] for row in m["eff"]], dtype=float)
+                e[np.array(m["n_raw_den"], dtype=float) < WSF_MIN_RAW] = np.nan
+                if g != "all":
+                    a = maps[("all", wp, fl)]
+                    e = np.where(np.isfinite(e), e, a)
+                for j in range(e.shape[1]):
+                    good = np.flatnonzero(np.isfinite(e[:, j]))
+                    if len(good) == 0:
+                        e[:, j] = np.nanmean(e) if np.isfinite(e).any() else 0.5
+                        continue
+                    for i in np.flatnonzero(~np.isfinite(e[:, j])):
+                        e[i, j] = e[good[np.argmin(np.abs(good - i))], j]
+                maps[(g, wp, fl)] = np.clip(e, 1e-4, 1 - 1e-4)
+    return {"maps": maps, "pt": np.array(J["pt_edges"]), "eta": np.array(J["abseta_edges"]), "path": path}
 
 
 # syst_sf=True: MC SF up/down variations (weight-only), filled on the sys_* histograms
@@ -321,6 +382,10 @@ ZPT_WEIGHTS = os.path.join(
 ZPT_WEIGHTS_ZJET = os.path.join(
     os.path.dirname(__file__), "..", "data", "ZbZc", "zpt_weights_run3_zjet.json"
 )
+# MC tagging-efficiency maps for the method 1a weight (export_zbzc_tageff_maps.py): full-statistics maps and the
+# 20-file test maps
+TAGEFF_MAPS = os.path.join(os.path.dirname(__file__), "..", "data", "ZbZc", "tageff_maps_Summer22.json")
+TAGEFF_MAPS_20F = os.path.join(os.path.dirname(__file__), "..", "data", "ZbZc", "tageff_maps_Summer22_20files.json")
 
 
 # jme_fwd (2026-12-06): thread-safe replacement of correction.get_JER / calc_T1_MET. The module functions
@@ -396,6 +461,7 @@ class NanoProcessor(processor.ProcessorABC):
         syst_sf=False,
         jme_fwd=None,
         tag_eff=False,
+        wsf_maps=None,
     ):
         if campaign not in self.trigger_config:
             raise KeyError(
@@ -505,6 +571,18 @@ class NanoProcessor(processor.ProcessorABC):
                         "ctag", t,
                         tuple(self.btv["ctag"][wpv].evaluate(wp, a) for a in ("CvL", "CvB")),
                     )
+        # wsf_maps: BTV method 1a event weight over ALL selected jets (see the module docstring)
+        self.wsf = None
+        if wsf_maps:
+            if jet != "AK4":
+                raise ValueError("wsf_maps needs AK4 jets")
+            self.wsf = load_wsf_maps(wsf_maps)
+            self.wsf_defs = {}
+            for t in self.taggers:
+                for wp in self.tag_wps:
+                    for k in ("btag", "ctag"):
+                        self.wsf_defs[wsf_name(k, t, wp)] = self.tag_defs[tag_name(k, t, wp)]
+            self.tags = self.tags + list(self.wsf_defs)
 
     def zpt_weight(self, zpt):
         """Z pT shape weight of DY MC events (reco pT(ll); last bin open)."""
@@ -835,6 +913,12 @@ class NanoProcessor(processor.ProcessorABC):
             output["sumsf_tag"] = {
                 c: processor.defaultdict_accumulator(float) for c in CHANNELS
             }
+            if self.wsf is not None:
+                # method 1a closure (alljet_regions), keys "all|<lead|event>|<flav>",
+                # "<region>|<pass|fail>[_noSF]|<lead|event>|<flav>", "neg_untagged"
+                output["wsf_closure"] = {
+                    c: processor.defaultdict_accumulator(float) for c in CHANNELS
+                }
 
         if len(events) == 0:
             return {dataset: output}
@@ -969,6 +1053,7 @@ class NanoProcessor(processor.ProcessorABC):
                     self.fill_tagged(
                         output, "met_pt_nm1", channel, isRealData, lead[zpre][nm1],
                         preweight[nm1], pt=ak.to_numpy(events[zpre][nm1].MET.pt),
+                        jets=jets[zpre][nm1], group=wsf_group(dataset),
                     )
                     self.fill_dphi_nm1(
                         output, channel, isRealData, events[zpre][nm1], lead[zpre][nm1],
@@ -1010,7 +1095,7 @@ class NanoProcessor(processor.ProcessorABC):
                 output["sumw_trigsf"][channel]["jet_lead"] += float(
                     np.sum(zweight_lead[req_jet[zmask]])
                 )
-            self.fill_njet(output, channel, isRealData, lead[zmask], jets[zmask], zweight)
+            self.fill_njet(output, channel, isRealData, lead[zmask], jets[zmask], zweight, wsf_group(dataset))
 
             mask = sel.all(*steps)
             if not mask.any():
@@ -1060,8 +1145,31 @@ class NanoProcessor(processor.ProcessorABC):
 
             # AK4: tag regions of the leading jet {region: (mask, SF)}
             regions = None
+            wsf_var = None
             if self.jet == "AK4":
                 regions = self.tag_regions(jet, isRealData)
+                if self.wsf is not None:
+                    # method 1a over all selected jets; closure: >= 1 tag + 0 tag (both x w_SF) vs all
+                    # events (no w_SF), per leading-jet flavour and per event flavour (any b > any c > l)
+                    extra, wsf_var, fail = self.alljet_regions(
+                        jets[mask], isRealData, wsf_group(dataset), syst=self.syst_sf)
+                    regions.update(extra)
+                    if not isRealData:
+                        clo = output["wsf_closure"][channel]
+                        clo["neg_untagged"] += fail.pop("neg_untagged")
+                        hfa = ak.to_numpy(ak.fill_none(ak.max(jets[mask].hadronFlavour, axis=1), 0))
+                        evf = np.select([hfa == 5, hfa == 4], ["b", "c"], default="l")
+                        for lab, fl in (("lead", flav), ("event", evf)):
+                            for f in np.unique(fl):
+                                k = fl == f
+                                clo[f"all|{lab}|{f}"] += float(np.sum(weight[k]))
+                                clo[f"all_raw|{lab}|{f}"] += float(np.sum(k))
+                                for name, (m, w) in extra.items():
+                                    m0, w0 = fail[name]
+                                    clo[f"{name}|pass|{lab}|{f}"] += float(np.sum((weight * w)[m & k]))
+                                    clo[f"{name}|pass_noSF|{lab}|{f}"] += float(np.sum(weight[m & k]))
+                                    clo[f"{name}|fail|{lab}|{f}"] += float(np.sum((weight * w0)[m0 & k]))
+                                    clo[f"{name}|fail_noSF|{lab}|{f}"] += float(np.sum(weight[m0 & k]))
                 for t in self.tags[1:]:
                     m, sf = regions[t]
                     for f in np.unique(flav[m]):
@@ -1081,7 +1189,7 @@ class NanoProcessor(processor.ProcessorABC):
                     None if sysr is None else {
                         k: v[req_met[zpre]][req_jet[zmask]] for k, v in sysr.items()
                     },
-                    jet, z, l0m, ev,
+                    jet, z, l0m, ev, wsf_var=wsf_var,
                 )
 
             def fill(name, sel=None, **values):
@@ -1252,7 +1360,7 @@ class NanoProcessor(processor.ProcessorABC):
             tau21=ak.to_numpy(ak.where(jet.tau1 > 0, jet.tau2 / jet.tau1, -1.0)),
         )
 
-    def fill_njet(self, output, channel, isRealData, lead, jets, weight):
+    def fill_njet(self, output, channel, isRealData, lead, jets, weight, group=None):
         """
         Jet multiplicity of the Z events before the jet requirement. Flavour
         from the leading jet; MC events without a jet count as light (parton
@@ -1263,7 +1371,10 @@ class NanoProcessor(processor.ProcessorABC):
         if self.jet != "AK4":
             output["n_fj"].fill(channel=channel, **flavs, n=n, weight=weight)
             return
-        for t, (m, sf) in self.tag_regions(lead, isRealData).items():
+        regions = self.tag_regions(lead, isRealData)
+        if self.wsf is not None:
+            regions.update(self.alljet_regions(jets, isRealData, group)[0])
+        for t, (m, sf) in regions.items():
             output["n_jet"].fill(
                 channel=channel,
                 tag=t,
@@ -1272,11 +1383,15 @@ class NanoProcessor(processor.ProcessorABC):
                 weight=(weight * sf)[m],
             )
 
-    def fill_tagged(self, output, name, channel, isRealData, lead, weight, **values):
+    def fill_tagged(self, output, name, channel, isRealData, lead, weight, jets=None, group=None, **values):
         """Fill histogram `name` for every AK4 tag region of the leading jet `lead`
-        (events with a jet); flavours from the leading jet, MC weight x tag SF."""
+        (events with a jet); flavours from the leading jet, MC weight x tag SF. jets / group: + the
+        all-jet method 1a regions (wsf_maps)."""
         flavs = self.z_flavours(isRealData, lead)
-        for t, (m, sf) in self.tag_regions(lead, isRealData).items():
+        regions = self.tag_regions(lead, isRealData)
+        if self.wsf is not None and jets is not None:
+            regions.update(self.alljet_regions(jets, isRealData, group)[0])
+        for t, (m, sf) in regions.items():
             output[name].fill(
                 channel=channel,
                 tag=t,
@@ -1364,6 +1479,97 @@ class NanoProcessor(processor.ProcessorABC):
                     )
             regions[t] = (m, sf)
         return regions
+
+    def tag_sf_all(self, kind, tagger, wp, hf, aeta, pt, var=None):
+        """BTV fixed-WP SF of every jet (flat arrays), as in tag_regions (TAG_SFS, pT / |eta| clipped to
+        the SF range). var = (hadron flavour, "Up" / "Down"): that flavour at its up / down value
+        (<t>_wc: stat and syst in quadrature, as in tag_sf_variations)."""
+        sf = np.ones(len(hf))
+        for cset, name, flavours, etamax, ptmax in TAG_SFS[kind]:
+            name = name.format(TAGGERS[tagger][1])
+            corr = self.btv[cset][name]
+            for f in flavours:
+                k = hf == f
+                if not k.any():
+                    continue
+                args = (wp, hf[k], np.clip(aeta[k], 0.0, etamax - 1e-3), np.clip(pt[k], 20.0, ptmax - 1e-3))
+                c = corr.evaluate("central", *args)
+                if var is not None and var[0] == f:
+                    if name.endswith("_wc"):
+                        v = var[1].lower()
+                        d = np.hypot(corr.evaluate(f"{v}_stat", *args) - c, corr.evaluate(f"{v}_syst", *args) - c)
+                        c = c + d if var[1] == "Up" else c - d
+                    else:
+                        c = corr.evaluate(var[1].lower(), *args)
+                sf[k] = c
+        return sf
+
+    def alljet_regions(self, jets, isRealData, group, syst=False):
+        """
+        wsf_maps: BTV method 1a with the tag status of ALL selected jets (jets: jagged, may be empty).
+        Returns (regions, variations, fail):
+          regions    {name: (>= 1 jet tagged, w_SF)}  (data: w_SF = 1)
+          variations {name: {tagB/tagC/tagL Up/Down: w_SF}} (syst=True, MC) else None
+          fail       {name: (0 jets tagged, w_SF)}  for the closure check (MC)
+        w_SF = prod(tagged) SF x prod(untagged) (1 - SF eps) / (1 - eps), eps from the map of the
+        sample's process group (wsf_group) for the jet's (pT, |eta|, hadron flavour). An untagged factor
+        < 0 (SF x eps > 1) is set to 0 and counted (key "neg_untagged" of the returned fail dict).
+        """
+        n = len(jets)
+        nj = ak.to_numpy(ak.num(jets))
+        flat = ak.flatten(jets)
+        hf = ak.to_numpy(flat.hadronFlavour).astype(int) if not isRealData else np.zeros(len(flat), int)
+        hf = np.where(np.isin(hf, (4, 5)), hf, 0)
+        pt = ak.to_numpy(flat.pt)
+        aeta = np.abs(ak.to_numpy(flat.eta))
+        evt = np.repeat(np.arange(n), nj)
+
+        def score(t, s):
+            return ak.to_numpy(ak.fill_none(flat[TAGGERS[t][0] + s], -1.0))
+
+        regions, variations, fail = {}, ({} if syst and not isRealData else None), {}
+        neg = 0
+        for name, (kind, tagger, wp, cuts) in self.wsf_defs.items():
+            if kind == "btag":
+                tg = score(tagger, "B") > cuts[0]
+            else:
+                tg = (score(tagger, "CvL") > cuts[0]) & (score(tagger, "CvB") > cuts[1])
+            ntag = np.bincount(evt[tg], minlength=n) if len(evt) else np.zeros(n, int)
+            mask = ntag >= 1
+            if isRealData:
+                regions[name] = (mask, np.ones(n))
+                continue
+            maps, ptb, etab = self.wsf["maps"], self.wsf["pt"], self.wsf["eta"]
+            ipt = np.clip(np.searchsorted(ptb, pt, side="right") - 1, 0, len(ptb) - 2)
+            ieta = np.clip(np.searchsorted(etab, aeta, side="right") - 1, 0, len(etab) - 2)
+            wpkey = f"{kind}{tagger}_{wp}"
+            g = group if (group, wpkey, "b") in maps else "all"
+            eps = np.ones(len(pt))
+            for f, fl in WSF_FLAV.items():
+                k = hf == f
+                eps[k] = maps[(g, wpkey, fl)][ipt[k], ieta[k]]
+
+            def product(sf):
+                fac = np.where(tg, sf, (1.0 - sf * eps) / (1.0 - eps))
+                bad = ~tg & (fac < 0)
+                fac = np.where(bad, 0.0, fac)
+                w = np.ones(n)
+                if len(fac):
+                    np.multiply.at(w, evt, fac)
+                return w, int(bad.sum())
+
+            w, nb = product(self.tag_sf_all(kind, tagger, wp, hf, aeta, pt))
+            neg += nb
+            regions[name] = (mask, w)
+            fail[name] = (~mask, w)
+            if variations is not None:
+                variations[name] = {}
+                for f, s in TAG_FLAV_SYST.items():
+                    for v in ("Up", "Down"):
+                        variations[name][f"{s}{v}"] = product(
+                            self.tag_sf_all(kind, tagger, wp, hf, aeta, pt, var=(f, v)))[0]
+        fail["neg_untagged"] = neg
+        return regions, variations, fail
 
     def z_flavours(self, isRealData, lead):
         """Flavour axes for Z events with or without a selected jet: from the
@@ -1469,7 +1675,7 @@ class NanoProcessor(processor.ProcessorABC):
         out = {}
         for t, (m, sf) in regions.items():
             out[t] = {f"{s}{v}": sf for s in SF_SYSTS[7:] for v in ("Up", "Down")}
-            if t == "incl":
+            if t == "incl" or t not in self.tag_defs:  # all-jet regions: alljet_regions
                 continue
             kind, tagger, wp, _ = self.tag_defs[t]
             for cset, name, flavours, etamax, ptmax in TAG_SFS[kind]:
@@ -1495,8 +1701,9 @@ class NanoProcessor(processor.ProcessorABC):
                         out[t][key] = arr
         return out
 
-    def fill_syst(self, output, channel, isRealData, regions, flav, weight, sysr, jet, z, l0, ev):
-        """sys_* histograms: every tag region x SYST_NAMES (data: nominal only)."""
+    def fill_syst(self, output, channel, isRealData, regions, flav, weight, sysr, jet, z, l0, ev, wsf_var=None):
+        """sys_* histograms: every tag region x SYST_NAMES (data: nominal only). wsf_var: tag SF
+        variations of the all-jet (method 1a) regions from alljet_regions."""
         values = {
             "sys_jet_pt": ("pt", ak.to_numpy(jet.pt)),
             "sys_jet_eta": ("eta", ak.to_numpy(jet.eta)),
@@ -1511,7 +1718,9 @@ class NanoProcessor(processor.ProcessorABC):
             ws = {"nominal": weight * sf}
             if not isRealData:
                 for s in SYST_NAMES[1:]:
-                    if s.startswith("tag"):
+                    if s.startswith("tag") and wsf_var is not None and t in wsf_var:
+                        ws[s] = weight * wsf_var[t][s]
+                    elif s.startswith("tag"):
                         ws[s] = weight * tvar[t][s]
                     else:
                         ws[s] = weight * sf * sysr[s]

@@ -146,6 +146,15 @@ workflows["Zb_Zc_ratio_v2_jmefull_eff"] = partial(
     ZbZcRatioProcessor, met_xy=True, taggers=("RobustParT",), tag_wps=("L", "M", "T"), syst_sf=True,
     zpt_file=_ZPT_ZJET, jme_fwd="full", tag_eff=True, **_zpt
 )
+# 2026-12-15: nominal + BTV method 1a with the tag status of all selected jets (regions b/ctagAll<T>_<WP>), maps from
+# the full MC map run (data/ZbZc/tageff_maps_Summer22.json); "_wsf20f": same with the 20-file test maps (tests only)
+from BTVNanoCommissioning.workflows.Zb_Zc_ratio import TAGEFF_MAPS as _MAPS, TAGEFF_MAPS_20F as _MAPS20
+
+for _n, _f in (("wsf", _MAPS), ("wsf20f", _MAPS20)):
+    workflows[f"Zb_Zc_ratio_v2_jmefull_{_n}"] = partial(
+        ZbZcRatioProcessor, met_xy=True, taggers=("RobustParT",), tag_wps=("L", "M", "T"), syst_sf=True,
+        zpt_file=_ZPT_ZJET, jme_fwd="full", wsf_maps=_f, **_zpt
+    )
 
 # W+c
 workflows["ctag_Wc_sf"] = partial(CTAGWcTTValidSFProcessor, selectionModifier="WcM")
