@@ -18,10 +18,13 @@ import os
 # ZBZC_KIN_JME=1 (2026-12-06): the same deck for the full run with the JetMET forward-jet recipe (zbzc_run3_full_v2jme)
 # ZBZC_KIN_ALLBKG=1 (2026-12-10): JME-recipe run + all extra backgrounds (single top, tt semilep, tt dilep ext1;
 # zbzc_run3_full_v2jme_allbkg); numbers before/after the new backgrounds from allbkg_vs_v2jme/
+# ZBZC_KIN_WSF=1 (2026-12-15): run zbzc_run3_full_wsf (JME recipe + BTV method 1a): sections = no tag + the all-jet
+# regions ">= 1 selected jet tagged, MC x w_SF"; numbers from wsf_vs_lead/compare.json (compare_zbzc_wsf.py)
+WSF = os.environ.get("ZBZC_KIN_WSF") == "1"
 ALLBKG = os.environ.get("ZBZC_KIN_ALLBKG") == "1"
-JME = os.environ.get("ZBZC_KIN_JME") == "1" or ALLBKG
-RD = ("hists_zbzc_run3_full_v2jme_allbkg/Summer22" if ALLBKG else "hists_zbzc_run3_full_v2jme/Summer22" if JME
-      else "hists_zbzc_run3_full_v2/Summer22")
+JME = os.environ.get("ZBZC_KIN_JME") == "1" or ALLBKG or WSF
+RD = ("hists_zbzc_run3_full_wsf/Summer22" if WSF else "hists_zbzc_run3_full_v2jme_allbkg/Summer22" if ALLBKG
+      else "hists_zbzc_run3_full_v2jme/Summer22" if JME else "hists_zbzc_run3_full_v2/Summer22")
 NBDIR = f"{RD}/allbkg_vs_v2jme" if ALLBKG else f"{RD}/jmefwd_vs_v2"
 os.environ["ZBZC_DECK_DIR"] = RD
 
@@ -33,22 +36,32 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--date", default="30 November 2026")
 args = parser.parse_args()
 common.SETUP = dict(mu_pt=26, mu_eta=2.4, zpt=True, tau=False, met_xy=True, full=True, v2=True,
-                    **({"jer": "jmefwd_nominal"} if JME else {}), **({"allbkg": True} if ALLBKG else {}))
-OUT = f"{RD}/slides_zbzc_full_v2{'jme_allbkg' if ALLBKG else 'jme' if JME else ''}_kinematics_Summer22.pdf"
+                    **({"jer": "jmefwd_nominal"} if JME else {}), **({"allbkg": True} if ALLBKG else {}), **({"wsf": True} if WSF else {}))
+OUT = (f"{RD}/slides_zbzc_full_wsf_kinematics_Summer22.pdf" if WSF else
+       f"{RD}/slides_zbzc_full_v2{'jme_allbkg' if ALLBKG else 'jme' if JME else ''}_kinematics_Summer22.pdf")
 LUMI = json.load(open(f"{RD}/lumi.json"))
-CMP_ALL = json.load(open(f"{RD}/compare_v1/compare_v1.json"))
-CMP = CMP_ALL["v2"]
+if WSF:
+    CMP_ALL = None
+    CMP = json.load(open(f"{RD}/wsf_vs_lead/compare.json"))
+else:
+    CMP_ALL = json.load(open(f"{RD}/compare_v1/compare_v1.json"))
+    CMP = CMP_ALL["v2"]
 SY = json.load(open(f"{RD}/syst/syst.json"))
 WPV = working_points()
 WPN = {"L": "Loose", "M": "Medium", "T": "Tight"}
-REGS = ["incl"] + [f"btagRobustParT_{wp}" for wp in "LMT"] + [f"ctagRobustParT_{wp}" for wp in "LMT"]
+REGS = ["incl"] + [f"btag{'All' if WSF else ''}RobustParT_{wp}" for wp in "LMT"] + [
+    f"ctag{'All' if WSF else ''}RobustParT_{wp}" for wp in "LMT"]
+
+
+def isall(reg):
+    return reg[4:].startswith("All")
 
 
 def rname(reg):
     if reg == "incl":
         return "no tag requirement"
     k, wp = reg[0], reg[-1]
-    return f"{k}-tag {WPN[wp]}"
+    return f"≥ 1 {k}-tagged jet, {WPN[wp]} (w_SF)" if isall(reg) else f"{k}-tag {WPN[wp]}"
 
 
 def rcut(reg):
@@ -56,6 +69,12 @@ def rcut(reg):
         return "No requirement on the leading jet's tag."
     wp = reg[-1]
     b, cvl, cvb = WPV[("RobustParT", wp)]
+    if isall(reg):
+        cut = (f"RobustParT B > {b:.4g}" if reg[0] == "b" else f"RobustParT CvL > {cvl:.4g} and CvB > {cvb:.4g}")
+        return (f"At least one selected jet (any, not only the leading one) with {cut} (BTV {WPN[wp]} "
+                f"{reg[0]}-tag working point). MC weighted with the BTV method 1a weight w_SF over all selected jets "
+                "(SF of the tagged jets, (1 − SF·ε)/(1 − ε) of the untagged ones; ε from our MC efficiency maps). The plots "
+                "show the LEADING jet, which need not be the tagged one.")
     if reg[0] == "b":
         return f"Leading jet RobustParT B > {b:.4g} (BTV {WPN[wp]} working point); MC weighted with the BTV b-tag SF."
     return (f"Leading jet RobustParT CvL > {cvl:.4g} and CvB > {cvb:.4g} (BTV {WPN[wp]} c-tag working point); MC weighted "
@@ -136,6 +155,9 @@ SYSV = [("jet_pt", "Leading-jet pT"), ("jet_eta", "Leading-jet η"), ("z_pt", "p
 def score_expl(reg, s):
     if reg == "incl":
         return "No tag requirement: the full score range is shown."
+    if isall(reg):
+        return ("Leading-jet score. The region needs at least one selected jet above the working point, which need not "
+                "be the leading jet, so the leading jet can be below the cut.")
     wp = reg[-1]
     b, cvl, cvb = WPV[("RobustParT", wp)]
     used = (reg[0] == "b" and s == "B") or (reg[0] == "c" and s in ("CvL", "CvB"))
@@ -155,13 +177,18 @@ N_SEC = 1 + len(VARS) + len(SCORES) + 1 + len(SYSV)
 N_INTRO = 6
 START = {reg: N_INTRO + 1 + i * N_SEC for i, reg in enumerate(REGS)}
 deck = Deck(OUT, "Summer22 (2022 C–D), 13.6 TeV · Z→ℓℓ + jet · full statistics, run v2" + (" + JME forward-jet recipe"
-            if JME else "") + (" + single top, tt̄ semilep." if ALLBKG else "") + " · all kinematic distributions")
+            if JME else "") + (" + single top, tt̄ semilep." if ALLBKG else "") + (" + BTV method 1a (all jets)" if WSF
+            else "") + " · all kinematic distributions")
 
 # ------------------------------------------------------------------ cover
 fig = page(DARK)
 text(fig, 110, 250, "Z + jet in 2022 C–D, full data set (run v2" + (" + JetMET forward-jet recipe" if JME else "")
-     + (", all backgrounds" if ALLBKG else "") + "): all kinematic distributions", 60, "white", "bold", width=1700, ls=1.15)
-text(fig, 110, 500, ("Every data/MC distribution of run v2 with the JetMET forward-jet recipe (JER only for gen-matched jets "
+     + (", all backgrounds" if ALLBKG else "") + (", BTV method 1a" if WSF else "")
+     + "): all kinematic distributions", 60, "white", "bold", width=1700, ls=1.15)
+text(fig, 110, 500, ("Every data/MC distribution with the JetMET forward-jet recipe, without a tag requirement and for "
+                     "'at least one selected jet tagged' (RobustParT b-tag and c-tag, Loose, Medium, Tight), the MC weighted "
+                     "with the BTV method 1a weight w_SF over all selected jets, using our MC tagging-efficiency maps. "
+                     "Backgrounds: tt̄ dileptonic, tW, WW, WZ, ZZ." if WSF else "Every data/MC distribution of run v2 with the JetMET forward-jet recipe (JER only for gen-matched jets "
                      "at 2.5 < |η| < 3, no jets below 50 GeV at 2.5 < |η| < 5, in the jets and the MET), without a tag "
                      "requirement and for the RobustParT b-tag and c-tag at Loose, Medium and Tight." + (" Backgrounds now also "
                      "include single top (tW, t-, s-channel) and tt̄ semileptonic; tt̄ dileptonic ext1 merged in."
@@ -170,7 +197,8 @@ text(fig, 110, 500, ("Every data/MC distribution of run v2 with the JetMET forwa
                      "b-tag and c-tag at Loose, Medium and Tight. New DY Z pT weights, SingleMuon 2022C included."),
      30, "#C9D3E3", width=1650)
 text(fig, 110, 740, f"Z→ee {LUMI['Zee'] / 1000:.2f} fb⁻¹, Z→μμ {LUMI['Zmm'] / 1000:.2f} fb⁻¹. Companion of the results deck "
-     + ("slides_zbzc_newbkg_full_Summer22.pdf (effect of the new backgrounds)." if ALLBKG else
+     + ("slides_zbzc_full_wsf_Summer22.pdf (comparison with the leading-jet tag regions)." if WSF else
+        "slides_zbzc_newbkg_full_Summer22.pdf (effect of the new backgrounds)." if ALLBKG else
         "slides_zbzc_full_v2jme_Summer22.pdf (comparison with run v2)." if JME else "slides_zbzc_full_v2_Summer22.pdf."),
      27, "white", "bold", width=1650)
 text(fig, 110, 880, args.date, 26, "#C9D3E3")
@@ -197,7 +225,7 @@ y = heading(fig, "How to read the plots",
 y = bullets(fig, 110, y, 1700, "Plots", [
     "Left panel Z→ee, right panel Z→μμ. Black points: data. Stack: MC, ordered by size, with DY split by the hadron flavour "
     "of the leading jet (DY + b, DY + c, DY + light), " + ("tt̄ (2ℓ2ν + ℓν2q), single top (tW, t-, s-channel)" if ALLBKG
-    else "tt̄ (2ℓ2ν)") + " and dibosons (WW, WZ, ZZ).",
+    else "tt̄ (2ℓ2ν), single top (tW)" if WSF else "tt̄ (2ℓ2ν)") + " and dibosons (WW, WZ, ZZ).",
     "All cuts applied (full selection) unless the page says otherwise (MET without the MET cut, number of jets). MC with all "
     "corrections, weights and SFs, normalised to the luminosity: nothing is scaled to data.",
     "Lower panel: data/MC; hatched band = MC statistical uncertainty only.",
@@ -267,8 +295,10 @@ for reg in REGS:
          width=1700)
     deck.save(fig)
     njet = ("The 0 bin = events without a jet (not in any other plot)." if reg == "incl" else
+            "At least one jet is tagged here, so every event has at least one jet." if isall(reg) else
             "The leading jet is tagged here, so every event has at least one jet.")
-    tagged = "" if reg == "incl" else f" (this is the {reg[0]}-tagged jet)"
+    tagged = ("" if reg == "incl" else " (not necessarily the tagged jet)" if isall(reg)
+              else f" (this is the {reg[0]}-tagged jet)")
     for var, title, expl in VARS:
         plot_page(reg, f"{plotdir(reg)}/{var}.png", title.format(tagged=tagged), expl.format(njet=njet))
     for s, title in SCORES:
@@ -281,7 +311,22 @@ for reg in REGS:
                   "Last bin includes the overflow.")
 
 # ------------------------------------------------------------------ summary
-if JME:
+if WSF:
+    fig = page()
+    y = heading(fig, "Summary of the numbers in this deck",
+                "All cuts. Z→ee / Z→μμ. The comparison with the leading-jet tag regions is in the results deck "
+                "slides_zbzc_full_wsf_Summer22.pdf.") + 6
+    rows = []
+    for reg in REGS:
+        e, m = CMP["Zee"][reg], CMP["Zmm"][reg]
+        rows.append([rname(reg), f"{e['r']:.3f} / {m['r']:.3f}",
+                     f"{100 * e['frac']['b']:.0f} / {100 * e['frac']['c']:.0f} %",
+                     f"{e['slope_zpt'][0]:+.1f} / {m['slope_zpt'][0]:+.1f}",
+                     f"{e['slope_jetpt'][0]:+.1f} / {m['slope_jetpt'][0]:+.1f}"])
+    table(fig, 110, y, [("region", 520, "left"), ("data/MC", 260, "right"), ("DY+b / DY+c (ee, lead. jet)", 380, "right"),
+                        ("slope pT(ℓℓ)", 260, "right"), ("slope jet pT", 260, "right")], rows, 20)
+    deck.save(fig)
+elif JME:
     NB = {reg: json.load(open(f"{NBDIR}/numbers_{reg}.json")) for reg in REGS}
     fig = page()
     y = heading(fig, "Summary of the numbers in this deck",

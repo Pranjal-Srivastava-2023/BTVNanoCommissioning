@@ -451,7 +451,9 @@ def setup_slides(deck):
         ("Backgrounds: tt̄ → 2ℓ2ν (POWHEG, v5 + ext1 merged), tt̄ → ℓν2q (POWHEG, v5 + ext1), single top: tW and t̄W "
          "(DR, ≥ 1 lepton, POWHEG), t-channel top and antitop (4FS, POWHEG + MadSpin), s-channel top and antitop (4FS, "
          "leptonic, aMC@NLO); WW, WZ, ZZ (Pythia8). ZH (H→bb, Z→ℓℓ) not included yet (no cross-section)."
-         if SETUP.get("allbkg") else "Backgrounds: tt̄ → 2ℓ2ν (POWHEG), WW, WZ, ZZ (Pythia8)."),
+         if SETUP.get("allbkg") else
+         "Backgrounds: tt̄ → 2ℓ2ν (POWHEG), single top tW and t̄W (DR, ≥ 1 lepton, POWHEG), WW, WZ, ZZ (Pythia8)."
+         if SETUP.get("wsf") else "Backgrounds: tt̄ → 2ℓ2ν (POWHEG), WW, WZ, ZZ (Pythia8)."),
         "Each sample scaled to cross section × luminosity / sum of generator weights. "
         + ("All files of every sample; the number of events read was checked against DAS for every sample."
            if SETUP.get("full") else "20 files per sample."),
@@ -475,7 +477,9 @@ def setup_slides(deck):
     ] if SETUP["tau"] else []) + [
         "Missing transverse momentum (type-1 PUPPI MET) < 50 GeV, to remove tt̄.",
         "At least one AK4 jet (PUPPI): pT > 30 GeV, |η| < 2.5, Tight-lepton-veto ID (with the NanoAODv12 fix), "
-        "ΔR > 0.4 from the leptons. The leading jet is the one we study and tag.",
+        + ("ΔR > 0.4 from the leptons. The leading jet is the one we study; the tagged regions use all selected jets "
+         "(see 'b and c tagging')." if SETUP.get("wsf") else
+         "ΔR > 0.4 from the leptons. The leading jet is the one we study and tag."),
     ])
     deck.save(fig)
 
@@ -533,7 +537,17 @@ def setup_slides(deck):
     ] if SETUP["zpt"] else [
         "Not applied: L1 prefiring weight (not needed in Run 3), DY Z pT reweighting (switched off).",
     ]))
-    y = bullets(fig, xr, y + 14, cw, "b and c tagging (leading jet only)", [
+    if SETUP.get("wsf"):
+        y = bullets(fig, xr, y + 14, cw, "b and c tagging (all selected jets, BTV method 1a)", [
+            "RobustParT, BTV Summer22 L/M/T working points (separate regions). b-tag: B > cut; c-tag: CvL and CvB > cut.",
+            "'Leading jet' regions (as before): leading jet tagged, MC × SF of that jet.",
+            "'All jets' regions (new): ≥ 1 selected jet tagged, MC × w_SF = Π_tagged SF × Π_untagged (1 − SF·ε)/(1 − ε) "
+            "(BTV fixed-WP method 1a).",
+            "ε: our MC tag-efficiency maps (pT × |η| × flavour; DY, tt̄+tW, VV separately) from all selected jets, no tag "
+            "requirement; cells with < 10 jets use the all-MC map. SFs as before (b-tag _comb/_light, c-tag _wc/_tnp/_light).",
+        ])
+    else:
+      y = bullets(fig, xr, y + 14, cw, "b and c tagging (leading jet only)", [
         ("Tagger: RobustParT (robustParticleTransformer), official BTV Summer22 Loose, Medium and Tight working points "
          "(each a separate region)." if SETUP.get("v2") else
          "Tagger: RobustParT (robustParticleTransformer), official BTV Summer22 Loose working point."
