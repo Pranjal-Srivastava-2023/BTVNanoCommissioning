@@ -1,0 +1,17 @@
+2026-12-15 13:27:59 split metadata/Zb_Zc_ratio_run3_Summer22_tageff_20files.json: 240 files of 12 datasets -> 12 chunks of <= 20 files in hists_zbzc_run3_20f_tageff/Summer22/chunks
+2026-12-15 13:28:20 run: 12 chunks to do, 3 lanes, scaleout 12, timeout 7200s, 3 tries, workflow Zb_Zc_ratio_v2_jmefull_eff
+2026-12-15 13:33:26 DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000 try 1 rc=0 OK 305s
+2026-12-15 13:33:26 DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000 try 1 rc=0 OK 306s
+2026-12-15 13:34:17 DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000 try 1 rc=0 OK 356s
+2026-12-15 13:37:53 DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000 try 1 rc=0 OK 266s
+2026-12-15 13:38:02 DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8__c000 try 1 rc=0 OK 276s
+2026-12-15 13:43:40 TWminus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8__c000 try 1 rc=0 OK 338s
+2026-12-15 13:44:02 TbarWplus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8__c000 try 1 rc=1 FAILED 21s
+2026-12-15 13:47:22 TbarWplus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8__c000 try 2 rc=0 OK 200s
+2026-12-15 13:52:51 TTtoLNu2Q_TuneCP5_13p6TeV_powheg-pythia8__c000 try 1 rc=0 OK 897s
+2026-12-15 13:54:17 WW_TuneCP5_13p6TeV_pythia8__c000 try 1 rc=0 OK 414s
+2026-12-15 13:56:57 WZ_TuneCP5_13p6TeV_pythia8__c000 try 1 rc=0 OK 245s
+2026-12-15 13:58:12 TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8__c000 try 1 rc=0 OK 1435s
+2026-12-15 13:59:36 ZZ_TuneCP5_13p6TeV_pythia8__c000 try 1 rc=0 OK 319s
+2026-12-15 13:59:36 run finished: 12 OK, 0 FAILED of 12
+2026-12-15 13:59:36 ALL DONE
