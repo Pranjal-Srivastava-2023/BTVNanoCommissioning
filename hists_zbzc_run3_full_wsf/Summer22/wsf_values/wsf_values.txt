@@ -1,0 +1,254 @@
+w_SF values, BTV method 1a, run dir hists_zbzc_run3_full_wsf/Summer22; ee + mumu summed; MC samples: 11
+mean = xsec-weighted; n, q01/q50/q99 (1 / 50 / 99 % quantiles), rms, frac <0.5 / >=2: unweighted events
+
+==================== all MC
+negative untagged factors (set to 0 in w_SF): 700 jets
+region                   sel    events     <w>    rms    q01    q50    q99    <0.5     >=2
+btagAllRobustParT_L     pass   7523822   1.047  0.113  0.905  1.065  1.375   0.00%   0.02%
+btagAllRobustParT_L     fail  22076676   0.989  0.043  0.925  0.985  1.035   0.00%   0.00%
+ctagAllRobustParT_L     pass  27259915   0.999  0.106  0.625  1.035  1.145   0.38%   0.17%
+ctagAllRobustParT_L     fail   2340583   0.999  0.224  0.395  0.905  1.975   2.43%   0.95%
+btagAllRobustParT_M     pass   2638431   1.004  0.104  0.845  0.965  1.305   0.00%   0.01%
+btagAllRobustParT_M     fail  26962067   0.997  0.041  0.995  0.995  1.035   0.00%   0.01%
+ctagAllRobustParT_M     pass  11973166   0.987  0.123  0.715  1.015  1.445   0.00%   0.01%
+ctagAllRobustParT_M     fail  17627332   1.007  0.087  0.915  0.985  1.495   0.00%   0.02%
+btagAllRobustParT_T     pass   1597954   0.966  0.063  0.855  0.935  1.215   0.00%   0.00%
+btagAllRobustParT_T     fail  28002544   0.997  0.028  0.995  0.995  1.155   0.00%   0.00%
+ctagAllRobustParT_T     pass   3296156   0.900  0.158  0.585  0.915  1.265   0.32%   0.00%
+ctagAllRobustParT_T     fail  26304342   1.010  0.062  0.965  1.005  1.355   0.00%   0.00%
+
+region                  closure  <w_SF> >=1 tag  <SF> lead jet
+btagAllRobustParT_L      0.9998           1.047          1.064
+ctagAllRobustParT_L      0.9991           0.999          1.022
+btagAllRobustParT_M      1.0000           1.004          0.966
+ctagAllRobustParT_M      1.0000           0.987          1.012
+btagAllRobustParT_T      1.0000           0.966          0.937
+ctagAllRobustParT_T      1.0000           0.900          0.852
+
+per-jet factors (unweighted jets): tagged = SF, untagged = (1 - SF eps)/(1 - eps) before clipping
+region                   status flav       jets   mean   q0.1%    q1%   q50%   q99%  q99.9%   neg   <0.5    >=2
+btagAllRobustParT_L      tagged    b    2097670  0.967   0.955  0.955  0.965  0.995   0.995     0  0.00%  0.00%
+btagAllRobustParT_L      tagged    c    1858333  0.967   0.955  0.955  0.965  0.995   0.995     0  0.00%  0.00%
+btagAllRobustParT_L      tagged    l    4630486  1.146   1.055  1.055  1.165  1.195   1.195     0  0.00%  0.00%
+btagAllRobustParT_L    untagged    b     161448  1.479   1.065  1.075  1.525  1.855   2.115     0  0.00%  0.33%
+btagAllRobustParT_L    untagged    c    2287193  1.027   1.005  1.005  1.025  1.055   1.055     0  0.00%  0.00%
+btagAllRobustParT_L    untagged    l   43604276  0.986   0.935  0.955  0.985  0.995   0.995     0  0.00%  0.00%
+ctagAllRobustParT_L      tagged    b     736155  0.876   0.745  0.745  0.785  1.115   1.115     0  0.00%  0.00%
+ctagAllRobustParT_L      tagged    c    3955595  0.971   0.935  0.935  0.995  1.025   1.025     0  0.00%  0.00%
+ctagAllRobustParT_L      tagged    l   42088788  1.021   0.985  0.985  1.025  1.045   1.045     0  0.00%  0.00%
+ctagAllRobustParT_L    untagged    b    1522963  1.056   0.935  0.955  1.055  1.245   1.245     0  0.00%  0.00%
+ctagAllRobustParT_L    untagged    c     189931  1.555  -0.155  0.045  1.195  2.875   3.000   698  8.38% 33.87%
+ctagAllRobustParT_L    untagged    l    6145974  0.865   0.095  0.405  0.895  1.105   1.315     2  2.25%  0.00%
+btagAllRobustParT_M      tagged    b    1883315  0.949   0.825  0.855  0.955  0.995   0.995     0  0.00%  0.00%
+btagAllRobustParT_M      tagged    c     562657  0.947   0.825  0.845  0.955  0.995   0.995     0  0.00%  0.00%
+btagAllRobustParT_M      tagged    l     479347  1.142   1.105  1.105  1.135  1.185   1.185     0  0.00%  0.00%
+btagAllRobustParT_M    untagged    b     375803  1.284   1.015  1.015  1.215  1.905   2.005     0  0.00%  0.10%
+btagAllRobustParT_M    untagged    c    3582869  1.009   1.005  1.005  1.005  1.045   1.055     0  0.00%  0.00%
+btagAllRobustParT_M    untagged    l   47755415  0.995   0.995  0.995  0.995  0.995   0.995     0  0.00%  0.00%
+ctagAllRobustParT_M      tagged    b     507564  0.891   0.745  0.745  0.875  1.055   1.055     0  0.00%  0.00%
+ctagAllRobustParT_M      tagged    c    2694315  0.866   0.745  0.745  0.945  0.985   0.985     0  0.00%  0.00%
+ctagAllRobustParT_M      tagged    l   11011701  1.041   0.985  0.985  1.025  1.125   1.125     0  0.00%  0.00%
+ctagAllRobustParT_M    untagged    b    1751554  1.030   0.985  0.985  1.025  1.105   1.115     0  0.00%  0.00%
+ctagAllRobustParT_M    untagged    c    1451211  1.263   1.035  1.035  1.125  1.615   1.615     0  0.00%  0.00%
+ctagAllRobustParT_M    untagged    l   37223061  0.989   0.895  0.925  0.995  1.005   1.005     0  0.00%  0.00%
+btagAllRobustParT_T      tagged    b    1606480  0.939   0.915  0.915  0.935  0.985   0.985     0  0.00%  0.00%
+btagAllRobustParT_T      tagged    c     116300  0.940   0.915  0.915  0.935  0.985   0.995     0  0.00%  0.00%
+btagAllRobustParT_T      tagged    l      52812  1.083   0.995  0.995  1.095  1.115   1.115     0  0.00%  0.00%
+btagAllRobustParT_T    untagged    b     652638  1.162   1.005  1.015  1.165  1.345   1.385     0  0.00%  0.00%
+btagAllRobustParT_T    untagged    c    4029226  1.005   1.005  1.005  1.005  1.005   1.005     0  0.00%  0.00%
+btagAllRobustParT_T    untagged    l   48181950  0.995   0.995  0.995  0.995  0.995   1.005     0  0.00%  0.00%
+ctagAllRobustParT_T      tagged    b     402841  0.959   0.805  0.805  0.905  1.235   1.235     0  0.00%  0.00%
+ctagAllRobustParT_T      tagged    c    1736834  0.793   0.635  0.635  0.915  0.925   0.925     0  0.00%  0.00%
+ctagAllRobustParT_T      tagged    l    1353108  0.939   0.865  0.865  0.925  1.015   1.095     0  0.00%  0.00%
+ctagAllRobustParT_T    untagged    b    1856277  1.008   0.945  0.955  1.015  1.055   1.055     0  0.00%  0.00%
+ctagAllRobustParT_T    untagged    c    2408692  1.166   1.025  1.025  1.085  1.405   1.405     0  0.00%  0.00%
+ctagAllRobustParT_T    untagged    l   46881654  1.003   0.995  0.995  1.005  1.005   1.005     0  0.00%  0.00%
+
+==================== DY+jets
+negative untagged factors (set to 0 in w_SF): 675 jets
+region                   sel    events     <w>    rms    q01    q50    q99    <0.5     >=2
+btagAllRobustParT_L     pass   7368088   1.048  0.113  0.905  1.065  1.375   0.00%   0.02%
+btagAllRobustParT_L     fail  21998448   0.989  0.042  0.925  0.985  1.035   0.00%   0.00%
+ctagAllRobustParT_L     pass  27080393   0.999  0.106  0.625  1.035  1.145   0.39%   0.17%
+ctagAllRobustParT_L     fail   2286143   0.998  0.224  0.395  0.895  1.975   2.49%   0.97%
+btagAllRobustParT_M     pass   2509913   1.005  0.105  0.845  0.965  1.305   0.00%   0.01%
+btagAllRobustParT_M     fail  26856623   0.997  0.041  0.995  0.995  1.035   0.00%   0.01%
+ctagAllRobustParT_M     pass  11875773   0.987  0.123  0.715  1.015  1.445   0.00%   0.01%
+ctagAllRobustParT_M     fail  17490763   1.007  0.087  0.915  0.985  1.495   0.00%   0.02%
+btagAllRobustParT_T     pass   1486982   0.966  0.061  0.855  0.935  1.215   0.00%   0.00%
+btagAllRobustParT_T     fail  27879554   0.997  0.028  0.995  0.995  1.145   0.00%   0.00%
+ctagAllRobustParT_T     pass   3242164   0.900  0.159  0.585  0.915  1.265   0.32%   0.00%
+ctagAllRobustParT_T     fail  26124372   1.010  0.062  0.965  1.005  1.355   0.00%   0.00%
+
+region                  closure  <w_SF> >=1 tag  <SF> lead jet
+btagAllRobustParT_L      0.9998           1.048          1.067
+ctagAllRobustParT_L      0.9991           0.999          1.022
+btagAllRobustParT_M      1.0000           1.005          0.966
+ctagAllRobustParT_M      1.0000           0.987          1.012
+btagAllRobustParT_T      1.0000           0.966          0.936
+ctagAllRobustParT_T      1.0000           0.900          0.852
+
+per-jet factors (unweighted jets): tagged = SF, untagged = (1 - SF eps)/(1 - eps) before clipping
+region                   status flav       jets   mean   q0.1%    q1%   q50%   q99%  q99.9%   neg   <0.5    >=2
+btagAllRobustParT_L      tagged    b    1909736  0.966   0.955  0.955  0.965  0.995   0.995     0  0.00%  0.00%
+btagAllRobustParT_L      tagged    c    1843113  0.967   0.955  0.955  0.965  0.995   0.995     0  0.00%  0.00%
+btagAllRobustParT_L      tagged    l    4609175  1.146   1.055  1.055  1.165  1.195   1.195     0  0.00%  0.00%
+btagAllRobustParT_L    untagged    b     150716  1.480   1.065  1.075  1.535  1.815   1.855     0  0.00%  0.00%
+btagAllRobustParT_L    untagged    c    2270730  1.027   1.005  1.005  1.025  1.055   1.055     0  0.00%  0.00%
+btagAllRobustParT_L    untagged    l   43426553  0.986   0.935  0.955  0.985  0.995   0.995     0  0.00%  0.00%
+ctagAllRobustParT_L      tagged    b     672211  0.875   0.745  0.745  0.785  1.115   1.115     0  0.00%  0.00%
+ctagAllRobustParT_L      tagged    c    3924995  0.971   0.935  0.935  0.995  1.025   1.025     0  0.00%  0.00%
+ctagAllRobustParT_L      tagged    l   41913453  1.021   0.985  0.985  1.025  1.045   1.045     0  0.00%  0.00%
+ctagAllRobustParT_L    untagged    b    1388241  1.057   0.935  0.935  1.055  1.245   1.245     0  0.00%  0.00%
+ctagAllRobustParT_L    untagged    c     188848  1.558  -0.155  0.045  1.195  2.875   3.000   675  8.33% 34.04%
+ctagAllRobustParT_L    untagged    l    6122275  0.864   0.095  0.405  0.895  1.105   1.315     0  2.26%  0.00%
+btagAllRobustParT_M      tagged    b    1714360  0.947   0.825  0.855  0.955  0.995   0.995     0  0.00%  0.00%
+btagAllRobustParT_M      tagged    c     558138  0.947   0.825  0.845  0.955  0.995   0.995     0  0.00%  0.00%
+btagAllRobustParT_M      tagged    l     477277  1.142   1.105  1.105  1.135  1.185   1.185     0  0.00%  0.00%
+btagAllRobustParT_M    untagged    b     346092  1.296   1.015  1.015  1.235  1.905   2.005     0  0.00%  0.11%
+btagAllRobustParT_M    untagged    c    3555705  1.009   1.005  1.005  1.005  1.045   1.055     0  0.00%  0.00%
+btagAllRobustParT_M    untagged    l   47558451  0.995   0.995  0.995  0.995  0.995   0.995     0  0.00%  0.00%
+ctagAllRobustParT_M      tagged    b     461859  0.894   0.745  0.745  0.875  1.055   1.055     0  0.00%  0.00%
+ctagAllRobustParT_M      tagged    c    2672382  0.865   0.745  0.745  0.945  0.985   0.985     0  0.00%  0.00%
+ctagAllRobustParT_M      tagged    l   10965222  1.041   0.985  0.985  1.025  1.125   1.125     0  0.00%  0.00%
+ctagAllRobustParT_M    untagged    b    1598593  1.029   0.985  0.985  1.025  1.105   1.105     0  0.00%  0.00%
+ctagAllRobustParT_M    untagged    c    1441461  1.264   1.035  1.035  1.125  1.615   1.615     0  0.00%  0.00%
+ctagAllRobustParT_M    untagged    l   37070506  0.989   0.895  0.925  0.995  1.005   1.005     0  0.00%  0.00%
+btagAllRobustParT_T      tagged    b    1463306  0.938   0.915  0.915  0.935  0.985   0.985     0  0.00%  0.00%
+btagAllRobustParT_T      tagged    c     115480  0.940   0.915  0.915  0.935  0.985   0.995     0  0.00%  0.00%
+btagAllRobustParT_T      tagged    l      52595  1.083   0.995  0.995  1.095  1.115   1.115     0  0.00%  0.00%
+btagAllRobustParT_T    untagged    b     597146  1.166   1.005  1.015  1.175  1.345   1.355     0  0.00%  0.00%
+btagAllRobustParT_T    untagged    c    3998363  1.005   1.005  1.005  1.005  1.005   1.005     0  0.00%  0.00%
+btagAllRobustParT_T    untagged    l   47983133  0.995   0.995  0.995  0.995  0.995   1.005     0  0.00%  0.00%
+ctagAllRobustParT_T      tagged    b     364735  0.969   0.805  0.805  0.915  1.235   1.235     0  0.00%  0.00%
+ctagAllRobustParT_T      tagged    c    1722559  0.792   0.635  0.635  0.915  0.925   0.925     0  0.00%  0.00%
+ctagAllRobustParT_T      tagged    l    1347342  0.939   0.865  0.865  0.925  1.015   1.095     0  0.00%  0.00%
+ctagAllRobustParT_T    untagged    b    1695717  1.006   0.945  0.955  1.015  1.055   1.055     0  0.00%  0.00%
+ctagAllRobustParT_T    untagged    c    2391284  1.166   1.025  1.025  1.085  1.405   1.405     0  0.00%  0.00%
+ctagAllRobustParT_T    untagged    l   46688386  1.003   0.995  0.995  1.005  1.005   1.005     0  0.00%  0.00%
+
+==================== tt + tW
+negative untagged factors (set to 0 in w_SF): 3 jets
+region                   sel    events     <w>    rms    q01    q50    q99    <0.5     >=2
+btagAllRobustParT_L     pass    130211   0.987  0.130  0.895  0.965  1.685   0.00%   0.17%
+btagAllRobustParT_L     fail     11746   1.128  0.272  0.945  0.985  2.045   0.00%   1.44%
+ctagAllRobustParT_L     pass     95487   0.964  0.133  0.625  0.975  1.265   0.05%   0.01%
+ctagAllRobustParT_L     fail     46470   1.069  0.088  0.885  1.045  1.315   0.02%   0.01%
+btagAllRobustParT_M     pass    120413   0.985  0.079  0.885  0.975  1.345   0.00%   0.01%
+btagAllRobustParT_M     fail     21544   1.079  0.136  0.995  1.035  1.605   0.00%   0.20%
+ctagAllRobustParT_M     pass     56777   0.918  0.121  0.655  0.915  1.155   0.00%   0.00%
+ctagAllRobustParT_M     fail     85180   1.053  0.049  0.975  1.045  1.175   0.00%   0.00%
+btagAllRobustParT_T     pass    107269   0.965  0.081  0.845  0.945  1.255   0.00%   0.00%
+btagAllRobustParT_T     fail     34688   1.101  0.123  0.995  1.065  1.565   0.00%   0.00%
+ctagAllRobustParT_T     pass     38133   0.871  0.081  0.645  0.855  1.035   0.00%   0.00%
+ctagAllRobustParT_T     fail    103824   1.046  0.031  1.005  1.045  1.115   0.00%   0.00%
+
+region                  closure  <w_SF> >=1 tag  <SF> lead jet
+btagAllRobustParT_L      0.9994           0.987          0.975
+ctagAllRobustParT_L      0.9997           0.964          0.958
+btagAllRobustParT_M      0.9995           0.985          0.971
+ctagAllRobustParT_M      1.0003           0.918          0.904
+btagAllRobustParT_T      0.9992           0.965          0.946
+ctagAllRobustParT_T      1.0003           0.871          0.853
+
+per-jet factors (unweighted jets): tagged = SF, untagged = (1 - SF eps)/(1 - eps) before clipping
+region                   status flav       jets   mean   q0.1%    q1%   q50%   q99%  q99.9%   neg   <0.5    >=2
+btagAllRobustParT_L      tagged    b     183343  0.973   0.955  0.955  0.975  0.995   0.995     0  0.00%  0.00%
+btagAllRobustParT_L      tagged    c       2636  0.976   0.955  0.955  0.975  0.995   0.995     0  0.00%  0.00%
+btagAllRobustParT_L      tagged    l      10293  1.114   1.055  1.055  1.105  1.195   1.195     0  0.00%  0.00%
+btagAllRobustParT_L    untagged    b      10373  1.475   1.075  1.105  1.445  2.135   2.345     0  0.00%  4.80%
+btagAllRobustParT_L    untagged    c       3228  1.020   1.005  1.005  1.015  1.045   1.095     0  0.00%  0.00%
+btagAllRobustParT_L    untagged    l      75756  0.984   0.965  0.965  0.985  0.995   0.995     0  0.00%  0.00%
+ctagAllRobustParT_L      tagged    b      62109  0.894   0.745  0.785  0.895  1.115   1.115     0  0.00%  0.00%
+ctagAllRobustParT_L      tagged    c       5584  0.995   0.935  0.935  0.995  1.025   1.025     0  0.00%  0.00%
+ctagAllRobustParT_L      tagged    l      77014  1.006   0.985  0.985  1.005  1.035   1.045     0  0.00%  0.00%
+ctagAllRobustParT_L    untagged    b     131607  1.050   0.935  0.955  1.035  1.225   1.225     0  0.00%  0.00%
+ctagAllRobustParT_L    untagged    c        280  1.057  -0.765 -0.765  1.045  2.395   3.000     3  5.00%  3.57%
+ctagAllRobustParT_L    untagged    l       9035  0.943   0.325  0.645  0.935  1.205   1.535     0  0.17%  0.00%
+btagAllRobustParT_M      tagged    b     164901  0.974   0.915  0.935  0.975  0.995   0.995     0  0.00%  0.00%
+btagAllRobustParT_M      tagged    c        853  0.978   0.865  0.925  0.985  0.995   0.995     0  0.00%  0.00%
+btagAllRobustParT_M      tagged    l        995  1.120   1.105  1.105  1.115  1.185   1.185     0  0.00%  0.00%
+btagAllRobustParT_M    untagged    b      28815  1.150   1.015  1.015  1.115  1.625   1.805     0  0.00%  0.03%
+btagAllRobustParT_M    untagged    c       5011  1.005   1.005  1.005  1.005  1.015   1.035     0  0.00%  0.00%
+btagAllRobustParT_M    untagged    l      85054  0.995   0.995  0.995  0.995  0.995   0.995     0  0.00%  0.00%
+ctagAllRobustParT_M      tagged    b      44413  0.867   0.745  0.745  0.875  1.055   1.055     0  0.00%  0.00%
+ctagAllRobustParT_M      tagged    c       3545  0.945   0.745  0.745  0.955  0.985   0.985     0  0.00%  0.00%
+ctagAllRobustParT_M      tagged    l      19391  1.003   0.985  0.985  0.995  1.075   1.115     0  0.00%  0.00%
+ctagAllRobustParT_M    untagged    b     149303  1.040   0.985  0.985  1.045  1.115   1.115     0  0.00%  0.00%
+ctagAllRobustParT_M    untagged    c       2319  1.085   1.025  1.025  1.055  1.505   2.035     0  0.00%  0.13%
+ctagAllRobustParT_M    untagged    l      66658  1.000   0.955  0.985  1.005  1.005   1.005     0  0.00%  0.00%
+btagAllRobustParT_T      tagged    b     139840  0.950   0.915  0.915  0.945  0.985   0.985     0  0.00%  0.00%
+btagAllRobustParT_T      tagged    c        155  0.956   0.915  0.915  0.955  0.985   0.985     0  0.00%  0.00%
+btagAllRobustParT_T      tagged    l        111  1.111   1.065  1.075  1.115  1.115   1.115     0  0.00%  0.00%
+btagAllRobustParT_T    untagged    b      53876  1.128   1.015  1.015  1.115  1.385   1.395     0  0.00%  0.00%
+btagAllRobustParT_T    untagged    c       5709  1.005   1.005  1.005  1.005  1.005   1.005     0  0.00%  0.00%
+btagAllRobustParT_T    untagged    l      85938  0.995   0.995  0.995  0.995  0.995   0.995     0  0.00%  0.00%
+ctagAllRobustParT_T      tagged    b      37066  0.860   0.805  0.805  0.805  0.915   1.235     0  0.00%  0.00%
+ctagAllRobustParT_T      tagged    c       2085  0.892   0.635  0.635  0.925  0.925   0.925     0  0.00%  0.00%
+ctagAllRobustParT_T      tagged    l       2347  0.893   0.865  0.865  0.885  0.985   1.015     0  0.00%  0.00%
+ctagAllRobustParT_T    untagged    b     156650  1.033   0.955  0.965  1.035  1.055   1.055     0  0.00%  0.00%
+ctagAllRobustParT_T    untagged    c       3779  1.061   1.025  1.025  1.045  1.365   1.755     0  0.00%  0.00%
+ctagAllRobustParT_T    untagged    l      83702  1.005   0.995  1.005  1.005  1.005   1.005     0  0.00%  0.00%
+
+==================== VV
+negative untagged factors (set to 0 in w_SF): 22 jets
+region                   sel    events     <w>    rms    q01    q50    q99    <0.5     >=2
+btagAllRobustParT_L     pass     25523   1.025  0.083  0.925  0.985  1.235   0.00%   0.02%
+btagAllRobustParT_L     fail     66482   0.989  0.034  0.945  0.985  1.035   0.00%   0.03%
+ctagAllRobustParT_L     pass     84035   0.999  0.061  0.785  1.005  1.105   0.13%   0.04%
+ctagAllRobustParT_L     fail      7970   1.004  0.141  0.605  0.975  1.265   0.85%   0.14%
+btagAllRobustParT_M     pass      8105   0.994  0.058  0.905  0.985  1.165   0.00%   0.00%
+btagAllRobustParT_M     fail     83900   0.999  0.018  0.995  0.995  1.015   0.00%   0.00%
+ctagAllRobustParT_M     pass     40616   0.981  0.070  0.745  0.985  1.125   0.00%   0.01%
+ctagAllRobustParT_M     fail     51389   1.015  0.061  0.975  1.005  1.165   0.00%   0.03%
+btagAllRobustParT_T     pass      3703   0.962  0.048  0.875  0.955  1.135   0.00%   0.00%
+btagAllRobustParT_T     fail     88302   1.000  0.018  0.995  0.995  1.035   0.00%   0.00%
+ctagAllRobustParT_T     pass     15859   0.905  0.076  0.635  0.925  1.025   0.06%   0.00%
+ctagAllRobustParT_T     fail     76146   1.020  0.044  1.005  1.005  1.175   0.00%   0.00%
+
+region                  closure  <w_SF> >=1 tag  <SF> lead jet
+btagAllRobustParT_L      0.9996           1.025          1.029
+ctagAllRobustParT_L      0.9994           0.999          1.005
+btagAllRobustParT_M      0.9999           0.994          0.992
+ctagAllRobustParT_M      1.0000           0.981          0.979
+btagAllRobustParT_T      0.9999           0.962          0.957
+ctagAllRobustParT_T      0.9998           0.905          0.897
+
+per-jet factors (unweighted jets): tagged = SF, untagged = (1 - SF eps)/(1 - eps) before clipping
+region                   status flav       jets   mean   q0.1%    q1%   q50%   q99%  q99.9%   neg   <0.5    >=2
+btagAllRobustParT_L      tagged    b       4591  0.976   0.955  0.955  0.975  0.995   0.995     0  0.00%  0.00%
+btagAllRobustParT_L      tagged    c      12584  0.977   0.955  0.955  0.975  0.995   0.995     0  0.00%  0.00%
+btagAllRobustParT_L      tagged    l      11018  1.115   1.055  1.055  1.115  1.195   1.195     0  0.00%  0.00%
+btagAllRobustParT_L    untagged    b        359  1.361   1.075  1.095  1.285  2.645   3.000     0  0.00%  7.80%
+btagAllRobustParT_L    untagged    c      13235  1.022   1.005  1.005  1.025  1.045   1.105     0  0.00%  0.00%
+btagAllRobustParT_L    untagged    l     101967  0.988   0.965  0.975  0.985  0.995   0.995     0  0.00%  0.00%
+ctagAllRobustParT_L      tagged    b       1835  0.863   0.745  0.745  0.785  1.115   1.115     0  0.00%  0.00%
+ctagAllRobustParT_L      tagged    c      25016  0.997   0.935  0.935  0.995  1.025   1.025     0  0.00%  0.00%
+ctagAllRobustParT_L      tagged    l      98321  1.006   0.985  0.985  1.005  1.035   1.045     0  0.00%  0.00%
+ctagAllRobustParT_L    untagged    b       3115  1.078   0.935  0.935  1.055  1.225   1.225     0  0.00%  0.00%
+ctagAllRobustParT_L    untagged    c        803  1.023  -0.075 -0.075  1.085  3.000   3.000    20 20.05%  5.48%
+ctagAllRobustParT_L    untagged    l      14664  0.956   0.495  0.715  0.955  1.145   1.255     2  0.11%  0.00%
+btagAllRobustParT_M      tagged    b       4054  0.977   0.875  0.915  0.985  0.995   0.995     0  0.00%  0.00%
+btagAllRobustParT_M      tagged    c       3666  0.979   0.875  0.915  0.985  0.995   0.995     0  0.00%  0.00%
+btagAllRobustParT_M      tagged    l       1075  1.121   1.105  1.105  1.115  1.185   1.185     0  0.00%  0.00%
+btagAllRobustParT_M    untagged    b        896  1.113   1.015  1.015  1.065  1.595   3.000     0  0.00%  0.11%
+btagAllRobustParT_M    untagged    c      22153  1.005   1.005  1.005  1.005  1.015   1.025     0  0.00%  0.00%
+btagAllRobustParT_M    untagged    l     111910  0.995   0.995  0.995  0.995  0.995   0.995     0  0.00%  0.00%
+ctagAllRobustParT_M      tagged    b       1292  0.865   0.745  0.745  0.875  1.055   1.055     0  0.00%  0.00%
+ctagAllRobustParT_M      tagged    c      18388  0.954   0.745  0.745  0.975  0.985   0.985     0  0.00%  0.00%
+ctagAllRobustParT_M      tagged    l      27088  1.003   0.985  0.985  0.995  1.075   1.125     0  0.00%  0.00%
+ctagAllRobustParT_M    untagged    b       3658  1.046   0.965  0.985  1.045  1.095   1.115     0  0.00%  0.00%
+ctagAllRobustParT_M    untagged    c       7431  1.115   1.045  1.045  1.075  1.785   2.115     0  0.00%  0.23%
+ctagAllRobustParT_M    untagged    l      85897  1.000   0.965  0.975  1.005  1.005   1.005     0  0.00%  0.00%
+btagAllRobustParT_T      tagged    b       3334  0.956   0.915  0.915  0.955  0.985   0.985     0  0.00%  0.00%
+btagAllRobustParT_T      tagged    c        665  0.958   0.915  0.915  0.955  0.985   0.985     0  0.00%  0.00%
+btagAllRobustParT_T      tagged    l        106  1.108   1.005  1.005  1.115  1.115   1.115     0  0.00%  0.00%
+btagAllRobustParT_T    untagged    b       1616  1.095   1.015  1.015  1.065  1.355   1.705     0  0.00%  0.00%
+btagAllRobustParT_T    untagged    c      25154  1.005   1.005  1.005  1.005  1.005   1.005     0  0.00%  0.00%
+btagAllRobustParT_T    untagged    l     112879  0.995   0.995  0.995  0.995  0.995   0.995     0  0.00%  0.00%
+ctagAllRobustParT_T      tagged    b       1040  0.878   0.805  0.805  0.915  1.235   1.235     0  0.00%  0.00%
+ctagAllRobustParT_T      tagged    c      12190  0.905   0.635  0.635  0.925  0.925   0.925     0  0.00%  0.00%
+ctagAllRobustParT_T      tagged    l       3419  0.894   0.865  0.865  0.885  0.985   1.015     0  0.00%  0.00%
+ctagAllRobustParT_T    untagged    b       3910  1.032   0.905  0.955  1.035  1.065   1.065     0  0.00%  0.00%
+ctagAllRobustParT_T    untagged    c      13629  1.085   1.035  1.035  1.075  1.415   1.595     0  0.00%  0.00%
+ctagAllRobustParT_T    untagged    l     109566  1.005   0.995  1.005  1.005  1.005   1.005     0  0.00%  0.00%

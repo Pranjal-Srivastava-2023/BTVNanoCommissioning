@@ -1,0 +1,145 @@
+run dir hists_zbzc_run3_full_wsf/Summer22; lumi Zee 7986.7 /pb, Zmm 7979.0 /pb
+lead = leading jet tagged, MC x SF of the leading jet; all = >= 1 selected jet tagged, MC x w_SF (method 1a)
+
+== Zee: all cuts; fractions of the MC by LEADING-jet flavour; kept = data in region / data, no tag
+region                     data         MC          data/MC   DY+b   DY+c   DY+l  tt+VV   kept    slope pT(ll)    slope jet pT
+incl                     380606   406131.8    0.9371+-0.0024  0.041  0.084  0.867  0.008  1.000     +0.7+-0.4     -3.4+-0.5
+btagRobustParT_L          67074    69787.3    0.9611+-0.0061  0.215  0.221  0.540  0.023  0.176     +3.4+-1.1     -0.7+-1.4
+btagAllRobustParT_L       81697    83671.4    0.9764+-0.0057  0.181  0.196  0.598  0.024  0.215     +4.7+-0.9     +1.3+-1.2
+btagRobustParT_M          21268    22745.8    0.9350+-0.0104  0.580  0.197  0.167  0.056  0.056     +5.0+-1.8     +5.4+-2.3
+btagAllRobustParT_M       25919    26885.4    0.9641+-0.0098  0.497  0.182  0.261  0.060  0.068     +8.3+-1.6     +9.0+-2.0
+btagRobustParT_T          12019    12936.5    0.9291+-0.0137  0.831  0.056  0.033  0.079  0.032     +4.1+-2.4     +4.5+-2.9
+btagAllRobustParT_T       14488    15168.8    0.9551+-0.0129  0.724  0.058  0.130  0.089  0.038     +8.0+-2.1     +8.7+-2.6
+ctagRobustParT_L         334886   351167.3    0.9536+-0.0027  0.015  0.093  0.886  0.005  0.880     +0.9+-0.5     -3.5+-0.6
+ctagAllRobustParT_L      345389   362567.0    0.9526+-0.0026  0.020  0.091  0.882  0.006  0.907     +0.9+-0.4     -3.6+-0.6
+ctagRobustParT_M         103372   106153.6    0.9738+-0.0050  0.036  0.206  0.751  0.007  0.272     +2.0+-0.8     -2.1+-1.1
+ctagAllRobustParT_M      122952   125035.3    0.9833+-0.0046  0.037  0.182  0.772  0.010  0.323     +3.6+-0.7     -0.6+-0.9
+ctagRobustParT_T          25052    25272.5    0.9913+-0.0100  0.117  0.528  0.340  0.015  0.066     +8.4+-1.7     +5.6+-2.1
+ctagAllRobustParT_T       30945    30505.7    1.0144+-0.0093  0.106  0.456  0.419  0.020  0.081    +10.1+-1.4     +7.2+-1.8
+
+-- Zee: b-tag / c-tag yield ratio per WP: data, MC, data/MC (stat.), MC SF uncertainty on the ratio
+   L lead: data 0.2003+-0.0008  MC 0.1987  data/MC 1.0078+-0.0043  SF unc. +1.5/-2.0 %
+   L all : data 0.2365+-0.0009  MC 0.2308  data/MC 1.0250+-0.0040  SF unc. +1.1/-1.5 %
+   M lead: data 0.2057+-0.0015  MC 0.2143  data/MC 0.9602+-0.0072  SF unc. +6.2/-5.3 %
+   M all : data 0.2108+-0.0014  MC 0.2150  data/MC 0.9804+-0.0067  SF unc. +5.6/-4.8 %
+   T lead: data 0.4798+-0.0053  MC 0.5119  data/MC 0.9373+-0.0104  SF unc. +9.7/-6.4 %
+   T all : data 0.4682+-0.0047  MC 0.4972  data/MC 0.9416+-0.0095  SF unc. +9.4/-6.2 %
+
+== Zmm: all cuts; fractions of the MC by LEADING-jet flavour; kept = data in region / data, no tag
+region                     data         MC          data/MC   DY+b   DY+c   DY+l  tt+VV   kept    slope pT(ll)    slope jet pT
+incl                     667586   720024.8    0.9272+-0.0019  0.040  0.083  0.870  0.007  1.000     +0.0+-0.3     -3.7+-0.4
+btagRobustParT_L         118632   125652.2    0.9441+-0.0046  0.205  0.220  0.553  0.023  0.178     +3.6+-0.8     -1.5+-1.1
+btagAllRobustParT_L      144116   150361.3    0.9585+-0.0043  0.173  0.196  0.608  0.023  0.216     +5.0+-0.7     +1.3+-0.9
+btagRobustParT_M          37174    39766.3    0.9348+-0.0081  0.567  0.196  0.181  0.056  0.056     +6.3+-1.4     +2.9+-1.8
+btagAllRobustParT_M       45084    47091.2    0.9574+-0.0076  0.486  0.182  0.273  0.059  0.068     +9.1+-1.2     +6.5+-1.6
+btagRobustParT_T          20738    22506.0    0.9214+-0.0105  0.815  0.060  0.044  0.080  0.031     +7.5+-1.9     +7.7+-2.3
+btagAllRobustParT_T       25014    26442.3    0.9460+-0.0099  0.709  0.062  0.140  0.089  0.037    +10.4+-1.6    +10.1+-2.0
+ctagRobustParT_L         590029   625969.8    0.9426+-0.0021  0.014  0.092  0.888  0.005  0.884     -0.1+-0.4     -4.1+-0.5
+ctagAllRobustParT_L      608001   645878.5    0.9414+-0.0020  0.019  0.090  0.884  0.006  0.911     +0.1+-0.4     -4.0+-0.4
+ctagRobustParT_M         183503   192009.9    0.9557+-0.0037  0.033  0.202  0.758  0.007  0.275     +1.6+-0.7     -3.4+-0.8
+ctagAllRobustParT_M      217652   225345.5    0.9659+-0.0034  0.034  0.180  0.777  0.009  0.326     +3.0+-0.6     -1.4+-0.7
+ctagRobustParT_T          43998    45485.4    0.9673+-0.0075  0.111  0.526  0.349  0.015  0.066     +6.8+-1.4     +1.8+-1.7
+ctagAllRobustParT_T       54225    54531.5    0.9944+-0.0070  0.101  0.456  0.424  0.019  0.081     +8.1+-1.1     +4.9+-1.4
+
+-- Zmm: b-tag / c-tag yield ratio per WP: data, MC, data/MC (stat.), MC SF uncertainty on the ratio
+   L lead: data 0.2011+-0.0006  MC 0.2007  data/MC 1.0016+-0.0032  SF unc. +1.6/-2.0 %
+   L all : data 0.2370+-0.0007  MC 0.2328  data/MC 1.0182+-0.0030  SF unc. +1.2/-1.6 %
+   M lead: data 0.2026+-0.0012  MC 0.2071  data/MC 0.9781+-0.0056  SF unc. +6.1/-5.2 %
+   M all : data 0.2071+-0.0011  MC 0.2090  data/MC 0.9912+-0.0051  SF unc. +5.5/-4.7 %
+   T lead: data 0.4713+-0.0040  MC 0.4948  data/MC 0.9526+-0.0080  SF unc. +9.5/-6.2 %
+   T all : data 0.4613+-0.0035  MC 0.4849  data/MC 0.9513+-0.0073  SF unc. +9.4/-6.1 %
+
+== closure of w_SF: [sum(w x w_SF, >= 1 tag) + sum(w x w_SF, 0 tag)] / sum(w, all events), MC, per flavour
+   (= 1 if the efficiency maps describe the MC); mean w_SF of the tagged events; untagged factors < 0 set to 0
+-- Zee (untagged factors set to 0: 276 jets)
+region                      flav     closure  <w_SF> tag <w_SF> 0tag
+btagAllRobustParT_L      event b      1.0012      0.9806      1.2797
+btagAllRobustParT_L      event c      1.0003      0.9845      1.0158
+btagAllRobustParT_L      event l      0.9994      1.1057      0.9850
+btagAllRobustParT_L       lead b      1.0007      0.9799      1.2859
+btagAllRobustParT_L       lead c      1.0002      0.9818      1.0179
+btagAllRobustParT_L       lead l      0.9995      1.0938      0.9853
+btagAllRobustParT_M      event b      1.0000      0.9798      1.0936
+btagAllRobustParT_M      event c      1.0001      0.9837      1.0029
+btagAllRobustParT_M      event l      1.0000      1.1174      0.9986
+btagAllRobustParT_M       lead b      1.0000      0.9796      1.0960
+btagAllRobustParT_M       lead c      1.0001      0.9820      1.0032
+btagAllRobustParT_M       lead l      1.0000      1.0664      0.9987
+btagAllRobustParT_T      event b      0.9994      0.9599      1.0887
+btagAllRobustParT_T      event c      1.0000      0.9612      1.0010
+btagAllRobustParT_T      event l      1.0000      1.1138      0.9998
+btagAllRobustParT_T       lead b      0.9992      0.9594      1.0902
+btagAllRobustParT_T       lead c      1.0000      0.9593      1.0011
+btagAllRobustParT_T       lead l      1.0000      0.9975      1.0000
+ctagAllRobustParT_L      event b      0.9995      0.9196      1.0933
+ctagAllRobustParT_L      event c      0.9993      0.9992      1.0025
+ctagAllRobustParT_L      event l      0.9990      1.0021      0.9694
+ctagAllRobustParT_L       lead b      0.9996      0.9002      1.0945
+ctagAllRobustParT_L       lead c      0.9997      0.9996      1.0050
+ctagAllRobustParT_L       lead l      0.9989      1.0019      0.9697
+ctagAllRobustParT_M      event b      0.9995      0.8952      1.0524
+ctagAllRobustParT_M      event c      1.0001      0.9610      1.0928
+ctagAllRobustParT_M      event l      1.0000      1.0010      0.9996
+ctagAllRobustParT_M       lead b      0.9996      0.8851      1.0521
+ctagAllRobustParT_M       lead c      0.9999      0.9585      1.0951
+ctagAllRobustParT_M       lead l      1.0000      0.9993      1.0003
+ctagAllRobustParT_T      event b      0.9999      0.8824      1.0352
+ctagAllRobustParT_T      event c      1.0004      0.9091      1.0742
+ctagAllRobustParT_T      event l      1.0002      0.8928      1.0039
+ctagAllRobustParT_T       lead b      1.0000      0.8804      1.0344
+ctagAllRobustParT_T       lead c      0.9999      0.9078      1.0750
+ctagAllRobustParT_T       lead l      1.0002      0.8967      1.0046
+-- Zee: MC fractions in the all-jet regions by EVENT flavour (any b jet > any c jet > light), after w_SF
+   btagAllRobustParT_L   DY+b=0.205  DY+c=0.228  DY+l=0.543  tt+VV=0.024  
+   btagAllRobustParT_M   DY+b=0.561  DY+c=0.207  DY+l=0.173  tt+VV=0.060  
+   btagAllRobustParT_T   DY+b=0.816  DY+c=0.060  DY+l=0.035  tt+VV=0.089  
+   ctagAllRobustParT_L   DY+b=0.025  DY+c=0.105  DY+l=0.863  tt+VV=0.006  
+   ctagAllRobustParT_M   DY+b=0.045  DY+c=0.211  DY+l=0.735  tt+VV=0.010  
+   ctagAllRobustParT_T   DY+b=0.124  DY+c=0.519  DY+l=0.337  tt+VV=0.020  
+
+-- Zmm (untagged factors set to 0: 424 jets)
+region                      flav     closure  <w_SF> tag <w_SF> 0tag
+btagAllRobustParT_L      event b      1.0002      0.9810      1.2720
+btagAllRobustParT_L      event c      1.0003      0.9850      1.0157
+btagAllRobustParT_L      event l      0.9998      1.1041      0.9851
+btagAllRobustParT_L       lead b      0.9999      0.9801      1.2786
+btagAllRobustParT_L       lead c      1.0002      0.9825      1.0179
+btagAllRobustParT_L       lead l      0.9998      1.0932      0.9853
+btagAllRobustParT_M      event b      0.9996      0.9808      1.0898
+btagAllRobustParT_M      event c      1.0001      0.9836      1.0028
+btagAllRobustParT_M      event l      1.0001      1.1175      0.9986
+btagAllRobustParT_M       lead b      0.9995      0.9802      1.0918
+btagAllRobustParT_M       lead c      1.0001      0.9822      1.0031
+btagAllRobustParT_M       lead l      1.0001      1.0697      0.9987
+btagAllRobustParT_T      event b      0.9993      0.9609      1.0867
+btagAllRobustParT_T      event c      1.0000      0.9631      1.0010
+btagAllRobustParT_T      event l      1.0000      1.1146      0.9998
+btagAllRobustParT_T       lead b      0.9992      0.9604      1.0883
+btagAllRobustParT_T       lead c      1.0000      0.9621      1.0012
+btagAllRobustParT_T       lead l      1.0000      1.0044      1.0000
+ctagAllRobustParT_L      event b      1.0006      0.9216      1.0954
+ctagAllRobustParT_L      event c      0.9997      0.9995      1.0073
+ctagAllRobustParT_L      event l      0.9990      1.0018      0.9719
+ctagAllRobustParT_L       lead b      1.0006      0.9009      1.0969
+ctagAllRobustParT_L       lead c      0.9999      0.9995      1.0139
+ctagAllRobustParT_L       lead l      0.9990      1.0017      0.9718
+ctagAllRobustParT_M      event b      1.0008      0.8965      1.0529
+ctagAllRobustParT_M      event c      1.0001      0.9632      1.0903
+ctagAllRobustParT_M      event l      1.0000      1.0004      0.9998
+ctagAllRobustParT_M       lead b      1.0004      0.8852      1.0526
+ctagAllRobustParT_M       lead c      0.9994      0.9604      1.0925
+ctagAllRobustParT_M       lead l      1.0001      0.9991      1.0005
+ctagAllRobustParT_T      event b      1.0001      0.8823      1.0353
+ctagAllRobustParT_T      event c      0.9994      0.9104      1.0724
+ctagAllRobustParT_T      event l      1.0000      0.8914      1.0039
+ctagAllRobustParT_T       lead b      1.0000      0.8809      1.0344
+ctagAllRobustParT_T       lead c      0.9983      0.9091      1.0731
+ctagAllRobustParT_T       lead l      1.0001      0.8954      1.0046
+-- Zmm: MC fractions in the all-jet regions by EVENT flavour (any b jet > any c jet > light), after w_SF
+   btagAllRobustParT_L   DY+b=0.196  DY+c=0.225  DY+l=0.556  tt+VV=0.023  
+   btagAllRobustParT_M   DY+b=0.551  DY+c=0.204  DY+l=0.186  tt+VV=0.059  
+   btagAllRobustParT_T   DY+b=0.803  DY+c=0.064  DY+l=0.044  tt+VV=0.089  
+   ctagAllRobustParT_L   DY+b=0.025  DY+c=0.104  DY+l=0.866  tt+VV=0.006  
+   ctagAllRobustParT_M   DY+b=0.042  DY+c=0.208  DY+l=0.741  tt+VV=0.009  
+   ctagAllRobustParT_T   DY+b=0.118  DY+c=0.515  DY+l=0.347  tt+VV=0.019  
+

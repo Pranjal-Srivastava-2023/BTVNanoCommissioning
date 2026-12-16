@@ -2,7 +2,26 @@
 
 Run 2 QCD_sf work is in `SESSION_NOTES.md`; this file is only the Run 3 ratio measurement.
 
-## RESUME HERE (2026-12-15 20:20): w_SF run RUNNING (launched 20:10 cmslpc336, driver pid 2824527)
+## RESUME HERE (2026-12-16 night): w_SF run DONE, BTV-comparison deck pushed, nothing running
+
+Deck: hists_zbzc_run3_full_wsf/Summer22/slides_zbzc_wsf_btv_Summer22.pdf (17 p.), text = <run>/wsf_values/findings.json
+(by hand), numbers = wsf_values/wsf_values.{txt,json} (make_zbzc_wsf_values.py, now skips data outputs).
+Run zbzc_run3_full_wsf finished 00:32: 102/102 OK (retries: 2 dask port clashes, 2 tt XRootD 'Operation expired'; tt c002
+hung at 54 % for 36 min -> runner killed by hand 00:24, retry OK). 16/16 samples == DAS, lumi 7986.7 / 7979.0 /pb == v2jme.
+Leading-jet regions == v2jme except +tW (MC +0.1-0.7 %).
+Findings: (1) code == BTV wiki except negative untagged factor (we 0, wiki multi-WP rule 1): 700 jets, all c-tag L
+(0.37 % of untagged c jets), effect <= 0.1 %. (2) closure 0.999-1.000 all 6 regions; <w_SF> tagged (xsec-weighted)
+b L/M/T 1.047/1.004/0.966, c 0.999/0.987/0.900; c-tag L untagged factors unstable (eps_c ~95 %, eps_l ~87 %): c jets
+-0.16..>3, 0-tag w_SF falls to 0.67 at 5 jets. (3) maps agree with Z+b/Z+c; w_SF vs lead SF (plain means) within 0-2.4 %.
+Analysis: all-jet regions data/MC +1.5-3 % (b-tag, c-tag M/T), c-tag L unchanged; b/c double ratio M 0.98/0.99,
+T 0.94/0.95 (ee/mumu) within SF unc; L 1.025/1.018 vs SF unc +1.1/-1.5 % (1-2 sigma). pT(ll) slope larger in all-jet
+b-tag regions (5-10 vs 3-8 %/100 GeV).
+OPEN (asked in deck): RobustParT c-tag _wc SF for c jets in 140-200 GeV bin = 0.631 +0.18/-0.14 stat +-0.07 syst (T),
+0.747 (M), 0.936 (L) vs ~0.92/0.95/1.0 below 140; we extend it above 200 GeV (edge); ~11 % of tagged c jets (xsec-scaled).
+Not built (not asked this time): results deck make_zbzc_full_wsf_slides_pdf.py (FINDINGS unfilled), kinematics deck
+ZBZC_KIN_WSF=1. Next = user decision: ask BTV about c-tag SF > 140 GeV; use c-tag L or not; nominal lead SF vs w_SF.
+
+## (earlier) RESUME HERE (2026-12-15 20:20): w_SF run RUNNING (launched 20:10 cmslpc336, driver pid 2824527)
 
 User (~20:00): compute w_SF and compare with the BTV recommendation, all three senses: (1) formula/inputs vs BTV wiki,
 (2) w_SF values behave (mean ~1, within SF range, closure), (3) our numbers vs BTV / other analyses (eps maps vs Z+b

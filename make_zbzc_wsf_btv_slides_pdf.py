@@ -51,8 +51,9 @@ y = text(fig, 110, y, "w_SF = Π over tagged jets of SF  ×  Π over untagged je
          "without a tagged jet.", 21, DARK, width=1700, ls=1.3) + 14
 y = text(fig, 110, y, "Three checks", 23, ACCENT, "bold") + 4
 y = text(fig, 110, y, "(1) Our code vs the BTV wiki: formula, jets, SF keys, efficiency maps (pages 3–4).   (2) The w_SF "
-         "values: mean, spread, tails, per-jet factors, closure (pages 5–11).   (3) Our numbers vs others: efficiency maps "
-         "vs the Z+b and Z+c analyses, w_SF vs the leading-jet SF we used so far (pages 12–14).", 21, DARK, width=1700,
+         "values: mean, spread, tails, per-jet factors, closure (pages 5–12).   (3) Our numbers vs others: efficiency maps "
+         "vs the Z+b and Z+c analyses, w_SF vs the leading-jet SF we used so far (pages 13–15). Page 16: what w_SF "
+         "changes in the analysis (data/MC, b/c ratio).", 21, DARK, width=1700,
          ls=1.3) + 14
 note(fig, y, "Answer in short", F("answer"), GOOD, size=20)
 deck.save(fig)
@@ -62,7 +63,7 @@ fig = page()
 y = heading(fig, "What we ran",
             "Workflow Zb_Zc_ratio_v2_jmefull_wsf = our nominal Summer22 setup (v2 + JetMET forward-jet recipe, Z pT "
             "weights, all lepton / trigger / pileup SFs) + the method 1a weight on all selected jets.")
-rows = [["Data", "Muon + EGamma 2022 C–D (7.99 / 7.44 fb⁻¹, Zee / Zμμ)"],
+rows = [["Data", "Muon + EGamma 2022 C–D (7.99 / 7.98 fb⁻¹, Zee / Zμμ)"],
         ["MC", "DY → ℓℓ amc@NLO (5 LHE pT(ll) slices), tt̄ dileptonic, tW, WW / WZ / ZZ, all files"],
         ["Jets", "AK4 PUPPI, pT > 30 GeV, |η| < 2.5, Tight-lepton-veto ID, ΔR > 0.4 from the leptons"],
         ["Tagger", "RobustParT (btagRobustParTAK4B / CvL / CvB), BTV Summer22 working points L / M / T"],
@@ -119,21 +120,20 @@ for part, sl in ((1, slice(0, 7)), (2, slice(7, None))):
 fig = page()
 y = heading(fig, "Check 2: the w_SF values, all MC",
             "Per region: events with ≥ 1 tagged jet and with 0 tagged jets, mean w_SF (cross-section weighted), the range "
-            "of 98 % of the events (1 %–99 % quantiles, unweighted), closure, and the SF of the leading jet used so far.")
+            "of 98 % of the events (1 %–99 % quantiles, unweighted) and the closure. The comparison with the leading-jet SF is "
+            "on page 15.")
 rows = []
 A = J["all"]
 for r in REG:
     p, f = A[r]["pass"], A[r]["fail"]
     rows.append([rl(r), f"{p['n']:,}", f"{p['mean']:.3f}", f"{p['q01']:.2f}–{p['q99']:.2f}", f"{f['n']:,}",
-                 f"{f['mean']:.3f}", f"{f['q01']:.2f}–{f['q99']:.2f}", f"{A[r]['closure']:.4f}",
-                 f"{A[r].get('lead_mean_sf', float('nan')):.3f}"])
+                 f"{f['mean']:.3f}", f"{f['q01']:.2f}–{f['q99']:.2f}", f"{A[r]['closure']:.4f}"])
 y = table(fig, 110, y + 6, [("region", 220, "left"), ("≥1 tag: events", 220, "right"), ("<w_SF>", 130, "right"),
                             ("98 %", 170, "right"), ("0 tag: events", 220, "right"), ("<w_SF>", 130, "right"),
-                            ("98 %", 170, "right"), ("closure", 150, "right"), ("lead SF", 150, "right")],
+                            ("98 %", 170, "right"), ("closure", 150, "right")],
           rows, 17) + 10
 y = text(fig, 110, y, "closure = [Σ w·w_SF (≥ 1 tag) + Σ w·w_SF (0 tag)] / Σ w (all events). It must be 1 if the ε maps "
-         "describe the MC: then w_SF only moves events between tagged and untagged, it does not change the total. "
-         "lead SF = plain mean SF of the leading jet in the leading-jet tag region (our previous method).", 17, DARK,
+         "describe the MC: then w_SF only moves events between tagged and untagged, it does not change the total.", 17, DARK,
          width=1700, ls=1.3) + 10
 note(fig, y, F("table_title"), F("table_body"), GOOD, size=18)
 deck.save(fig)
@@ -227,7 +227,31 @@ y = table(fig, 110, y + 6, cols, rows, 19) + 14
 note(fig, y, F("lead_title"), F("lead_body"), INFO, size=18)
 deck.save(fig)
 
-# ------------------------------------------------------------------ 16. conclusions
+# ------------------------------------------------------------------ 16. what w_SF changes in the analysis
+CMP = json.load(open(f"{RD}/wsf_vs_lead/compare.json"))
+fig = page()
+y = heading(fig, "What w_SF changes in the analysis: data/MC and the b/c-tag ratio",
+            "Leading-jet regions (leading jet tagged, MC × SF of the leading jet, our method so far) vs all-jet regions "
+            "(≥ 1 selected jet tagged, MC × w_SF). Data/MC with statistical error; b/c = b-tag yield / c-tag yield, "
+            "double ratio data/MC with the MC SF uncertainty on it (all-jet: w_SF up/down).")
+rows = []
+for ch in ("Zee", "Zmm"):
+    C = CMP[ch]
+    for w in "LMT":
+        a, b = C[f"btagRobustParT_{w}"], C[f"btagAllRobustParT_{w}"]
+        c, d = C[f"ctagRobustParT_{w}"], C[f"ctagAllRobustParT_{w}"]
+        bl, ba = C[f"bc_lead_{w}"], C[f"bc_all_{w}"]
+        rows.append([ch if w == "L" else "", WPN[w],
+                     f"{a['r']:.3f} → {b['r']:.3f}", f"{c['r']:.3f} → {d['r']:.3f}",
+                     f"{bl['dr']:.3f} ± {bl['dr_e']:.3f}", f"{ba['dr']:.3f} ± {ba['dr_e']:.3f}",
+                     f"+{100 * ba['sf_unc'][0]:.1f} / {100 * ba['sf_unc'][1]:.1f} %"])
+y = table(fig, 110, y + 6, [("", 90, "left"), ("WP", 130, "left"), ("b-tag data/MC: lead → all", 330, "right"),
+                            ("c-tag data/MC: lead → all", 330, "right"), ("b/c data/MC: lead", 240, "right"),
+                            ("all", 220, "right"), ("SF unc. (all)", 230, "right")], rows, 18) + 12
+note(fig, y, F("ana_title"), F("ana_body"), INFO, size=18)
+deck.save(fig)
+
+# ------------------------------------------------------------------ 17. conclusions
 fig = page()
 y = heading(fig, "Conclusions and open points", "")
 y = note(fig, y + 4, "Done", F("concl_done"), GOOD, size=19) + 10

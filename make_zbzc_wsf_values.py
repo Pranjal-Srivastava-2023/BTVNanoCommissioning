@@ -43,7 +43,8 @@ FLAB = {"b": "b jets", "c": "c jets", "l": "light jets"}
 
 OUT = {}
 for f in sorted(glob.glob(f"{RD}/zbzc_run3/zbzc_run3_*.coffea")):
-    OUT.update({k: v for k, v in load(f).items() if "wsf_value" in v})
+    # data outputs also carry the (empty) w_SF histograms: keep MC only
+    OUT.update({k: v for k, v in load(f).items() if "wsf_value" in v and k in XS})
 if not OUT:
     sys.exit(f"no MC outputs with wsf_value in {RD}/zbzc_run3")
 
@@ -230,9 +231,8 @@ for g in ("all", "DY", "top", "VV"):
         ax.set_xlabel(r"$w_{SF}$")
         ax.set_ylabel("fraction of MC events (unweighted)")
         ax.set_xlim(0, 3)
-        ax.legend(fontsize=14)
-        ax.set_title(f"{r}: event weight $w_{{SF}}$, ee + μμ", fontsize=16)
-        hep.cms.label("Simulation Preliminary", data=False, ax=ax, rlabel="2022 C-D (13.6 TeV)", fontsize=16)
+        ax.legend(fontsize=14, title=f"{r}, ee + μμ", title_fontsize=14)
+        hep.cms.label("Preliminary", data=False, ax=ax, rlabel="2022 C-D (13.6 TeV)", fontsize=16)
         fig.savefig(f"{OD}/dist_{r}.png", dpi=80, bbox_inches="tight")
         plt.close(fig)
 

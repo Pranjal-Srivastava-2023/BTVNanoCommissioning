@@ -1,0 +1,83 @@
+00:33:47 start
+102/102 done, 0 failed
+   14/ 14 DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+   12/ 12 DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+   15/ 15 DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    7/  7 DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+   18/ 18 DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+   11/ 11 EGamma_Run2022C
+    4/  4 EGamma_Run2022D
+    5/  5 Muon_Run2022C
+    3/  3 Muon_Run2022D
+    2/  2 SingleMuon_Run2022C
+    3/  3 TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8
+    1/  1 TWminus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8
+    1/  1 TbarWplus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8
+    3/  3 WW_TuneCP5_13p6TeV_pythia8
+    2/  2 WZ_TuneCP5_13p6TeV_pythia8
+    1/  1 ZZ_TuneCP5_13p6TeV_pythia8
+DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  56429873  56429873  1.000000  14/14
+DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  44727479  44727479  1.000000  12/12
+DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  41629822  41629822  1.000000  15/15
+DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  9498998  9498998  1.000000  7/7
+DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  93826598  93826598  1.000000  18/18
+EGamma_Run2022C  263689151  263689151  1.000000  11/11
+EGamma_Run2022D  89134996  89134996  1.000000  4/4
+Muon_Run2022C  138427345  138427345  1.000000  5/5
+Muon_Run2022D  75468381  75468381  1.000000  3/3
+SingleMuon_Run2022C  20162441  20162441  1.000000  2/2
+TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8  23778148  23778148  1.000000  3/3
+TWminus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8  1485032  1485032  1.000000  1/1
+TbarWplus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8  1412032  1412032  1.000000  1/1
+WW_TuneCP5_13p6TeV_pythia8  15357390  15357390  1.000000  3/3
+WZ_TuneCP5_13p6TeV_pythia8  7479528  7479528  1.000000  2/2
+ZZ_TuneCP5_13p6TeV_pythia8  1181750  1181750  1.000000  1/1
+wrote hists_zbzc_run3_full_wsf/Summer22/event_check.txt
+dataset  processed_events  DAS_events  ratio  chunks
+DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  56429873  56429873  1.000000  14/14
+DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  44727479  44727479  1.000000  12/12
+DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  41629822  41629822  1.000000  15/15
+DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  9498998  9498998  1.000000  7/7
+DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  93826598  93826598  1.000000  18/18
+EGamma_Run2022C  263689151  263689151  1.000000  11/11
+EGamma_Run2022D  89134996  89134996  1.000000  4/4
+Muon_Run2022C  138427345  138427345  1.000000  5/5
+Muon_Run2022D  75468381  75468381  1.000000  3/3
+SingleMuon_Run2022C  20162441  20162441  1.000000  2/2
+TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8  23778148  23778148  1.000000  3/3
+TWminus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8  1485032  1485032  1.000000  1/1
+TbarWplus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8  1412032  1412032  1.000000  1/1
+WW_TuneCP5_13p6TeV_pythia8  15357390  15357390  1.000000  3/3
+WZ_TuneCP5_13p6TeV_pythia8  7479528  7479528  1.000000  2/2
+ZZ_TuneCP5_13p6TeV_pythia8  1181750  1181750  1.000000  1/1
+Summer22      EGamma_Run2022C       25898 LS    5019.37 /pb  x1.0
+Summer22      EGamma_Run2022D       10862 LS    2967.31 /pb  x1.0
+Summer22      Muon_Run2022C         19170 LS    4472.04 /pb  x1.0
+Summer22      Muon_Run2022D         10856 LS    2966.06 /pb  x1.0
+Summer22      SingleMuon_Run2022C    6705 LS     540.94 /pb  x1.0
+Summer22      Zee 7986.68 /pb   Zmm 7979.04 /pb
+lumi v2jme 7986.679914016 7979.039775179999 wsf 7986.679914016 7979.039775179999 EQUAL
+00:36:22 standard plots: incl btagRobustParT_L btagRobustParT_M btagRobustParT_T btagAllRobustParT_L btagAllRobustParT_M btagAllRobustParT_T ctagRobustParT_L ctagRobustParT_M ctagRobustParT_T ctagAllRobustParT_L ctagAllRobustParT_M ctagAllRobustParT_T
+plot incl rc=0
+plot btagRobustParT_L rc=0
+plot btagRobustParT_M rc=0
+plot btagRobustParT_T rc=0
+plot btagAllRobustParT_L rc=0
+plot btagAllRobustParT_M rc=0
+plot ctagRobustParT_L rc=0
+plot btagAllRobustParT_T rc=0
+plot ctagRobustParT_M rc=0
+plot ctagAllRobustParT_L rc=0
+plot ctagRobustParT_T rc=0
+plot ctagAllRobustParT_M rc=0
+plot ctagAllRobustParT_T rc=0
+00:45:02 syst
+syst rc=0
+00:47:33 compare v2jme -> wsf (leading-jet regions, expect only the tW difference)
+compare rc=0
+00:47:40 leading jet vs all jets
+wsf_vs_lead rc=0
+00:47:44 w_SF values (BTV comparison)
+wsf_values rc=1
+00:47:47 postprocess done
+00:53:07 NOTE: wsf_values rc=1 above = data outputs not skipped (KeyError EGamma_Run2022C); fixed in make_zbzc_wsf_values.py (MC only) and re-run by hand: rc=0, see logs_zbzc_run3_full_wsf/wsf_values.log
