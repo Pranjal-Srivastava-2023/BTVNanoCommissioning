@@ -1,0 +1,765 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,xcolor,float,caption,array,longtable,enumitem,tabularx,multirow}
+\usepackage{microtype,fancyhdr,titlesec}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\makeatletter\g@addto@macro\UrlBreaks{\do\_\do\.\do\/}\makeatother
+\graphicspath{{../../../hists_zbzc_run3_full_tageff/Summer22/tageff/}{../wsf_values/}{../wsf_vs_lead/}}
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Tagging-efficiency maps and the method 1a weight $w_\mathrm{SF}$ -- the recipe}
+\rhead{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% coloured boxes (no tcolorbox on this node)
+\newcommand{\cbox}[3]{\par\medskip\noindent\fcolorbox{#1!65!black}{#1!7}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textbf{#2}\\[2pt]#3}}\par\medskip}
+\newcommand{\answer}[2]{\cbox{green}{#1}{#2}}
+\newcommand{\finding}[2]{\cbox{blue}{#1}{#2}}
+\newcommand{\open}[2]{\cbox{orange}{#1}{#2}}
+\newcommand{\step}[1]{\par\smallskip\noindent\textbf{\color{blue!50!black}#1}\par}
+
+\newcommand{\Zee}{Z$\to$ee}
+\newcommand{\Zmm}{Z$\to\mu\mu$}
+\newcommand{\pt}{\ensuremath{p_\mathrm{T}}}
+\newcommand{\aeta}{\ensuremath{|\eta|}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wsf}{\ensuremath{w_\mathrm{SF}}}
+\DeclareRobustCommand{\code}[1]{\nolinkurl{#1}}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{2.0cm}
+{\LARGE\bfseries MC b/c-tagging efficiency maps and the\\[6pt]
+BTV method 1a event weight $w_\mathrm{SF}$:\\[6pt]
+what we did, how, and why -- step by step\par}
+\vspace{1.0cm}
+{\large Summer22 (2022 runs C--D), \Zee{} and \Zmm{} + jet, RobustParT b-tag and c-tag, Loose / Medium / Tight\\
+BTVNanoCommissioning \texttt{Zb\_Zc\_ratio} workflow\par}
+\vspace{1.0cm}
+{\large Pranjal Srivastava\par}
+\vspace{0.4cm}
+{\large 16 December 2026\par}
+\vfill
+\begin{minipage}{0.88\linewidth}
+\small
+This note is a complete recipe for the work of 15--16 December 2026. It starts from the three documents we followed
+(the BTV wiki page on fixed working-point scale factors, the Z+b update of 27 January 2026 and the Z+c talk of
+21 April 2026), explains exactly how the 2D MC tagging-efficiency maps were made (which events, which jets, which
+flavour definition, which weights, which binning), lists every comparison we made with them, and then goes through the
+BTV method 1a weight $w_\mathrm{SF}$ one step at a time, with worked numerical examples, the checks we ran and their results.
+The last sections list the choices we made where the wiki leaves freedom, the open points, and a list of questions the
+group is likely to ask, each with a short answer. All numbers are from the full Summer22 MC and data, statistical errors only unless stated.\\[4pt]
+Code, outputs and slides: fork \texttt{Pranjal-Srivastava-2023/BTVNanoCommissioning}, branch \texttt{coffea\_machine}
+(maps: commits 05ea8c2, 416a40f, 1c4bd7b; $w_\mathrm{SF}$: 91f19f5, 3564efe, b752db8).
+\end{minipage}
+\vspace{1.0cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Summary in one page}
+%=====================================================================
+
+\finding{What was asked}{
+In the group meeting we were asked to (1) compute the MC b- and c-tagging efficiencies of our own selection as 2D maps in jet \pt{} and \aeta,
+for b, c and light jets, with the definition of the BTV wiki, and (2) use them to build the BTV ``method 1a'' event weight \wsf{} with
+\emph{all} selected jets (as the Z+b analysis does), and check it against the BTV recommendation: is it implemented as BTV says,
+do the values behave, and do our numbers agree with other analyses.}
+
+\textbf{The recipe in eight lines.}
+\begin{enumerate}[leftmargin=*]
+\item Run our nominal Summer22 Z+jet selection on all MC (DY, $t\bar t$+tW, VV), \emph{without} any tagging requirement.
+\item Take every selected AK4 jet of these events (\pt{} $>$ 30 GeV, \aeta{} $<$ 2.5, tight-lepton-veto ID, $\Delta R >$ 0.4 from the leptons).
+\item Give each jet its true flavour from \code{Jet_hadronFlavour} (5 = b, 4 = c, else light) and record whether it passes each tagger working point.
+\item Count, per (\pt, \aeta) cell, per flavour and per process group: $\eps$ = jets passing the WP / all jets
+      (``sample-weighted counts'', Section~\ref{sec:weights}).
+\item Save the maps (JSON) and feed them back into the analysis.
+\item In the analysis, for every MC event and every region (one tagger, one WP, b-tag or c-tag), multiply over all selected jets:
+      SF for a tagged jet, $(1-\mathrm{SF}\,\eps)/(1-\eps)$ for an untagged jet. That product is \wsf.
+\item Region ``$\geq$1 selected jet tagged'' gets MC weight $\times$ \wsf; data are unchanged.
+\item Check: closure (total MC unchanged), distribution of \wsf{} and of each jet factor, comparison with other analyses and with the leading-jet SF.
+\end{enumerate}
+
+\answer{Main results}{
+\begin{itemize}[leftmargin=*]
+\item Maps: full MC statistics, 77/77 condor chunks, event counts equal DAS for all 11 MC samples. RobustParT Tight, DY, all jets:
+      b-tag efficiency of b jets 66.9\,\%, c mistag 2.4\,\%, light mistag 0.11\,\%; c-tag efficiency of c jets 43.1\,\%, b mistag 20.2\,\%, light mistag 2.8\,\%.
+\item Our maps agree with the Z+b (27 Jan 2026) and Z+c (21 Apr 2026) analyses in size and shape.
+\item \wsf{}: our code follows the wiki point by point; the only difference is the rule for a negative untagged factor (affects 700 jets, $\le$\,0.1\,\%).
+\item Closure 0.999--1.000 in all six regions; mean \wsf{} of tagged events 0.90--1.05 (the size of the BTV SFs).
+\item \wsf{} (all jets) and the leading-jet SF (our method so far) agree within 0--2.4\,\%.
+\item Open: the c-tag SF for c jets above 140 GeV (0.63 at Tight), the unstable untagged factors at c-tag Loose, and the b/c ratio at Loose (2\,\% above 1).
+\end{itemize}}
+
+%=====================================================================
+\section{The three documents we started from}
+\label{sec:refs}
+%=====================================================================
+
+All three were uploaded to the repository on 15 December 2026 (\code{src/BTVNanoCommissioning/}, commits c08d730 and 5d038fd).
+
+\subsection{BTV wiki: ``Recommendations for Fixed Working Point SFs''}
+File: \texttt{Recommendations for fixedWP SFs -- BTV Internal Wiki.pdf}
+(\url{https://btv-wiki.docs.cern.ch/PerformanceCalibration/fixedWPSFRecommendations/}). The points that matter for us:
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Method 1a is the default.} MC events that pass the selection are reweighted; no event moves from one tag-multiplicity bin to another.
+      The weight is
+      \begin{equation}
+      w_\mathrm{SF} \;=\; \prod_{i\,\in\,\text{tagged}} \frac{\mathrm{SF}_i\,\eps_i}{\eps_i} \;\cdot \prod_{j\,\in\,\text{not tagged}} \frac{1-\mathrm{SF}_j\,\eps_j}{1-\eps_j},
+      \label{eq:wsf}
+      \end{equation}
+      with $\mathrm{SF}$ and $\eps$ evaluated at the jet's (\pt, $\eta$, flavour). ``Tagged'' is a reco-level statement: the jet passes the WP or not.
+\item \textbf{All jets whose tag status is used must enter}, including jets in ``0 tag'' control regions. Jets that the analysis never looks at (e.g. below the jet \pt{} threshold) are ignored.
+\item \textbf{The efficiency} is $\eps(\pt,\eta,\text{flav}) = N_\text{tagged jets}(\pt,\eta,\text{flav}) / N_\text{all jets}(\pt,\eta,\text{flav})$,
+      separately for b, c and light jets (true flavour).
+\item \textbf{Phase space:} derive the efficiencies ``after the analysis event selection, but omitting any b-tagging selection''.
+\item \textbf{Binning:} \pt{} like the SF derivation, e.g.\ [20, 30, 50, 70, 100, 140, 200, 300, 600, 1000]; $\eta$ as the MC statistics allow (one bin, barrel/endcap, or a few bins).
+\item \textbf{Processes:} derive efficiencies separately for groups of processes when they differ (e.g.\ $t\bar t$ vs multijet).
+\item \textbf{Charm (new text in the version re-uploaded on 15 Dec):} in the b-tag WP method, c jets get the b-jet SFs (common SFs and uncertainties).
+      b-tag WPs and c-tag WPs must \emph{not} be used together (the corrections are not multiplicative); if both b and c identification are needed in one categorisation, BTV recommends the c-tag \emph{shape} SFs.
+\item \textbf{Several WPs} (e.g.\ Loose and Tight together): extra factor $(\mathrm{SF}^L\eps^L-\mathrm{SF}^T\eps^T)/(\eps^L-\eps^T)$ for jets that pass L but not T;
+      if its numerator is negative, set the factor to 1.
+\end{itemize}
+
+\subsection{Z+b analysis update, 27 January 2026}
+File: \code{Update_ZbJets_27Jan2026.pdf} (37 pages). What they do (pages 2--9):
+\begin{itemize}[leftmargin=*]
+\item \Zmm{} only, muons \pt{} $>$ 35 / 25 GeV, \aeta{} $<$ 2.4, $70 < m_{\mu\mu} < 110$ GeV, MET $<$ 50 GeV.
+\item Jets: \pt{} $>$ 20 GeV, \aeta{} $<$ 2.5, tight-lepton-veto ID, overlap removal with muons; RobustParT b-tag Tight.
+\item ``b-tag discriminator checked on all jets $\to$ earlier on leading jet only'': they moved from leading-jet tagging to tagging \emph{all} jets.
+\item b-tag SFs with method 1a; SF keys \code{robustParticleTransformer_comb} (or \code{_mujets}) for b and c jets, \code{robustParticleTransformer_light} for light jets.
+\item \wsf{} applied event by event in MC; efficiency maps made per MC sample; page 9 shows the b-jet efficiency and c-jet mistag maps for RobustParT Tight (2022 E--G MC).
+\end{itemize}
+This is the template for our ``all-jet'' regions.
+
+\subsection{Z+c analysis, SMP-V meeting, 21 April 2026}
+File: \code{Z_cjets_SMP_v_Meena_21_04_26.pdf} (33 pages). What they do:
+\begin{itemize}[leftmargin=*]
+\item \Zmm{} (2022 post-EE, 26.67 fb$^{-1}$), muons \pt{} $>$ 35 / 25 GeV, $71 < m_{\mu\mu} < 111$ GeV.
+\item Jets: AK4, tight-lepton-veto ID, \pt{} $>$ 30 GeV, \aeta{} $<$ 2.4, $\Delta R(\text{jet},\mu)>0.4$; c-tag = ParticleNet Tight (CvB $>$ 0.258 and CvL $>$ 0.491).
+\item Page 13: efficiency = (jets passing c-tag and with the given hadron flavour) / (jets with that hadron flavour). Integrated values for three taggers, and maps / curves vs \pt{} and \aeta.
+\item Page 30 (backup): the same method 1a formula, $\eps$ from MC, SF from BTV, ``tagged vs untagged at reco level''.
+\end{itemize}
+We used this deck as the cross-check for our c-tag maps.
+
+%=====================================================================
+\section{Why the maps are needed at all}
+\label{sec:why}
+%=====================================================================
+
+Look at Eq.~(\ref{eq:wsf}). For a \textbf{tagged} jet the factor is $\mathrm{SF}\,\eps/\eps = \mathrm{SF}$: the efficiency cancels.
+The efficiency enters \emph{only} through jets that are \textbf{not tagged}.
+
+\finding{Consequence for our earlier results}{
+Until 15 December we tagged only the \emph{leading} jet and only used the regions ``leading jet tagged'' (MC weight $\times$ SF of the leading jet).
+That is method 1a with only one jet whose tag status is used, and that jet is always tagged, so the efficiency cancels and our earlier
+results already were method 1a. The maps become necessary as soon as tag information of untagged jets is used:
+a 0-tag or anti-tag region, exclusive categories (``Loose but not Tight''), or tagging \emph{all} jets as in the Z+b update.}
+
+Intuitive meaning of the untagged factor: if data tag a little less than MC ($\mathrm{SF}<1$), the MC events with a tagged jet must lose weight;
+to keep the total number of events unchanged, the MC events where that jet is \emph{not} tagged must gain exactly that weight.
+How much they gain per event depends on how many untagged jets there are for each tagged one, i.e.\ on $\eps$. That is why $(1-\mathrm{SF}\,\eps)/(1-\eps)$ needs $\eps$.
+
+%=====================================================================
+\section{Part A: the MC tagging-efficiency maps, step by step}
+\label{sec:maps}
+%=====================================================================
+
+\step{Step A1. Run the nominal analysis on MC, with an extra histogram and no tag requirement}
+Workflow \code{Zb_Zc_ratio_v2_jmefull_eff} = our nominal Summer22 setup (``v2'' + JetMET forward-jet recipe ``full'') plus the option \code{tag_eff=True},
+which fills the histograms \code{tageff} and \code{tageff_raw}. Everything else (cuts, corrections, SFs, weights) is identical to the nominal run.
+Only MC is needed: the efficiency is an MC quantity.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{p{7.8cm}p{2.3cm}p{3.6cm}}
+\toprule
+MC samples (Run3Summer22 NanoAODv12) & group & files \\
+\midrule
+DY$\to\ell\ell$ amc@NLO, 5 LHE \pt($\ell\ell$) slices: inclusive ($<100$), 100--200, 200--400, 400--600, $>600$ GeV & DY & all (1887) \\
+$t\bar t$ dileptonic (TTto2L2Nu), tW (TWminus, TbarWplus) & top ($t\bar t$+tW) & all (109) \\
+WW, WZ, ZZ (pythia8) & VV & all (129) \\
+\bottomrule
+\end{tabular}
+\caption{Samples of the map run (\code{zbzc_run3_full_tageff}, 77 condor chunks, event counts equal to DAS for 11/11 samples).
+$t\bar t$ semileptonic was in the 20-file test but not in the full run (0.13\,\% of our MC, no effect on the maps).
+The DY slices are stitched: each \pt($\ell\ell$)-binned sample is restricted to its own LHE \pt($\ell\ell$) range, and the inclusive sample covers \pt($\ell\ell$) $<$ 100 GeV.}
+\end{table}
+
+\step{Step A2. Event selection = the full analysis selection, without any tagging cut}
+As the wiki asks, the maps are made after the complete event selection, before any tag requirement:
+\begin{itemize}[leftmargin=*]
+\item Trigger: single-electron (\Zee) or single-muon (\Zmm, IsoMu24) of the campaign; JME MET filters; golden JSON (data only).
+\item Two same-flavour, opposite-sign leptons; electrons: tight cut-based ID, \pt{} $>$ 25 GeV, \aeta{} $<$ 2.4 (EB--EE gap removed);
+      muons: tight ID, PF isolation $<$ 0.15, \pt{} $>$ 26 GeV, \aeta{} $<$ 2.4; leading lepton \pt{} $>$ 35 GeV.
+\item $71 < m_{\ell\ell} < 111$ GeV.
+\item Type-1 PuppiMET (with JER in MC, JME XY correction, forward-jet recipe) $<$ 50 GeV.
+\item At least one selected jet (Step A3).
+\item Jet veto map (JME recipe), JEC, JER (MC), lepton scale/smearing: from the framework's \code{common_shifts}.
+\end{itemize}
+Both channels are run; the maps sum \Zee{} and \Zmm{} (per-channel maps are also stored in the JSON).
+
+\step{Step A3. Which jets: all selected jet candidates, before tagging}
+The jets in the maps are \textbf{all jets that pass our jet selection} in the events of Step A2 (confirmed with you on 15 Dec: ``inclusive jet candidates which passed jet selection without tagging''):
+\begin{itemize}[leftmargin=*]
+\item AK4 PUPPI jets (\code{events.Jet}, JEC + JER applied),
+\item \pt{} $>$ 30 GeV, \aeta{} $<$ 2.5,
+\item tight-lepton-veto jet ID (with the NanoAODv12 jetId fix of the framework),
+\item $\Delta R > 0.4$ from every tight electron and tight muon with \pt{} $>$ 25 GeV, \aeta{} $<$ 2.5 (lepton cleaning).
+\end{itemize}
+Every such jet of every selected event enters once (not only the leading one). As a cross-check the same maps were also filled with the \textbf{leading jet only}
+(axis \code{jets} = \code{all} / \code{lead}); see Section~\ref{sec:comp}.
+
+\step{Step A4. True flavour of each jet}
+From \code{Jet_hadronFlavour} (ghost-matched B/C hadrons), as BTV defines it: 5 $\to$ b jet, 4 $\to$ c jet, anything else (0) $\to$ light jet (udsg).
+Parton flavour is \emph{not} used for the maps.
+
+\step{Step A5. ``Tagged'': the BTV Summer22 working points}
+A jet is tagged if its score passes the cut, taken from the BTV correctionlib files of the campaign
+(\code{/cvmfs/cms-griddata.cern.ch/cat/metadata/BTV/}\allowbreak\code{Run3-22CDSep23-Summer22-NanoAODv12/latest/}, \code{btagging.json.gz} / \code{ctagging.json.gz}, corrections \code{<tagger>_wp_values}):
+\begin{itemize}[leftmargin=*]
+\item b-tag: \code{B} $>$ cut. \quad c-tag: \code{CvL} $>$ cut \textbf{and} \code{CvB} $>$ cut.
+\end{itemize}
+\begin{table}[H]\centering\small
+\begin{tabular}{llccc}
+\toprule
+tagger (NanoAOD branch) & cut & Loose & Medium & Tight \\
+\midrule
+RobustParT (\code{btagRobustParTAK4*}) & B   & 0.0849 & 0.4319 & 0.8482 \\
+                                       & CvL & 0.039  & 0.117  & 0.360 \\
+                                       & CvB & 0.068  & 0.130  & 0.095 \\
+\midrule
+ParticleNet (\code{btagPNet*})          & B   & 0.047  & 0.245  & 0.6734 \\
+                                       & CvL & 0.054  & 0.160  & 0.492 \\
+                                       & CvB & 0.181  & 0.306  & 0.259 \\
+\midrule
+DeepJet (\code{btagDeepFlav*})          & B   & 0.0583 & 0.3086 & 0.7183 \\
+                                       & CvL & 0.042  & 0.108  & 0.303 \\
+                                       & CvB & 0.208  & 0.299  & 0.243 \\
+\bottomrule
+\end{tabular}
+\caption{Summer22 working points used. RobustParT is our nominal tagger; PNet and DeepJet maps were made for comparison
+(PNet Tight c-tag is the Z+c analysis' choice). A jet with a missing score gets $-1$ and is never tagged.}
+\end{table}
+All 18 combinations (3 taggers $\times$ b-tag/c-tag $\times$ L/M/T) are filled in the same pass; the denominator (``all'') is the same for all of them.
+
+\step{Step A6. Binning}
+\begin{itemize}[leftmargin=*]
+\item \pt{} edges: 30, 50, 70, 100, 140, 200, 300, 600, 1000 GeV = the BTV recommendation from our 30 GeV threshold on. Jets above 1000 GeV go into the last bin.
+\item \aeta{} edges: 0, 0.5, 1.0, 1.5, 2.0, 2.5 (as in the Z+b maps; our jet cut is 2.5).
+\end{itemize}
+That is 8 $\times$ 5 = 40 cells per (tagger, WP, flavour, process group).
+
+\step{Step A7. What is filled per jet}
+Histogram \code{tageff} (axes: channel $\times$ jets [all, lead] $\times$ flav [b, c, l] $\times$ wp [all, btagRobustParT\_L, \dots] $\times$ \pt{} $\times$ \aeta):
+each jet is filled once in \code{wp=all} (denominator) and once in every WP it passes (numerators), with the MC event weight
+\emph{without any tag SF} (genWeight, pileup, lepton ID/iso/reco SFs, trigger SF, DY Z \pt{} weight). \code{tageff_raw} is the same with weight 1 (plain jet counts).
+
+\step{Step A8. Combine samples: three ways to count, and the one we chose}
+\label{sec:weights}
+Each sample is first scaled to the luminosity, $s = \sigma \cdot L_\text{channel} / \sum w_\text{gen}$
+(\code{metadata/Zb_Zc_ratio_xsections_run3.json}; $L$ = 7986.7 / 7979.0 pb$^{-1}$ for \Zee{} / \Zmm). Then three estimators were computed for every cell:
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Event weights} (the literal BTV definition): $\eps = \sum_\text{pass} w s / \sum_\text{all} w s$.
+      Problem: the five DY slices differ by up to $\sim10^4$ in weight per event, and amc@NLO has negative weights. In sparse cells a handful of
+      jets from the inclusive (low \pt($\ell\ell$)) sample decide the value. Example from the 20-file test: b jets, 300--600 GeV, \aeta{} $<$ 0.5: $187 \pm 329\,\%$.
+      With full statistics this cell is $79.5\pm2.5\,\%$, but at 600--1000 GeV it is still $45 \pm 29\,\%$ (16\,742 jets, 35 of them from the inclusive and 100--200 GeV samples).
+\item \textbf{Plain counts}: every MC jet counted once, all samples pooled. Smooth, but biased: at fixed jet \pt{} the efficiency depends on the DY slice
+      (RobustParT Tight, b jets, 100--140 GeV: 77.3\,\% inclusive, 76.4\,\% (100--200), 73.8\,\% (200--400), 72.8\,\% (400--600), 71.6\,\% ($>$600)),
+      and pooling gives far too much weight to the high-\pt($\ell\ell$) slices (most MC jets, least cross-section). Result: b-tag Tight efficiency 1--2.5 points too low at 70--600 GeV.
+\item \textbf{Sample-weighted counts (our nominal):} each jet counts once, but multiplied by one number per sample and channel, its \emph{mean weight per jet},
+      \begin{equation}
+      \bar w_{k} = \frac{\sum_{\text{all jets of sample }k} w\, s_k}{N_{\text{jets of sample }k}},\qquad
+      \eps = \frac{\sum_k \bar w_k\, N^\text{pass}_k}{\sum_k \bar w_k\, N^\text{all}_k}\quad\text{(per cell, flavour, WP)}.
+      \end{equation}
+      $\bar w_k$ is computed from the whole denominator of the sample (all cells, all flavours) in that channel.
+      This keeps the cross-section mix of the samples (the inclusive DY sample still counts as much as its cross-section says), removes the per-event sign and size noise,
+      and is always between 0 and 1.
+\end{enumerate}
+Statistical uncertainty (binomial with weights, same formula for all three with the corresponding weights):
+\begin{equation}
+\sigma_\eps^2 = \frac{(1-\eps)^2\,\sum_\text{pass} w^2 + \eps^2\,\sum_\text{fail} w^2}{\left(\sum_\text{all} w\right)^2}.
+\end{equation}
+Cells with fewer than 10 MC jets in the denominator are shown grey (and replaced when used, Step B3).
+
+\finding{Why sample-weighted counts}{
+They follow the event-weight result within its errors up to 600 GeV (b-tag Tight, b jets, 100--300 GeV: 76.8--77.9\,\% vs 76.1--77.6\,\%)
+with about 3$\times$ smaller errors, and the noisy 600--1000 GeV cell becomes $74\pm3\,\%$. All three versions are stored in the JSON and plotted
+(\code{maps/}, \code{maps_weighted/}, \code{maps_raw/}, \code{modes/}). The wiki does not specify how to treat MC weights; this is our choice and was put to the group as a question.}
+
+\step{Step A9. Process groups}
+Maps are made separately for \textbf{DY} (5 slices), \textbf{top} ($t\bar t$ + tW), \textbf{VV} (WW, WZ, ZZ) and \textbf{all MC}. In \wsf{} each sample uses
+the map of its own group (Section~\ref{sec:wsf}). Reason: the wiki asks for it, and we see real differences (Section~\ref{sec:comp}).
+
+\step{Step A10. Outputs}
+\begin{itemize}[leftmargin=*]
+\item Script: \code{make_zbzc_tageff.py zbzc_run3_full_tageff} $\to$ \code{hists_zbzc_run3_full_tageff/Summer22/tageff/}:
+      2D maps \code{maps/<group>_<all|lead>/<WP>.png}, curves vs \pt{} (\code{pt/}), all vs leading (\code{all_vs_lead/}), estimators (\code{modes/}),
+      \code{tageff_Summer22.json} (every map: three estimators, errors, raw counts, per channel) and \code{tageff_summary.txt} (integrated values).
+\item Export for the analysis: \code{export_zbzc_tageff_maps.py} $\to$ \code{src/BTVNanoCommissioning/data/ZbZc/tageff_maps_Summer22.json}
+      (\pt{}/\aeta{} edges; per group, WP and flavour: the nominal \code{eff} and the raw denominator counts \code{n_raw_den}). Committed in 1c4bd7b.
+\item Deck: \code{hists_zbzc_run3_full_tageff/Summer22/slides_zbzc_tageff_Summer22.pdf} (25 pages).
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{maps/DY_all/btagRobustParT_T.png}
+\caption{Example of a map: RobustParT b-tag Tight, DY, all selected jets, sample-weighted counts, \Zee+\Zmm. Left: b-jet efficiency, middle: c mistag, right: light mistag;
+each cell shows $\eps$ in \% $\pm$ its statistical uncertainty.}
+\end{figure}
+
+\step{Step A11. Order in which this was done}
+\begin{enumerate}[leftmargin=*]
+\item 20-file test per sample (\code{zbzc_run3_20f_tageff}, 12/12 samples, commit 416a40f): found the event-weight noise and the plain-count bias, chose sample-weighted counts.
+\item Full-statistics run (\code{zbzc_run3_full_tageff}, 77/77 chunks, 1c4bd7b). All integrated 20-file values agree with the full run within the 20-file errors; the
+      20-file high-\pt{} dips (e.g.\ b-tag Tight b jets 300--600 GeV: $70.6\pm5.3\,\%$) are gone ($75.1\pm0.7\,\%$).
+\end{enumerate}
+
+%=====================================================================
+\section{What the maps look like, and the comparisons we made}
+\label{sec:comp}
+%=====================================================================
+
+\subsection{Integrated values (for orientation only)}
+\begin{table}[H]\centering\small
+\begin{tabular}{llccc}
+\toprule
+group & RobustParT WP & b jets [\%] & c jets [\%] & light jets [\%] \\
+\midrule
+DY      & b-tag Loose  & \textbf{92.3} & 47.1 & 10.2 \\
+DY      & b-tag Medium & \textbf{80.8} & 13.5 & 0.99 \\
+DY      & b-tag Tight  & \textbf{66.9} & 2.4  & 0.11 \\
+DY      & c-tag Loose  & 37.4 & \textbf{96.5} & 88.8 \\
+DY      & c-tag Medium & 26.1 & \textbf{67.2} & 23.4 \\
+DY      & c-tag Tight  & 20.2 & \textbf{43.1} & 2.8 \\
+\midrule
+$t\bar t$+tW & b-tag Tight & \textbf{72.2} & 2.6 & 0.13 \\
+$t\bar t$+tW & c-tag Tight & 19.1 & \textbf{35.5} & 2.7 \\
+VV      & b-tag Tight & \textbf{68.5} & 2.6 & 0.09 \\
+VV      & c-tag Tight & 20.8 & \textbf{47.3} & 3.1 \\
+\bottomrule
+\end{tabular}
+\caption{Efficiencies averaged over all cells (all selected jets, sample-weighted counts). Statistical errors are 0.0--0.1 points for DY, up to 0.7 for $t\bar t$+tW / VV c jets.
+\wsf{} never uses these averages, only the per-cell values.}
+\end{table}
+
+Shapes worth knowing (DY, RobustParT): b-tag Tight b efficiency rises from 61\,\% (30--50 GeV) to 75--78\,\% (70--600 GeV) and falls in the endcap (71\,\% barrel vs 56\,\% at \aeta{} 2.0--2.5).
+c-tag Tight c efficiency is 40\,\% at 30--50 GeV, 45--48\,\% at 50--300 GeV, and 48\,\% barrel vs 31\,\% at \aeta{} 2.0--2.5.
+\textbf{c-tag Loose is extremely loose:} it keeps 95--97\,\% of c jets but also 82--92\,\% of light jets and 25--44\,\% of b jets. This matters later (Section~\ref{sec:checks}).
+
+\subsection{Comparison 1: the three ways of counting}
+Already described in Step A8. Sample-weighted and event-weighted agree within errors up to 600 GeV for b-tag and c-tag Tight; plain counts are 1--2.5 points low (b-tag Tight b jets, 70--600 GeV)
+and 3--4 points low (c-tag Tight c jets, 30--100 GeV). Plots: \code{modes/DY/btagRobustParT_T.png}, \code{modes/DY/ctagRobustParT_T.png}.
+
+\subsection{Comparison 2: process dependence (DY vs $t\bar t$+tW vs VV)}
+\begin{itemize}[leftmargin=*]
+\item b-tag Tight, b jets: $t\bar t$+tW is 1--3 points above DY between 50 and 300 GeV (30--50 GeV: $t\bar t$ 64.7, VV 62.6, DY 60.7\,\%; 300--600 GeV: $82.7\pm2.7$ vs $75.1\pm0.7\,\%$). Mistag rates agree.
+\item c-tag Tight, c jets: VV 2--4 points \emph{above} DY, $t\bar t$+tW 5--11 points \emph{below} DY at 30--140 GeV. The c jets have different origins
+      (W$\to$cs in VV and $t\bar t$; gluon splitting and c-initial states in DY). b and light mistag agree within $\sim$1 and $\sim$0.5 points.
+\item b-tag Loose: $t\bar t$+tW 1.5--3 points above DY; light mistag 1--2 points higher in $t\bar t$ at 30--140 GeV.
+\end{itemize}
+$\Rightarrow$ separate maps per group are justified, and they are what \wsf{} uses.
+
+\subsection{Comparison 3: all selected jets vs leading jet only}
+Within a (\pt, \aeta) cell the two should agree unless the event topology matters. b-tag Tight: identical within errors (b jets 60.7 vs 60.8\,\% at 30--50 GeV, 74.9 vs 75.1\,\% at 70--100 GeV).
+c-tag Tight c jets: the leading jet is 0.4--0.6 points more efficient at 30--100 GeV (39.9 vs 40.5\,\%, up to 3.6$\sigma$ with full statistics); Loose light mistag at 30--50 GeV 0.5 points lower for the leading jet.
+Small compared with the SF uncertainties; the all-jet maps are used for every jet.
+
+\subsection{Comparison 4: 20-file test vs full statistics}
+Integrated efficiencies agree within the 20-file errors. The 20-file high-\pt{} features were statistical: b-tag Tight b jets 300--600 GeV $70.6\pm5.3 \to 75.1\pm0.7\,\%$;
+b-tag Loose DY dip at 300--600 GeV (85\,\%) $\to 93.9\pm0.4\,\%$; c-tag Tight light mistag at 600--1000 GeV $7\pm4 \to 3.3\pm0.3\,\%$.
+
+\subsection{Comparison 5: our maps vs the Z+b analysis (RobustParT b-tag Tight)}
+\begin{table}[H]\centering\small
+\begin{tabular}{llcccccc}
+\toprule
+& & \multicolumn{3}{c}{Z+b update, p.~9 (2022 E--G)} & \multicolumn{3}{c}{ours (2022 C--D, DY)} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+& \aeta & 200--300 & 300--600 & 600--1000 & 200--300 & 300--600 & 600--1000 \\
+\midrule
+b jets & 0.0--0.5 & 80--81 & 77 & 57 & 80.8 & 78.1 & 74.1 \\
+       & 0.5--1.0 & 78--79 & 79 & 50 & 79.2 & 77.0 & 69.0 \\
+       & 1.0--1.5 & 73--76 & 66 & -- & 73.5 & 71.2 & 57.2 \\
+       & 1.5--2.0 & 71     & 67 & -- & 70.9 & 69.9 & 50.0 \\
+       & 2.0--2.5 & 63--64 & 60 & -- & 66.0 & 59.8 & 49.9 \\
+c jets & all      & 2--3   & 2--3 & 5--8 & 2.6--4.0 & 2.2--3.7 & 2--11 \\
+\bottomrule
+\end{tabular}
+\caption{Values in \%, read off their map by eye. Their sample is 2022 post-EE (ours pre-EE), their jets start at 20 GeV, and their high-\pt{} bins are wider, so only agreement in size and shape is expected. Above 600 GeV both have large errors.}
+\end{table}
+
+\subsection{Comparison 6: our maps vs the Z+c analysis (c-tag Tight)}
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc}
+\toprule
+integrated, c-tag Tight & c-tag eff.\ (c jets) & b mistag & light mistag \\
+\midrule
+Z+c, p.~13, ParticleNet (2022 E--G, \Zmm, \pt$>$30, \aeta$<$2.4) & 44.7 & 19.9 & 3.19 \\
+ours, PNet, DY, all jets (2022 C--D, ee+$\mu\mu$, \aeta$<$2.5)    & 45.6 & 19.5 & 3.07 \\
+\midrule
+Z+c, p.~13, RobustParTAK4                                         & 42.6 & 20.7 & 2.99 \\
+ours, RobustParT, DY, all jets                                    & 43.1 & 20.2 & 2.85 \\
+\bottomrule
+\end{tabular}
+\caption{Integrated efficiencies in \%. Agreement within about one point. In \pt{} and \aeta{} the shapes also agree: the c efficiency peaks near 100--200 GeV
+(theirs 40--52\,\%, ours 42--51\,\%) and falls in the endcap (theirs 48\,\% central $\to$ 30\,\% at \aeta{} 2.5, ours 49\,\% $\to$ 35\,\%); the b mistag falls with \pt{} (22\,\% at 30 GeV $\to$ 15--20\,\% in both).}
+\end{table}
+
+\answer{Bottom line of the comparisons}{Our maps have the same size and shape as those of the Z+b and Z+c analyses, the choice of counting is checked against the literal definition,
+and the process differences that the wiki warns about are present and handled with per-group maps.}
+
+%=====================================================================
+\section{Part B: the method 1a weight $w_\mathrm{SF}$, step by step}
+\label{sec:wsf}
+%=====================================================================
+
+Workflow \code{Zb_Zc_ratio_v2_jmefull_wsf} = nominal setup + option \code{wsf_maps=data/ZbZc/tageff_maps_Summer22.json}. Code: \code{Zb_Zc_ratio.py},
+functions \code{load_wsf_maps}, \code{wsf_group}, \code{tag_sf_all}, \code{alljet_regions}. The following is done for every event that passes the full selection
+(Step A2), separately for each region.
+
+\step{Step B1. Define the regions}
+For each tagger (RobustParT) and WP (L, M, T), two new regions:
+\begin{itemize}[leftmargin=*]
+\item \code{btagAllRobustParT_<WP>}: $\geq$1 selected jet with \code{B} $>$ WP;
+\item \code{ctagAllRobustParT_<WP>}: $\geq$1 selected jet with \code{CvL} $>$ WP and \code{CvB} $>$ WP.
+\end{itemize}
+b-tag and c-tag regions have \textbf{separate} weights (b-tag SFs only in b-tag regions, c-tag SFs only in c-tag regions), because the wiki forbids combining the two.
+Each region uses \textbf{one} WP, so the single-WP formula (\ref{eq:wsf}) applies (no ``Loose but not Tight'' factors).
+The old leading-jet regions (\code{btagRobustParT_<WP>}, leading jet tagged, MC $\times$ SF of the leading jet) are kept in the same run, for comparison.
+In data the same masks are used, with weight 1.
+
+\step{Step B2. For each selected jet of the event: flavour, tag status, \pt, \aeta}
+Same jets as in the maps (all selected jets: \pt{} $>$ 30, \aeta{} $<$ 2.5, ID, lepton cleaning). Flavour from \code{hadronFlavour} (5, 4, else 0). Tagged = passes the region's WP.
+
+\step{Step B3. Look up $\eps$ for each jet}
+\begin{enumerate}[leftmargin=*]
+\item Process group of the sample: \code{DYto2L*} $\to$ DY; \code{TTto*}, \code{TW*}, \code{TbarW*} $\to$ top; \code{WW_}, \code{WZ_}, \code{ZZ_} $\to$ VV.
+\item Cell: \pt{} bin and \aeta{} bin of the jet (jets above 1000 GeV use the last bin).
+\item $\eps$ = map[group, WP, flavour][cell] (nominal sample-weighted value, all selected jets).
+\item \textbf{Low-statistics cells:} if the cell has fewer than 10 MC jets in the denominator, the value of the ``all MC'' map for that cell is used; if that is also missing,
+      the nearest filled \pt{} bin in the same \aeta{} row. Finally $\eps$ is clipped to $[10^{-4},\,1-10^{-4}]$ so that $1-\eps$ is never 0.
+\end{enumerate}
+
+\step{Step B4. Look up the BTV scale factor for each jet}
+From the same BTV Summer22 files (Step A5), \code{systematic="central"}, inputs (WP, flavour, \aeta, \pt):
+\begin{table}[H]\centering\small
+\begin{tabular}{lllcc}
+\toprule
+region & jet flavour & correction & valid \aeta & valid \pt{} [GeV] \\
+\midrule
+b-tag & b (5) and c (4) & \code{btagging: robustParticleTransformer_comb}  & $<$2.5 & 20--1000 \\
+b-tag & light (0)       & \code{btagging: robustParticleTransformer_light} & $<$2.5 & 20--1000 \\
+\midrule
+c-tag & c (4)           & \code{ctagging: robustParticleTransformer_wc}    & $<$2.4 & 20--200 \\
+c-tag & b (5)           & \code{ctagging: robustParticleTransformer_tnp}   & $<$2.4 & 20--300 \\
+c-tag & light (0)       & \code{ctagging: robustParticleTransformer_light} & $<$2.5 & 20--1000 \\
+\bottomrule
+\end{tabular}
+\caption{SF corrections. c jets get the b-jet SF (\code{_comb}) in the b-tag regions, as the wiki says. Outside the valid range the jet gets the SF at the edge
+(\pt{} and \aeta{} clipped): e.g.\ c jets above 200 GeV in the c-tag regions use the 140--200 GeV value; jets at \aeta{} 2.4--2.5 in c-tag regions use the value at 2.4.}
+\end{table}
+
+\step{Step B5. Per-jet factor}
+\[
+f_\text{jet} = \begin{cases} \mathrm{SF} & \text{jet tagged}\\[3pt] \dfrac{1-\mathrm{SF}\,\eps}{1-\eps} & \text{jet not tagged} \end{cases}
+\]
+If an untagged factor comes out negative (only possible when $\mathrm{SF}\,\eps > 1$), it is set to \textbf{0} and counted (see Section~\ref{sec:choices}).
+
+\step{Step B6. Event weight}
+\wsf{} = product of $f_\text{jet}$ over \emph{all} selected jets of the event. The MC event in region \code{btagAll...} (or \code{ctagAll...}) gets
+\[ w_\text{MC} = w_\text{gen} \cdot w_\text{PU} \cdot \mathrm{SF}_\text{lept} \cdot \mathrm{SF}_\text{trig} \cdot w_{Z p_T} \cdot \frac{\sigma L}{\sum w_\text{gen}} \cdot w_\mathrm{SF}. \]
+The same \wsf{} is also computed for events with \emph{0} tagged jets (not a region we plot, but needed for the closure check).
+
+\step{Step B7. SF uncertainties}
+For the systematic variations \code{tagB}, \code{tagC}, \code{tagL} (Up/Down), \wsf{} is recomputed with the SF of that flavour shifted to its up/down value
+(for \code{_wc}: stat.\ and syst.\ added in quadrature), the other flavours at central, the maps unchanged. The map statistical uncertainty is \emph{not} propagated (not yet quantified; it is mostly small compared with the SF uncertainty in the populated cells).
+
+\step{Step B8. Histograms}
+All usual histograms are filled in the new regions too, with the \emph{leading} jet's flavour and kinematics on the axes. Additional MC-only outputs for the checks:
+\code{wsf_closure} (sums of weights), \code{wsf_value} (per event: region $\times$ pass/fail $\times$ event flavour $\times$ number of jets $\times$ \wsf),
+\code{wsf_jetfac} (per jet: tagged/untagged $\times$ flavour $\times$ factor before clipping).
+
+\subsection{Worked examples (real SFs and map values, DY, RobustParT)}
+\label{sec:examples}
+
+\textbf{Example 1 -- b-tag Tight, two jets.} Jet 1: b jet, \pt{} = 85 GeV, \aeta{} = 0.3, tagged. Jet 2: light jet, \pt{} = 40 GeV, \aeta{} = 1.2, not tagged.
+\begin{itemize}[leftmargin=*]
+\item Jet 1: tagged $\Rightarrow f_1 = \mathrm{SF}_\text{comb} = 0.940$ (its $\eps = 0.777$ cancels).
+\item Jet 2: $\eps = 0.0011$, $\mathrm{SF}_\text{light} = 1.117$ $\Rightarrow f_2 = (1-1.117\times0.0011)/(1-0.0011) = 0.9999$.
+\item \wsf{} $= 0.940 \times 0.9999 = 0.940$: in practice the SF of the tagged jet, because untagged light jets barely change anything at Tight.
+\end{itemize}
+
+\textbf{Example 2 -- the same event if jet 1 (the b jet) had \emph{not} been tagged.}
+$f_1 = (1-0.940\times0.777)/(1-0.777) = 1.209$. The event has 0 tags (not in the region), but it gains 21\,\% weight. This is the weight that the tagged b jets lost
+(SF 0.94), moved to the untagged ones so that the total stays the same. An untagged c jet (60 GeV, \aeta{} 0.8, $\eps = 0.023$, SF 0.956) gets 1.001.
+
+\textbf{Example 3 -- c-tag Tight.} Tagged c jet at 60 GeV, \aeta{} 0.8: $f = \mathrm{SF}_\text{wc} = 0.916$. The same jet at 160 GeV: $f = 0.631$; at 250 GeV (outside the SF range) also 0.631 (edge value).
+Untagged light jet (40 GeV, \aeta{} 1.2, $\eps = 0.029$, SF 0.877): 1.004. Untagged b jet (85 GeV, \aeta{} 0.3, $\eps = 0.155$, $\mathrm{SF}_\text{tnp} = 0.801$): 1.037.
+
+\textbf{Example 4 -- c-tag Loose, why the untagged factors are unstable.}
+Untagged c jet at 40 GeV, \aeta{} 0.3: $\eps = 0.9675$, $\mathrm{SF} = 0.996$ $\Rightarrow f = (1-0.996\times0.9675)/(1-0.9675) = 1.115$.
+Rewrite the factor as $1 - (\mathrm{SF}-1)\,\eps/(1-\eps)$: with $\eps \approx 0.95$ the SF deviation is amplified by $\eps/(1-\eps) \approx 20$. An SF of 1.03 gives 0.43, an SF of 0.94 gives 2.1,
+and $\mathrm{SF}\,\eps > 1$ gives a negative factor. This is a property of the formula at very high efficiency, not a bug.
+
+\subsection{The checks we ran on $w_\mathrm{SF}$}
+\label{sec:checks}
+
+\step{Check 1. Closure: does \wsf{} leave the total MC unchanged?}
+\[
+\text{closure} = \frac{\sum_{\ge1\,\text{tag}} w\, w_\mathrm{SF} \;+\; \sum_{0\,\text{tag}} w\, w_\mathrm{SF}}{\sum_\text{all events} w}.
+\]
+\emph{Why it must be 1:} for one jet, the probability to be tagged in MC is $\eps$. The expected factor is
+$\eps\cdot\mathrm{SF} + (1-\eps)\cdot\frac{1-\mathrm{SF}\eps}{1-\eps} = \mathrm{SF}\eps + 1 - \mathrm{SF}\eps = 1$; for several independent jets the product also averages to 1.
+So, \emph{if the maps describe the MC}, \wsf{} only moves weight between tagged and untagged events and the total is unchanged. A closure different from 1 measures how
+well the maps (binning, grouping, fallback) describe our MC.
+
+\textbf{Result:} 0.9998 / 1.0000 / 1.0000 (b-tag L/M/T), 0.9991 / 1.0000 / 1.0000 (c-tag L/M/T), all MC. Per group: DY the same, $t\bar t$+tW 0.9994--1.0003.
+The only visible deviation, c-tag Loose (0.9991), comes from the negative untagged factors set to 0.
+
+\step{Check 2. Values of \wsf{} per region}
+\begin{table}[H]\centering\small
+\begin{tabular}{lrccrcc}
+\toprule
+region & \multicolumn{3}{c}{$\ge$1 tagged jet} & \multicolumn{3}{c}{0 tagged jets} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+RobustParT & MC events & $\langle w_\mathrm{SF}\rangle$ & 98\,\% range & MC events & $\langle w_\mathrm{SF}\rangle$ & 98\,\% range \\
+\midrule
+b-tag Loose  & 7\,523\,822  & 1.047 & 0.91--1.38 & 22\,076\,676 & 0.989 & 0.93--1.03 \\
+b-tag Medium & 2\,638\,431  & 1.004 & 0.84--1.30 & 26\,962\,067 & 0.997 & 0.99--1.03 \\
+b-tag Tight  & 1\,597\,954  & 0.966 & 0.85--1.22 & 28\,002\,544 & 0.997 & 0.99--1.16 \\
+c-tag Loose  & 27\,259\,915 & 0.999 & 0.62--1.15 & 2\,340\,583  & 0.999 & 0.39--1.98 \\
+c-tag Medium & 11\,973\,166 & 0.987 & 0.72--1.45 & 17\,627\,332 & 1.007 & 0.92--1.50 \\
+c-tag Tight  & 3\,296\,156  & 0.900 & 0.58--1.27 & 26\,304\,342 & 1.010 & 0.96--1.35 \\
+\bottomrule
+\end{tabular}
+\caption{All MC, \Zee+\Zmm. Means are cross-section weighted; the 98\,\% range (1\,\% and 99\,\% quantiles) is over unweighted MC events.}
+\end{table}
+Means of the tagged events are the size of the BTV SFs. The c-tag Tight distribution has two peaks, set by the c-jet SF: 0.92 below 140 GeV and 0.63 at 140--200 GeV
+(also used above 200 GeV); about 11\,\% of the tagged c jets are in that bin (cross-section scaled).
+
+\step{Check 3. Per-jet factors}
+b-tag Tight: tagged b/c jets 0.92--0.99, light jets 1.0--1.12; untagged b jets 1.0--1.39 (mean 1.16), untagged c and light jets within 1\,\% of 1. No negative factors.
+c-tag Tight: tagged c jets 0.92 or 0.63, b jets 0.80--1.23, light 0.87--1.10; untagged c jets 1.03--1.6. No negative factors.
+c-tag Loose: untagged c jets from $-0.16$ to $>3$ (34\,\% at $\ge$2, 8\,\% below 0.5, 698 negative = 0.37\,\%); untagged light jets 0.1--1.3. Tagged jets normal (0.75--1.12). Reason: Example 4.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{jetfac_ctagAllRobustParT_L.png}
+\caption{Per-jet factors at c-tag Loose (all MC, unweighted jets). Left: SF of tagged jets; right: $(1-\mathrm{SF}\eps)/(1-\eps)$ of untagged jets before clipping.}
+\end{figure}
+
+\step{Check 4. Dependence on the number of jets}
+More jets = more factors. Tagged events: the mean changes by about 1\,\% from 1 to 5 jets (b-tag M drops to 0.98 at 6 jets). 0-tag events: b-tag L falls from 0.99 to 0.93
+and c-tag L from 1.00 to 0.67 at 5 jets (every extra untagged light jet adds a factor below 1); M and T 0-tag rise slowly to 1.00--1.06.
+
+\step{Check 5. Our implementation vs the wiki, item by item}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{2.8cm}>{\raggedright}X>{\raggedright\arraybackslash}X}
+\toprule
+item & BTV wiki & our code \\
+\midrule
+formula & $\prod_\text{tagged}\mathrm{SF}\eps/\eps \times \prod_\text{untagged}(1-\mathrm{SF}\eps)/(1-\eps)$ & same; tagged factor = SF \\
+which jets & every jet whose tag status is used & all selected jets \\
+tagged or not & reco level, passes the WP & B $>$ WP; CvL and CvB $>$ WP \\
+c jets in b-tag & common SF with b jets & \code{_comb} for flavours 4 and 5 \\
+b-tag + c-tag & must not be combined & separate regions and weights \\
+several WPs & extra L-not-T factor & one WP per region \\
+$\eps$ definition & $N_\text{tagged}/N_\text{all}$ per true flavour, \pt, $\eta$ & per hadronFlavour b/c/light \\
+phase space & after selection, no b-tag requirement & full Z+jet selection, no tag cut \\
+\pt{} bins & 20, 30, 50, \dots, 600, 1000 & same edges from 30 GeV \\
+$\eta$ bins & as MC statistics allow & 5 bins of 0.5 up to 2.5 \\
+per process & separate groups where $\eps$ differs & DY / $t\bar t$+tW / VV \\
+MC weights in $\eps$ & not specified & sample-weighted counts (\emph{our choice}) \\
+negative factor & multi-WP only: set to 1 & single WP: set to 0 (\emph{our choice}) \\
+SF out of range & not specified & SF at the edge (\emph{our choice}) \\
+\bottomrule
+\end{tabularx}
+\caption{Item-by-item comparison. The same recipe as the Z+b update (method 1a, \code{_comb} for b and c, \code{_light}; maps per sample), except they start at 20 GeV.}
+\end{table}
+
+\step{Check 6. \wsf{} (all jets) vs the leading-jet SF (our method so far)}
+Mean weight of the MC events in the tagged region (plain means over MC events, same for both columns):
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{all MC} & \multicolumn{2}{c}{DY} & \multicolumn{2}{c}{$t\bar t$+tW} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+region & \wsf & lead SF & \wsf & lead SF & \wsf & lead SF \\
+\midrule
+b-tag Loose  & 1.063 & 1.064 & 1.065 & 1.067 & 0.988 & 0.975 \\
+b-tag Medium & 0.986 & 0.966 & 0.986 & 0.966 & 0.985 & 0.971 \\
+b-tag Tight  & 0.949 & 0.937 & 0.948 & 0.936 & 0.966 & 0.946 \\
+c-tag Loose  & 1.009 & 1.022 & 1.009 & 1.022 & 0.965 & 0.958 \\
+c-tag Medium & 1.005 & 1.012 & 1.006 & 1.012 & 0.919 & 0.904 \\
+c-tag Tight  & 0.876 & 0.852 & 0.876 & 0.852 & 0.871 & 0.853 \\
+\bottomrule
+\end{tabular}
+\caption{Agreement within 0--2.4\,\%. At M and T \wsf{} is 0.6--2.4\,\% closer to 1, as expected: untagged true b (c) jets add factors above 1, events with two tagged jets get SF$^2$,
+and the tagged jet is not always the leading one.}
+\end{table}
+
+\step{Check 7. What \wsf{} changes in the analysis}
+All-jet regions keep 19--23\,\% more data events than the leading-jet ones (c-tag Loose: 3\,\%).
+\begin{table}[H]\centering\small
+\begin{tabular}{llcccccc}
+\toprule
+& & \multicolumn{2}{c}{b-tag data/MC} & \multicolumn{2}{c}{c-tag data/MC} & \multicolumn{2}{c}{b/c double ratio data/MC} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+& WP & lead & all & lead & all & lead & all (SF unc.) \\
+\midrule
+\Zee & L & 0.961 & 0.976 & 0.954 & 0.953 & $1.008\pm0.004$ & $1.025\pm0.004$ (+1.1/$-$1.5\,\%) \\
+     & M & 0.935 & 0.964 & 0.974 & 0.983 & $0.960\pm0.007$ & $0.980\pm0.007$ (+5.6/$-$4.8\,\%) \\
+     & T & 0.929 & 0.955 & 0.991 & 1.014 & $0.937\pm0.010$ & $0.942\pm0.009$ (+9.4/$-$6.2\,\%) \\
+\Zmm & L & 0.944 & 0.958 & 0.943 & 0.941 & $1.002\pm0.003$ & $1.018\pm0.003$ (+1.2/$-$1.6\,\%) \\
+     & M & 0.935 & 0.957 & 0.956 & 0.966 & $0.978\pm0.006$ & $0.991\pm0.005$ (+5.5/$-$4.7\,\%) \\
+     & T & 0.921 & 0.946 & 0.967 & 0.994 & $0.953\pm0.008$ & $0.951\pm0.007$ (+9.4/$-$6.1\,\%) \\
+\bottomrule
+\end{tabular}
+\caption{``lead'' = leading jet tagged, MC $\times$ SF of the leading jet; ``all'' = $\ge$1 selected jet tagged, MC $\times$ \wsf. Errors statistical; SF uncertainty from \wsf{} up/down.}
+\end{table}
+Data/MC rises by 1.5--3\,\% in b-tag and c-tag M/T, c-tag L unchanged. The b/c double ratio is within the SF uncertainty at M and T; at Loose it is 1.025 / 1.018 against +1.1/$-$1.5\,\%, i.e.\ 1--2$\sigma$ above 1.
+Not fixed: the \pt($\ell\ell$) slope of the b-tag regions grows from 3--8 to 5--10\,\%/100 GeV in the all-jet regions.
+
+\step{Run bookkeeping}
+Run \code{zbzc_run3_full_wsf}: 102/102 chunks, 16/16 samples (5 data, 11 MC) equal DAS, luminosity 7986.7 / 7979.0 pb$^{-1}$ (same as the nominal run).
+Leading-jet regions identical to the nominal run, except the added tW (MC +0.1--0.7\,\%).
+
+%=====================================================================
+\section{Choices we made where the wiki leaves freedom}
+\label{sec:choices}
+%=====================================================================
+\begin{enumerate}[leftmargin=*]
+\item \textbf{How MC weights enter $\eps$}: sample-weighted counts (Step A8); event-weighted and plain counts kept as cross-checks.
+\item \textbf{Negative untagged factor}: set to 0 (the wiki's ``set to 1'' rule is written for the multi-WP factor). Affects 700 jets in 30 M MC events, all in c-tag Loose
+      (698 untagged c jets = 0.37\,\%). Effect $\le$\,0.1\,\% (c-tag Loose closure 0.9991 vs 1.0000 elsewhere). Switching to 1 is a one-line change.
+\item \textbf{SF outside its validity range}: SF at the edge. Relevant mostly for c jets above 200 GeV in c-tag (uses the 140--200 GeV value) and b jets above 300 GeV in c-tag.
+\item \textbf{Low-statistics map cells} ($<$10 MC jets): taken from the all-MC map, else the nearest \pt{} bin; $\eps$ clipped to $[10^{-4}, 1-10^{-4}]$.
+\item \textbf{Jet \pt{} threshold of the maps}: 30 GeV (our jet threshold); Z+b uses 20 GeV because their jets start there.
+\item \textbf{Channels}: maps summed over ee and $\mu\mu$ (the jets do not know about the lepton flavour); per-channel maps stored.
+\end{enumerate}
+
+%=====================================================================
+\section{Open points}
+%=====================================================================
+\open{Open, need a decision or an answer from BTV}{
+\begin{enumerate}[leftmargin=*]
+\item \textbf{c-tag SF of c jets above 140 GeV} (\code{robustParticleTransformer_wc}, 140--200 GeV bin): Tight $0.631^{+0.18}_{-0.14}$ (stat) $^{+0.07}_{-0.07}$ (syst),
+      Medium 0.747, Loose 0.936, against $\sim$0.92 / 0.95 / 1.0 below 140 GeV. We also use it above 200 GeV (edge). About 11\,\% of the tagged c jets. Ask BTV whether this is right and whether to use it above 200 GeV.
+\item \textbf{c-tag Loose}: untagged factors up to 3, and the all-jet b/c ratio is 2\,\% above 1 (1--2$\sigma$ of the SF uncertainty). Decide whether c-tag Loose is used at all.
+\item \textbf{Nominal method}: keep the leading-jet SF or move to all-jet \wsf.
+\item \textbf{b-tag and c-tag together}: if the final b/c result needs one categorisation with both (exclusive b-tagged / c-tagged / untagged), BTV asks for c-tag shape SFs instead of WPs.
+\item The \pt($\ell\ell$) slope grows in the all-jet b-tag regions (not understood).
+\end{enumerate}}
+Not built yet (not asked): the full results deck and the kinematics deck of the \wsf{} run.
+
+%=====================================================================
+\section{Questions the group may ask, with short answers}
+%=====================================================================
+
+\begin{description}[leftmargin=0pt,style=nextline,itemsep=6pt]
+\item[Which jets did you use for the maps?]
+All selected jets (\pt{} $>$ 30, \aeta{} $<$ 2.5, tight-lepton-veto ID, $\Delta R>0.4$ from leptons) of events passing the full Z+jet selection including MET $<$ 50, with no tag requirement.
+Not only the leading jet. Leading-jet maps were made as a cross-check and agree.
+
+\item[Which events / which samples?]
+All MC of the nominal Summer22 analysis: DY amc@NLO (5 \pt($\ell\ell$) slices, stitched), $t\bar t$ dileptonic + tW, WW/WZ/ZZ. Full statistics, event counts checked against DAS. ee and $\mu\mu$ summed.
+
+\item[How is the flavour defined?]
+\code{Jet_hadronFlavour}: 5 = b, 4 = c, else light. Same as BTV uses for the SFs.
+
+\item[Why did you not use the full event weights, as the definition says?]
+We did, as a cross-check. With amc@NLO negative weights and a $\sim10^4$ weight spread between DY slices, a few low-\pt($\ell\ell$) events decide sparse cells
+(e.g.\ $45\pm29\,\%$ at 600--1000 GeV). Sample-weighted counts follow the event-weighted result within errors up to 600 GeV, with 3$\times$ smaller errors, and stay in [0, 1].
+
+\item[Why not just count MC jets?]
+Biased: the efficiency at fixed jet \pt{} depends on the DY slice, and plain counting over-weights the high-\pt($\ell\ell$) slices. b-tag Tight comes out 1--2.5 points too low.
+
+\item[Do the efficiencies depend on the process?]
+Yes. b-tag Tight: $t\bar t$+tW 1--3 points above DY. c-tag Tight: VV 2--4 above, $t\bar t$+tW 5--11 below DY. So each sample uses its group's map.
+
+\item[Why 30 GeV and not 20 GeV as the wiki binning?]
+Our jets start at 30 GeV; the wiki says only jets used in the analysis enter.
+
+\item[Do your maps agree with others?]
+Yes: Z+b RobustParT b-tag Tight (77--81\,\% barrel, 60--66\,\% at \aeta{} $>$ 2, c mistag 2--3\,\%) and Z+c c-tag Tight (PNet: 44.7/19.9/3.19\,\% theirs vs 45.6/19.5/3.07\,\% ours for c/b/light).
+
+\item[If the efficiency cancels for tagged jets, why do we need it?]
+Because the weight also corrects the untagged jets. As soon as more than the tagged jet's status is used (all-jet tagging, 0-tag regions, exclusive categories), $\eps$ enters. For the old leading-jet regions it cancels.
+
+\item[Is the formula exactly the wiki one?]
+Yes, single-WP method 1a (Eq.~\ref{eq:wsf}), over all selected jets, b-tag and c-tag kept separate. The only difference: negative untagged factor set to 0 instead of 1 (700 jets, $\le$\,0.1\,\%).
+
+\item[Which SFs are used for c jets in the b-tag region?]
+The b-jet SF (\code{robustParticleTransformer_comb}), as the wiki now states. In the c-tag region: \code{_wc} for c, \code{_tnp} for b, \code{_light} for light.
+
+\item[How do you know the weight is right?]
+Closure: summing \wsf{} over tagged and untagged events gives back the original MC total within 0.1\,\% (0.999--1.000). This only works if the maps describe the MC.
+Plus: tagged-event means are the size of the SFs; agreement with the leading-jet SF within 0--2.4\,\%.
+
+\item[Why is c-tag Loose strange?]
+c-tag Loose tags 95\,\% of c jets and 87\,\% of light jets. The untagged factor $1-(\mathrm{SF}-1)\eps/(1-\eps)$ amplifies small SF deviations by $\sim$20, so factors between $-0.16$ and $>3$ appear. Known limitation of method 1a at very high efficiency.
+
+\item[What happens to jets outside the SF range?]
+They get the SF at the edge of the range. Main case: c jets above 200 GeV in c-tag regions get the 140--200 GeV SF (0.63 at Tight). This is an open question to BTV.
+
+\item[Are the map uncertainties propagated?]
+No, only the BTV SF up/down (per flavour). The map statistical errors are typically below one point in the populated cells (larger above 300 GeV and in the endcap), mostly small compared with the SF uncertainties; not yet quantified on \wsf.
+
+\item[Is data reweighted?]
+No. Data only use the region definition (same tag masks); \wsf{} is an MC weight.
+
+\item[What changes in the b/c ratio?]
+Medium/Tight double ratio unchanged within the SF uncertainty (0.98/0.99, 0.94/0.95 for ee/$\mu\mu$). Loose moves to 1.025/1.018, 1--2$\sigma$ above 1.
+\end{description}
+
+%=====================================================================
+\appendix
+\section{Files and commands}
+%=====================================================================
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{4.5cm}>{\raggedright\arraybackslash}X}
+\toprule
+what & where \\
+\midrule
+workflow code & \code{src/BTVNanoCommissioning/workflows/Zb_Zc_ratio.py} (\code{fill_tag_eff}, \code{load_wsf_maps}, \code{wsf_group}, \code{tag_sf_all}, \code{alljet_regions}, \code{fill_wsf_values}) \\
+workflow names & \code{Zb_Zc_ratio_v2_jmefull_eff} (maps), \code{Zb_Zc_ratio_v2_jmefull_wsf} (\wsf), in \code{workflows/__init__.py} \\
+map run & \code{hists_zbzc_run3_full_tageff/Summer22/}, filesets \code{metadata/Zb_Zc_ratio_run3_Summer22_tageff_full.json} \\
+map script & \code{make_zbzc_tageff.py zbzc_run3_full_tageff}; export \code{export_zbzc_tageff_maps.py}; all in \code{postprocess_zbzc_tageff_full.sh} \\
+maps used by \wsf & \code{src/BTVNanoCommissioning/data/ZbZc/tageff_maps_Summer22.json} \\
+maps deck & \code{hists_zbzc_run3_full_tageff/Summer22/slides_zbzc_tageff_Summer22.pdf} (25 p.) \\
+\wsf{} run & \code{hists_zbzc_run3_full_wsf/Summer22/}, fileset \code{metadata/Zb_Zc_ratio_run3_Summer22_wsf_full.json} \\
+\wsf{} values & \code{make_zbzc_wsf_values.py} $\to$ \code{wsf_values/wsf_values.txt} and \code{.json}, plots \code{wsf_values/} \\
+\wsf{} vs leading jet & \code{wsf_vs_lead/compare.txt} \\
+\wsf{} deck & \code{hists_zbzc_run3_full_wsf/Summer22/slides_zbzc_wsf_btv_Summer22.pdf} (17 p.) \\
+this note & \code{hists_zbzc_run3_full_wsf/Summer22/recipe/recipe_tageff_wsf_Summer22.pdf} \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+Launch (condor, chunked, container) and post-processing:
+\begin{verbatim}
+./launch_zbzc_full.sh --run zbzc_run3_full_tageff \
+     --wf Zb_Zc_ratio_v2_jmefull_eff --lanes 3 --memory 8
+./postprocess_zbzc_tageff_full.sh      # merge, DAS check, maps, export JSON
+./launch_zbzc_full.sh --run zbzc_run3_full_wsf \
+     --wf Zb_Zc_ratio_v2_jmefull_wsf --lanes 3 --memory 8
+./postprocess_zbzc_full_wsf.sh         # merge, lumi, plots, syst, comparisons, w_SF values
+\end{verbatim}
+
+\end{document}
