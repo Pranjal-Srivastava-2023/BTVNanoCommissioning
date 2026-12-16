@@ -128,6 +128,11 @@ the maps of the sample's process group (wsf_group: DY / top / VV), low-statistic
 Data: the same masks, weight 1. Histograms keep the LEADING jet's flavour and kinematics in these regions too.
 tagB/tagC/tagL variations: w_SF recomputed with that flavour's SFs up / down. Closure counters "wsf_closure":
 sum of weights of >= 1-tag and 0-tag events with w_SF vs all events (identical if eps describes the MC).
+w_SF values (MC, 2026-12-15, for the comparison with the BTV recommendation): "wsf_value" (event weight without tag
+SF) and "wsf_value_raw" (unweighted events), axes channel x region x sel (pass = >= 1 tag, fail = 0 tag) x evflav
+(any b > any c > light among the selected jets) x njet (selected jets, 6 = >= 6) x w (w_SF, nominal SFs);
+"wsf_jetfac" (unweighted jets): region x status (tagged: SF; untagged: (1 - SF eps) / (1 - eps) BEFORE the
+clipping at 0) x hflav x factor.
 """
 
 import json
@@ -796,6 +801,25 @@ class NanoProcessor(processor.ProcessorABC):
             )
             hists["tageff"] = hist.Hist(*eff_axes, storage=hist.storage.Weight())
             hists["tageff_raw"] = hist.Hist(*eff_axes, storage=hist.storage.Double())
+        if self.wsf is not None:
+            wsf_axes = (
+                ch,
+                hist.axis.StrCategory(list(self.wsf_defs), name="region"),
+                hist.axis.StrCategory(["pass", "fail"], name="sel"),
+                hist.axis.StrCategory(["b", "c", "l"], name="evflav"),
+                hist.axis.Integer(1, 7, name="njet", label="N selected jets", underflow=False),
+                Reg(300, 0, 3, name="w", label="$w_{SF}$"),
+            )
+            hists["wsf_value"] = hist.Hist(*wsf_axes, storage=hist.storage.Weight())
+            hists["wsf_value_raw"] = hist.Hist(*wsf_axes, storage=hist.storage.Double())
+            hists["wsf_jetfac"] = hist.Hist(
+                ch,
+                hist.axis.StrCategory(list(self.wsf_defs), name="region"),
+                hist.axis.StrCategory(["tagged", "untagged"], name="status"),
+                hist.axis.StrCategory(["b", "c", "l"], name="hflav"),
+                Reg(400, -1, 3, name="fac", label="per-jet factor"),
+                storage=hist.storage.Double(),
+            )
         return hists
 
     @property
@@ -1151,14 +1175,17 @@ class NanoProcessor(processor.ProcessorABC):
                 if self.wsf is not None:
                     # method 1a over all selected jets; closure: >= 1 tag + 0 tag (both x w_SF) vs all
                     # events (no w_SF), per leading-jet flavour and per event flavour (any b > any c > l)
-                    extra, wsf_var, fail = self.alljet_regions(
-                        jets[mask], isRealData, wsf_group(dataset), syst=self.syst_sf)
+                    extra, wsf_var, fail, jinfo = self.alljet_regions(
+                        jets[mask], isRealData, wsf_group(dataset), syst=self.syst_sf, jetinfo=True)
                     regions.update(extra)
                     if not isRealData:
                         clo = output["wsf_closure"][channel]
                         clo["neg_untagged"] += fail.pop("neg_untagged")
                         hfa = ak.to_numpy(ak.fill_none(ak.max(jets[mask].hadronFlavour, axis=1), 0))
                         evf = np.select([hfa == 5, hfa == 4], ["b", "c"], default="l")
+                        if not self.noHist:
+                            self.fill_wsf_values(output, channel, extra, fail, jinfo, evf,
+                                                 ak.to_numpy(ak.num(jets[mask])), weight)
                         for lab, fl in (("lead", flav), ("event", evf)):
                             for f in np.unique(fl):
                                 k = fl == f
@@ -1504,7 +1531,7 @@ class NanoProcessor(processor.ProcessorABC):
                 sf[k] = c
         return sf
 
-    def alljet_regions(self, jets, isRealData, group, syst=False):
+    def alljet_regions(self, jets, isRealData, group, syst=False, jetinfo=False):
         """
         wsf_maps: BTV method 1a with the tag status of ALL selected jets (jets: jagged, may be empty).
         Returns (regions, variations, fail):
@@ -1514,6 +1541,7 @@ class NanoProcessor(processor.ProcessorABC):
         w_SF = prod(tagged) SF x prod(untagged) (1 - SF eps) / (1 - eps), eps from the map of the
         sample's process group (wsf_group) for the jet's (pT, |eta|, hadron flavour). An untagged factor
         < 0 (SF x eps > 1) is set to 0 and counted (key "neg_untagged" of the returned fail dict).
+        jetinfo=True (MC): a 4th return value {name: (tagged, hadron flavour, factor before clipping)} per jet.
         """
         n = len(jets)
         nj = ak.to_numpy(ak.num(jets))
@@ -1528,6 +1556,7 @@ class NanoProcessor(processor.ProcessorABC):
             return ak.to_numpy(ak.fill_none(flat[TAGGERS[t][0] + s], -1.0))
 
         regions, variations, fail = {}, ({} if syst and not isRealData else None), {}
+        info = {}
         neg = 0
         for name, (kind, tagger, wp, cuts) in self.wsf_defs.items():
             if kind == "btag":
@@ -1550,16 +1579,18 @@ class NanoProcessor(processor.ProcessorABC):
                 eps[k] = maps[(g, wpkey, fl)][ipt[k], ieta[k]]
 
             def product(sf):
-                fac = np.where(tg, sf, (1.0 - sf * eps) / (1.0 - eps))
-                bad = ~tg & (fac < 0)
-                fac = np.where(bad, 0.0, fac)
+                fac0 = np.where(tg, sf, (1.0 - sf * eps) / (1.0 - eps))
+                bad = ~tg & (fac0 < 0)
+                fac = np.where(bad, 0.0, fac0)
                 w = np.ones(n)
                 if len(fac):
                     np.multiply.at(w, evt, fac)
-                return w, int(bad.sum())
+                return w, int(bad.sum()), fac0
 
-            w, nb = product(self.tag_sf_all(kind, tagger, wp, hf, aeta, pt))
+            w, nb, fac0 = product(self.tag_sf_all(kind, tagger, wp, hf, aeta, pt))
             neg += nb
+            if jetinfo:
+                info[name] = (tg, hf, fac0)
             regions[name] = (mask, w)
             fail[name] = (~mask, w)
             if variations is not None:
@@ -1569,7 +1600,28 @@ class NanoProcessor(processor.ProcessorABC):
                         variations[name][f"{s}{v}"] = product(
                             self.tag_sf_all(kind, tagger, wp, hf, aeta, pt, var=(f, v)))[0]
         fail["neg_untagged"] = neg
+        if jetinfo:
+            return regions, variations, fail, info
         return regions, variations, fail
+
+    def fill_wsf_values(self, output, channel, regions, fail, jinfo, evf, njet, weight):
+        """wsf_value / wsf_value_raw (per event, w_SF of >= 1-tag and 0-tag events) and wsf_jetfac
+        (per selected jet: SF if tagged, untagged factor before clipping); MC only, nominal SFs."""
+        njet = np.minimum(njet, 6)
+        for name, (m, w) in regions.items():
+            m0 = fail[name][0]
+            for sel, k in (("pass", m), ("fail", m0)):
+                if not k.any():
+                    continue
+                common = dict(channel=channel, region=name, sel=sel, evflav=evf[k], njet=njet[k], w=w[k])
+                output["wsf_value"].fill(**common, weight=weight[k])
+                output["wsf_value_raw"].fill(**common)
+            tg, hf, fac0 = jinfo[name]
+            if len(fac0):
+                hfl = np.select([hf == 5, hf == 4], ["b", "c"], default="l")
+                for st, k in (("tagged", tg), ("untagged", ~tg)):
+                    if k.any():
+                        output["wsf_jetfac"].fill(channel=channel, region=name, status=st, hflav=hfl[k], fac=fac0[k])
 
     def z_flavours(self, isRealData, lead):
         """Flavour axes for Z events with or without a selected jet: from the
