@@ -4,7 +4,7 @@
 # the leading-jet tag regions (as before) and the new all-jet regions (>= 1 selected jet tagged, MC x w_SF).
 # Chain: merge + DAS check, lumi, standard plots of incl + 6 leading-jet + 6 all-jet regions, SF up/down plots,
 # compare with the previous JME-recipe run (leading-jet regions should agree up to the added tW), and
-# compare_zbzc_wsf.py (leading jet vs all jets, closure). Log: logs_zbzc_run3_full_wsf/postprocess.log.
+# compare_zbzc_wsf.py (leading jet vs all jets, closure), make_zbzc_wsf_values.py (w_SF values). Log: logs_zbzc_run3_full_wsf/postprocess.log.
 # Run with the zbb-btv env active.
 cd "$(dirname "$0")"
 R=zbzc_run3_full_wsf
@@ -36,4 +36,6 @@ ZBZC_V1_DIR=hists_zbzc_run3_full_v2jme/Summer22 ZBZC_V2_DIR=$D ZBZC_CMP_OUT=$D/c
   > logs_$R/compare.log 2>&1; echo "compare rc=$?"
 echo "$(date +%T) leading jet vs all jets"
 python compare_zbzc_wsf.py $D > logs_$R/wsf_vs_lead.log 2>&1; echo "wsf_vs_lead rc=$?"
+echo "$(date +%T) w_SF values (BTV comparison)"
+python make_zbzc_wsf_values.py $D > logs_$R/wsf_values.log 2>&1; echo "wsf_values rc=$?"
 echo "$(date +%T) postprocess done"
