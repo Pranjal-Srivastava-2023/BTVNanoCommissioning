@@ -2,7 +2,18 @@
 
 Run 2 QCD_sf work is in `SESSION_NOTES.md`; this file is only the Run 3 ratio measurement.
 
-## RESUME HERE (2026-12-15 night): full maps DONE + committed (1c4bd7b), w_SF run NOT launched (user: later)
+## RESUME HERE (2026-12-15 20:20): w_SF run RUNNING (launched 20:10 cmslpc336, driver pid 2824527)
+
+User (~20:00): compute w_SF and compare with the BTV recommendation, all three senses: (1) formula/inputs vs BTV wiki,
+(2) w_SF values behave (mean ~1, within SF range, closure), (3) our numbers vs BTV / other analyses (eps maps vs Z+b
+update p. 9 and Z+c SMP p. 13; w_SF vs SF-only leading-jet weights).
+Code 3564efe: new hists wsf_value / wsf_value_raw (per event: region x pass/fail x event flavour x njet x w_SF) and
+wsf_jetfac (per jet: SF tagged / (1-SF eps)/(1-eps) untagged before clipping). 1-file test: closure 0.997-1.004, no
+negative factors; c-tag L untagged c jets factor 0.05-2.2 (eps ~96 %, method-1a sensitivity) -> quantify.
+Run: zbzc_run3_full_wsf, 102 chunks, ~4.5 min/chunk, 3 lanes -> ~22:45. Progress: logs_zbzc_run3_full_wsf/Summer22/chunks/summary.log
+After: ./postprocess_zbzc_full_wsf.sh, then w_SF value study + BTV comparison deck (script being written).
+
+## (earlier) RESUME HERE (2026-12-15 night): full maps DONE + committed (1c4bd7b), w_SF run NOT launched (user: later)
 
 Full map run zbzc_run3_full_tageff finished 17:47: 77/77 chunks OK, 11/11 samples == DAS (no TTtoLNu2Q in this run,
 <= 0.13 % of MC). Postprocess OK (19:17). Maps exported + committed: src/BTVNanoCommissioning/data/ZbZc/tageff_maps_Summer22.json.
