@@ -2,7 +2,19 @@
 
 Run 2 QCD_sf work is in `SESSION_NOTES.md`; this file is only the Run 3 ratio measurement.
 
-## RESUME HERE (2026-12-15 evening): full map run RUNNING, then method-1a (w_SF) analysis run
+## RESUME HERE (2026-12-15 night): full maps DONE + committed (1c4bd7b), w_SF run NOT launched (user: later)
+
+Full map run zbzc_run3_full_tageff finished 17:47: 77/77 chunks OK, 11/11 samples == DAS (no TTtoLNu2Q in this run,
+<= 0.13 % of MC). Postprocess OK (19:17). Maps exported + committed: src/BTVNanoCommissioning/data/ZbZc/tageff_maps_Summer22.json.
+Deck: hists_zbzc_run3_full_tageff/Summer22/slides_zbzc_tageff_Summer22.pdf (25 p.), text rewritten with full-run numbers
+(script now refuses 20f runs; 20-file text = git show 416a40f:make_zbzc_tageff_slides_pdf.py).
+Full vs 20-file: integrated eps agree within the 20f errors; 20f high-pT dips gone (b-tag T b 300-600: 75.1 +- 0.7 %).
+New with full stat: tt+tW b eff 1-3 points above DY (b-tag T, 50-300 GeV); leading jet vs all jets: c-tag T c jets
++0.4-0.6 points for the leading jet at 30-100 GeV (up to 3.6 sigma), Loose-WP light mistag 30-50 GeV -0.5 points.
+Event-weight maps fine up to 600 GeV, noisy only at 600-1000 GeV.
+User (2026-12-15 ~19:15): w_SF run "later" -> NOT launched. Next = step 3 below when the user says so.
+
+## (earlier) RESUME HERE (2026-12-15 evening): full map run RUNNING, then method-1a (w_SF) analysis run
 
 User approved (2026-12-15): (1) full-stat MC map run, (2) w_SF with all selected jets (Zb-update style), b-tag and c-tag
 separate, L/M/T, SF up/down, (3) analysis run with w_SF + comparison with the leading-jet results + decks.
