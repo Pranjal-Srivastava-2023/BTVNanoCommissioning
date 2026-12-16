@@ -1,0 +1,41 @@
+19:04:13 start
+77/77 done, 0 failed
+   14/ 14 DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+   12/ 12 DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+   15/ 15 DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    7/  7 DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+   18/ 18 DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8
+    3/  3 TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8
+    1/  1 TWminus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8
+    1/  1 TbarWplus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8
+    3/  3 WW_TuneCP5_13p6TeV_pythia8
+    2/  2 WZ_TuneCP5_13p6TeV_pythia8
+    1/  1 ZZ_TuneCP5_13p6TeV_pythia8
+DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  56429873  56429873  1.000000  14/14
+DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  44727479  44727479  1.000000  12/12
+DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  41629822  41629822  1.000000  15/15
+DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  9498998  9498998  1.000000  7/7
+DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  93826598  93826598  1.000000  18/18
+TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8  23778148  23778148  1.000000  3/3
+TWminus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8  1485032  1485032  1.000000  1/1
+TbarWplus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8  1412032  1412032  1.000000  1/1
+WW_TuneCP5_13p6TeV_pythia8  15357390  15357390  1.000000  3/3
+WZ_TuneCP5_13p6TeV_pythia8  7479528  7479528  1.000000  2/2
+ZZ_TuneCP5_13p6TeV_pythia8  1181750  1181750  1.000000  1/1
+wrote hists_zbzc_run3_full_tageff/Summer22/event_check.txt
+dataset  processed_events  DAS_events  ratio  chunks
+DYto2L-2Jets_MLL-50_PTLL-100_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  56429873  56429873  1.000000  14/14
+DYto2L-2Jets_MLL-50_PTLL-200_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  44727479  44727479  1.000000  12/12
+DYto2L-2Jets_MLL-50_PTLL-400_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  41629822  41629822  1.000000  15/15
+DYto2L-2Jets_MLL-50_PTLL-600_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  9498998  9498998  1.000000  7/7
+DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8  93826598  93826598  1.000000  18/18
+TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8  23778148  23778148  1.000000  3/3
+TWminus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8  1485032  1485032  1.000000  1/1
+TbarWplus_DR_AtLeastOneLepton_TuneCP5_13p6TeV_powheg-pythia8  1412032  1412032  1.000000  1/1
+WW_TuneCP5_13p6TeV_pythia8  15357390  15357390  1.000000  3/3
+WZ_TuneCP5_13p6TeV_pythia8  7479528  7479528  1.000000  2/2
+ZZ_TuneCP5_13p6TeV_pythia8  1181750  1181750  1.000000  1/1
+19:04:42 maps
+maps rc=0
+wrote src/BTVNanoCommissioning/data/ZbZc/tageff_maps_Summer22.json groups ['DY', 'top', 'VV', 'all']
+19:17:19 postprocess done
